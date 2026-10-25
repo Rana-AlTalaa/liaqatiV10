@@ -1,0 +1,426 @@
+﻿@page "{id}"
+@model liaqatiV10.Pages.HealthyRecipes.HealthyRecipesDetilesModel
+@{
+}
+
+<link href="~/user/css/drinks.css" rel="stylesheet" />
+
+
+<div class="container-fluid imgHeader position-relative">
+    <div class="row bgcolor">
+        <div>
+            <h1 class="text-white fw-bolder text-center" style="padding:155px;">@Model.HealthyRecipe.MealType </h1>
+        </div>
+    </div>
+
+</div>
+
+<div class="container mt-3" style="font-size:13px;">
+    <div class="row">
+        <p class="fs-6 p-4">
+            الرئيسية
+            <img src="~/user/images/ic_expand_more_24px.png" />
+            خدماتنا
+            <img src="~/user/images/ic_expand_more_24px.png" />
+            وصفات صحية
+            <img src="~/user/images/ic_expand_more_24px.png" />
+            @Model.HealthyRecipe.MealType
+            <img src="~/user/images/ic_expand_more_24px.png" />
+            @Model.HealthyRecipe.Title
+        </p>
+        <div class="col-lg-7  align-self-center">
+            <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                </div>
+                <div class="carousel-inner">
+                    @for (int i = 0; i < Model.Files.Count; i++)
+                    {
+                        var ac = "";
+                        if (i == 1) ac = "active";
+                        <div class="carousel-item   @ac">
+                            <img src="@Model.Files[i].Path" class="d-block carouselImages" alt="...">
+
+                        </div>
+                    }
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-5 justify-content-center align-items-center shadow">
+            <div class="p-3">
+                <div class="d-flex justify-content-between">
+                    <h3>@Model.HealthyRecipe.Title</h3>
+                    @*<div>
+                    <img width="25" src="/Images/Articles/Path 1698.png" />
+                    <img width="25" src="/Images/Articles/Group 1740.png" />
+                    </div>*@
+                </div>
+                <hr />
+                <div class="d-flex">
+                    <div class="d-flex ms-3">
+                        <img height="15" class="mt-1 ms-1" src="/Images/Articles/timer-svgrepo-com.png" />
+                        <p class="textPurple">
+
+                            تاريخ النشر :
+                            <span class="fw-bold">@Model.HealthyRecipe.CreatedDate</span>
+                        </p>
+                    </div>
+                    <div class="d-flex mx-3">
+                        <p class="textPurple">الصنف:</p>
+                        <p>@Model.HealthyRecipe.MealType</p>
+                    </div>
+
+
+                    <p class="textPurple">التقييم:</p>
+                    @for (int i = 0; i <= Model.HealthyRecipe.RatePercentage; i++)
+                    {
+                        <img height="15" width="15" src="~/user/images/star-svgrepo-com.png" />
+                    }
+                    <p>(80)</p>
+                </div>
+                <hr />
+                <div>
+                    <p class="fs-6">
+                        @Html.Raw(Model.HealthyRecipe.Description)
+                    </p>
+                </div>
+                <hr />
+                <div class="d-flex ps-md-5 justify-content-between">
+                    <div class="d-flex">
+                        <img height="20" class="ms-2" src="/Images/Articles/timer-svgrepo.png" />
+                        <p class="fw-bold"> @Model.HealthyRecipe.PrepTime  دقيقة </p>
+                    </div>
+                    <div class="d-flex">
+                        <img height="20" class="ms-2" src="/Images/Articles/cooking-pot-thin-svgrepo-com.png" />
+                        <p class="fw-bold">متوسط</p>
+                    </div>
+                    <div class="d-flex">
+                        <img height="20" class="ms-2" src="/Images/Articles/calories-svgrepo-com.png" />
+                        <p class="fw-bold">
+                            @{
+                                var x = double.Parse(Model.HealthyRecipe.Total_Carbohydrate.ToString()) + double.Parse(Model.HealthyRecipe.Protein.ToString()) + double.Parse(Model.HealthyRecipe.Calories.ToString());
+                            }
+                            @x
+                            سعرة حرارية
+                        </p>
+                    </div>
+
+                </div>
+                <div class="d-flex">
+                    <h5>القيمة الغذائية لكامل الوجبة </h5>
+                    <div class="d-flex mt-3 p-2 w-50 justify-content-evenly me-md-3" style="background-color: #F0EFF8;">
+                        <div>
+                            <p>كالوري</p>
+                            <p>@Model.HealthyRecipe.Calories</p>
+                        </div>
+
+                        <div>
+                            <p>كارب</p>
+                            <p>g @Model.HealthyRecipe.Total_Carbohydrate </p>
+                        </div>
+                        <div>
+                            <p>بروتين</p>
+                            <p>g @Model.HealthyRecipe.Protein</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row justify-content-around">
+        <div class="col-md-3">
+            <div class="d-flex">
+                <img height="27" width="25" class="mx-2" src="/Images/Articles/list-clipboard-svgrepo-com.png" />
+                <h4>المكونات</h4>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col"> الاسم</th>
+                        <th scope="col"> الكمية</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.Ingredent is not null)
+                    {
+
+
+                        @for (int i = 0; i < Model.Ingredent.Length - 1; i++)
+                        {
+
+                            <tr>
+                                @{
+                                    string[] spolites = Model.Ingredent[i].Split(',');
+                                }
+                                <td scope="row"> @spolites[0] </td>
+                                <td scope="row"> @spolites[1]  @spolites[2] </td>
+
+
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+
+
+            @*@for(int i=0; i < Model.Ingredent.Length-1; i++)
+            {
+            <p>   @Html.Raw(Model.Ingredent[i].Trim())</p>
+
+            }
+            *@
+
+
+
+        </div>
+        <div class="col-md-8">
+            <div class="d-flex">
+                <img height="27" width="25" class="mx-2" src="/Images/Articles/list-clipboard-svgrepo-com.png" />
+                <h4 class="mb-3">طريقة التحضير</h4>
+            </div>
+            @if (Model.PreparationMethod is not null)
+            {
+
+                @for (int i = 0; i < Model.PreparationMethod.Length - 1; i++)
+                {
+                    var ii = i + 1;
+                    <p>  @ii -  @Html.Raw(Model.PreparationMethod[i].Trim())</p>
+
+                }
+            }
+
+        </div>
+    </div>
+</div>
+
+<div class="d-flex mt-5 align-content-center">
+    <div class="mt-4 mx-4 col mt-3"
+         style="height: 2px; width: 50%; background-color: var(--primary-soft)"></div>
+</div>
+
+<!--التقييمات-->
+<style>
+    .rate-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        line-height: 1;
+    }
+
+        .rate-row i {
+            font-size: 1rem;
+        }
+
+            .rate-row i.rate-full {
+                color: #ffc107;
+            }
+
+            .rate-row i.rate-empty {
+                color: #c9c4d6;
+            }
+
+    .rate-input {
+        display: flex;
+        gap: 4px;
+        direction: rtl;
+    }
+
+        .rate-input input[type="radio"] {
+            display: none;
+        }
+
+        .rate-input label {
+            font-size: 1.6rem;
+            color: #c9c4d6;
+            cursor: pointer;
+            transition: color .15s;
+            line-height: 1;
+        }
+
+        .rate-input label.rate-checked {
+            color: #ffc107;
+        }
+</style>
+
+<div class="container mt-4">
+    <div class="justify-content-center text-center mb-4">
+        <h3 class="d-inline-block mx-2">تقييم الوصفة</h3>
+        <hr class="mx-auto" style="height:3px;background-color:#b1abcf;width:35%;opacity:.4" />
+        @{
+            double recipeAvg = Model.recipeRates.Any() ? Math.Round(Model.recipeRates.Average(r => r.Review), 1) : 0;
+        }
+        @if (Model.recipeRates.Count > 0)
+        {
+            <div class="d-inline-flex align-items-center gap-2 my-2">
+                <span class="fw-bold">@recipeAvg</span>
+                <span class="rate-row">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <i class="bi bi-star-fill @(s <= Math.Round(recipeAvg) ? "rate-full" : "rate-empty")"></i>
+                    }
+                </span>
+                <span class="text-black-50">(@Model.recipeRates.Count تقييم)</span>
+            </div>
+        }
+        else
+        {
+            <p class="text-secondary">لا توجد تقييمات بعد — كن أول من يقّيم هذه الوصفة!</p>
+        }
+    </div>
+
+    @if (Model.recipeRates.Count > 0)
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 d-flex justify-content-around">
+            @foreach (var rate in Model.recipeRates)
+            {
+                <div class="col my-3">
+                    <div class="rate-row mb-1">
+                        @for (var s = 1; s <= 5; s++)
+                        {
+                            <i class="bi bi-star-fill @(s <= rate.Review ? "rate-full" : "rate-empty")"></i>
+                        }
+                    </div>
+                    <small class="text-black-50">@rate.review_date.ToString("yyyy/MM/dd")</small>
+                </div>
+            }
+        </div>
+    }
+
+    @if (Model.CanRate)
+    {
+        <div class="col-12 col-lg-6 mx-auto mt-3 p-4 bg-white rounded-4 shadow-sm">
+            @if (TempData["RateSuccess"] is bool ok && ok)
+            {
+                <div class="alert alert-success text-center py-2">تم إضافة تقييمك بنجاح ✅</div>
+            }
+            <h5 class="mb-3">لأن رأيك يهمنا, يُرجى تقييم هذه الوصفة</h5>
+            <form method="post" asp-page-handler="AddRate">
+                <input type="hidden" name="id" value="@Model.HealthyRecipe.Id" />
+                <div class="rate-input mb-2">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <input type="radio" name="NewRateReview" value="@s" id="rcp_rate_@s" @(s == 5 ? "checked" : "") />
+                        <label for="rcp_rate_@s" data-star="@s" title="@s">★</label>
+                    }
+                </div>
+                <div class="text-danger small my-1">@TempData["RateError"]</div>
+                <button type="submit" class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4">
+                    إرسال التقييم
+                </button>
+            </form>
+        </div>
+        <script>
+            (function () {
+                document.querySelectorAll('.rate-input').forEach(function (box) {
+                    var labels = box.querySelectorAll('label');
+                    function paint(selected) {
+                        labels.forEach(function (l) {
+                            l.classList.toggle('rate-checked', parseInt(l.dataset.star) <= selected);
+                        });
+                    }
+                    labels.forEach(function (l) {
+                        l.addEventListener('mouseenter', function () { paint(parseInt(l.dataset.star)); });
+                        l.addEventListener('click', function () { paint(parseInt(l.dataset.star)); });
+                    });
+                    box.addEventListener('mouseleave', function () {
+                        var checked = box.querySelector('input[type="radio"]:checked');
+                        paint(checked ? parseInt(checked.value) : 0);
+                    });
+                    var checked = box.querySelector('input[type="radio"]:checked');
+                    if (checked) paint(parseInt(checked.value));
+                });
+            })();
+        </script>
+    }
+    else
+    {
+        <div class="text-center my-4">
+            <a class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4"
+               asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
+        </div>
+    }
+</div>
+        <div class="col-md-4 m-4" style="background-image: url('/user/images/HealthyRecipesDetiles/pexels-oleksandr-pidvalnyi-2837005.png'); padding:4%;">
+
+            <div class="bgcolor fw-bolder text-center" style="padding:18% 8%; width:100%;height:100%;">
+                <p class="text-white">
+                    اشترك معنا لمعرفة آخر الوصفات الصحية في لياقتي
+
+                </p>
+                <div class="mb-3">
+                    <label for="exampleInputEmail1" class="form-label"></label>
+                    <input placeholder="البريد الالكتروني" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
+                </div>
+                <button type="submit" class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4 mb-3">
+                    اشترك
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row" id="rowForCardLoop">
+        @await Component.InvokeAsync("MostViewedHealthyRecipes")
+    </div>
+</div>
+@*<section class="container-fluid p-5  text-center mt-5 mb-5" style="background-image: url('~/user/images/BgInput.png');">
+
+    <div class="row justify-content-center  ">
+        <div class="col ">
+            <p class="text-center fw-bold">إشترك فى النشرة البريدية ليصلك كل جديد</p>
+            <div class="p-0 g-0 row d-flex  justify-content-center ">
+                <div class="col-12 col-md-6  my-2 my-md-0 my-lg-0  col-lg-6">
+                    <input style=" width:100%; height:3.4rem; color: var(--primary-soft);"
+                           type="email" class="form-control  shadow  inputborderAll" placeholder="البريد الالكتروني" />
+                </div>
+
+                <button class="btn text-white col-12 col-md-6"
+                        style="background-color: var(--primary-soft); width:7rem; height:3.4rem;">
+                    اشترك الآن
+                </button>
+
+            </div>
+        </div>
+
+
+    </div>
+
+
+</section>*@
+@*<script>
+    function repeatCard() {
+        let rowForCardLoop = document.getElementById("rowForCardLoop");
+        let cardLoop = document.getElementById("cardLoop");
+        for (let i = 0; i <= 6; i++) {
+            let array = [];
+            let newCard = cardLoop.cloneNode(true);
+            cardLoop.after(newCard);
+            array.push(newCard);
+        }
+    }
+    repeatCard()
+    console.log(cardLoop);
+    console.log(rowForCardLoop);
+</script>*@

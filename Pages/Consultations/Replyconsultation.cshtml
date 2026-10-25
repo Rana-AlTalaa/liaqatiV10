@@ -1,0 +1,164 @@
+﻿@page "{id}"
+@model liaqatiV10.Pages.Consultations.ReplyconsultationModel
+@{
+}
+
+<link href="~/user/css/consulting.css" rel="stylesheet" />
+
+<style>
+    .chat-wrapper {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .chat-bubble {
+        max-width: 85%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        margin-bottom: 14px;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    .chat-mine {
+        background-color: #E7CAF0;
+        align-self: flex-end;
+        border-end-end-radius: 4px;
+    }
+
+    .chat-other {
+        background-color: #ffffff;
+        border: 1px solid #eee;
+        align-self: flex-start;
+        border-end-start-radius: 4px;
+    }
+
+    .chat-meta {
+        font-size: .8rem;
+        color: #888;
+        margin-bottom: 4px;
+    }
+
+    .chat-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: #f0e5f5;
+    }
+</style>
+
+<div class="container-fluid imgHeader position-relative">
+    <div class="row bgcolor">
+        <div class="p-5">
+            <h1 class="text-white fw-bolder text-center p-5">الاستشارات </h1>
+        </div>
+    </div>
+
+</div>
+
+<div class="container">
+    <div class="row">
+        <div>
+            <p class="fs-6 p-4">
+                الرئيسية
+                <img src="~/user/images/consultation/ic_expand_more_24px.png" />
+                <a class="text-decoration-none text-dark" asp-page="/Consultations/Index">الاستشارات</a>
+                <img src="~/user/images/consultation/ic_expand_more_24px.png" />
+                استشارات لياقتي
+            </p>
+        </div>
+
+        <div class="container-90 mt-5 chat-wrapper">
+
+            @if (Model.Cons != null)
+            {
+                <div class="bglight p-3 rounded-3 mb-4">
+
+                    @if (TempData["ReplySuccess"] is bool ok && ok)
+                    {
+                        <div class="alert alert-success text-center" role="alert">تم إرسال ردك بنجاح ✅</div>
+                    }
+
+                    @* رسالة صاحب الاستشارة — فقاعة يمين *@
+                    <div class="d-flex flex-column align-items-end">
+                        <div class="d-flex align-items-center gap-2 mb-1 flex-row-reverse">
+                            <img class="chat-avatar" src="@(string.IsNullOrEmpty(Model.Cons.User?.Photo) ? "/User/images/Consultation/person.jpg" : Model.Cons.User.Photo)" alt="" />
+                            <strong>@(string.Join(" ", new[] { Model.Cons.User?.Fname, Model.Cons.User?.Lname }.Where(s => !string.IsNullOrEmpty(s))))</strong>
+                            <small class="chat-meta">@Model.Cons.CreatedDate?.ToString("yyyy/MM/dd HH:mm")</small>
+                        </div>
+                        <div class="chat-bubble chat-mine">
+                            <div class="chat-meta fw-bold text-primary">@Model.Cons.Category?.Name</div>
+                            <h5 class="fw-bold">@Model.Cons.Title</h5>
+                            <p class="mb-0">@Html.Raw(Model.Cons.Description)</p>
+                        </div>
+                    </div>
+
+                    @* الردود — فقاعات يسار *@
+                    @foreach (var item in Model.Repcons)
+                    {
+                        <div class="d-flex flex-column align-items-start">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <img class="chat-avatar" src="@(string.IsNullOrEmpty(item.User?.Photo) ? "/User/images/Consultation/person.jpg" : item.User.Photo)" alt="" />
+                                <strong>@(string.Join(" ", new[] { item.User?.Fname, item.User?.Lname }.Where(s => !string.IsNullOrEmpty(s))))</strong>
+                                @if (!string.IsNullOrEmpty(item.User?.Specialization))
+                                {
+                                    <span class="badge rounded-pill text-white" style="background-color:#C272F1">@item.User.Specialization</span>
+                                }
+                                <small class="chat-meta">@item.CreatedDate?.ToString("yyyy/MM/dd HH:mm")</small>
+                            </div>
+                            <div class="chat-bubble chat-other">
+                                <p class="mb-0">@Html.Raw(item.Reply)</p>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Repcons?.Count == 0)
+                    {
+                        <div class="text-center text-secondary py-3">لا توجد ردود بعد — كن أول من يجيب 💬</div>
+                    }
+
+                    @* نموذج الرد *@
+                    @if (Model.CanReply)
+                    {
+                        <hr />
+                        <form method="post" asp-page-handler="Reply" asp-route-id="@Model.Cons.Id" class="d-flex gap-2 align-items-start mt-2">
+                            <div class="flex-grow-1">
+                                <textarea asp-for="NewReply.Reply" class="form-control" rows="3"
+                                          placeholder="اكتب ردك هنا..."></textarea>
+                                <span asp-validation-for="NewReply.Reply" class="text-danger"></span>
+                            </div>
+                            <button type="submit" class="btn text-white rounded-3 fw-bold px-4" style="background-color:#C272F1">
+                                إرسال
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="text-center my-3">
+                            <a class="btn text-white rounded-3 fw-bold px-4" asp-area="Identity" asp-page="/Account/Login">سجّل الدخول للمشاركة في الشات</a>
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <div class="d-flex my-4">
+                        <div class="mx-3 colorbg" style="height: 40px; width: 6px;"></div>
+                        <h4 class="col-auto">احدث الاستشارات </h4>
+                        <div class="mt-4 colorbg col" style="height: 2px; width: 60%; "></div>
+                    </div>
+
+                    @await Component.InvokeAsync("LastestConsultation")
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">الاستشارة غير موجود.</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}

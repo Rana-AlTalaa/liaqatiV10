@@ -1,0 +1,996 @@
+@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap");
+
+/*@import "/assets/css/nice-select2.css";
+@import "/assets/css/bootstrap.rtl.min.css";
+@import "/assets/css/bootstrap-icons.css";*/
+
+/* درجات لون الهوية الموحّدة — عدّل من هنا فقط، وينتشر اللون بالموقع كله */
+:root {
+    --primary-color: #a864c8; /* البانفسج الأساسي: الأزرار، الروابط، الحالات النشطة */
+    --secondary-color: #a864c8; /* محفوظ للتوافق مع الاستخدام القديم */
+    --primary-soft: #b9aff5; /* بانفسج فاتح: خلفيات الأزرار الخفيفة والفلاتر */
+    --primary-light: #e4dfff; /* أفتح درجة: خلفيات الأقسام والنصوص الملونة */
+    --primary-footer: #be8adc; /* درجة الفوتر والنشرات */
+    --primary-dark: #9d3fd4; /* أغمق درجة: hover وسحب الوضع النشط */
+    --accent-orange: #ff725e; /* برتقالي التحديد: نقاط القوائم والنصوص */
+}
+
+html,
+body,
+* {
+    margin: 0;
+    font-family: "Tajawal", sans-serif;
+    box-sizing: border-box;
+}
+
+/* شبكة أمان عامة ضد Overflow الأفقي على شاشات الموبايل */
+img,
+video {
+    max-width: 100%;
+}
+
+/* بطاقات العمل: الوصف مختصّ في 3 أسطر مع زر «عرض المزيد» للتوسعة */
+.show-more-block .card-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+.show-more-block.expanded .card-text {
+    display: block;
+    overflow: visible;
+}
+
+.show-more-btn {
+    display: inline-block;
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: .95rem;
+    cursor: pointer;
+    user-select: none;
+    margin: .25rem 0 .75rem;
+}
+
+.show-more-btn:hover {
+    text-decoration: underline;
+}
+
+.show-more-btn.hidden {
+    display: none;
+}
+
+/* الخطوط الزخرفية (Dash Decorations) تثير في الموبايل وما تبقى يظهر */
+@media (max-width: 575.98px) {
+    .d-flex > .col.mt-4 {
+        display: none !important;
+    }
+
+    .d-flex > .btn_Exercises_duration {
+        max-width: 100%;
+    }
+}
+
+/*
+body {
+    background-color: #eef3f4;
+}*/
+.navbar-container li {
+    list-style: none;
+}
+
+.navbar-container {
+    transition: 0.35s ease;
+    -webkit-transition: 0.35s ease;
+    -moz-transition: 0.35s ease;
+    -ms-transition: 0.35s ease;
+    -o-transition: 0.35s ease;
+}
+
+.nav-link {
+    color: white !important;
+}
+
+    .nav-link.active {
+        border-top: 3px solid var(--primary-color);
+    }
+
+/* الأزرار ذات الخلفية البنفسجية: النص أبيض دائماً */
+.btn-main,
+.btn-main:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.text-main {
+    color: var(--primary-color);
+}
+
+/** گرطل: مرة واحدة فقط — نفس الحكاية تصيّر بديها 15px في نفس الملف */
+
+.img-box {
+    position: relative;
+    height: 200px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+    .img-box img {
+        position: absolute;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.navbar-scroll-effect {
+    /* margin-top: 10px; */
+    /* width: calc(100% - 20px) !important; */
+    color: black !important;
+    /* margin-left: 10px;
+  margin-right: 10px; */
+    /* border-radius: 10px; */
+    /* padding: 10px 0; */
+    background-color: rgba(255, 255, 255, 1) !important;
+    box-shadow: 0px 0px 10px #00000060;
+}
+
+.nav-item .nav-link {
+    color: black !important;
+}
+
+.navbar-scroll-effect .navbar-brand svg ellipse,
+.navbar-scroll-effect .navbar-brand svg g,
+.navbar-scroll-effect .navbar-brand svg path {
+    fill: var(--primary-color);
+}
+
+.form-search input {
+    height: 50px !important;
+}
+
+.nice-select {
+    height: 50px !important;
+    text-align: right !important;
+}
+
+.current {
+    display: block;
+    height: 100%;
+    line-height: 50px;
+}
+
+.nice-select-dropdown li {
+    text-align: right !important;
+}
+
+.nice-select:after {
+    right: inherit;
+    left: 12px;
+}
+
+
+
+@media (max-width: 1200px) {
+    .header {
+        background-image: linear-gradient(#00000060, #00000060), url("/User/images/Background.png");
+        background-size: cover;
+    }
+
+    .content {
+        position: static !important;
+        bottom: 0;
+        width: 100%;
+        padding: 0px !important;
+        height: auto !important;
+    }
+
+        .content .container-fluid {
+            position: relative !important;
+        }
+}
+
+@media (max-width: 993px) {
+    .navbar-collapse {
+        border-radius: 10px;
+        transition: 0.35s;
+        background-color: rgba(255, 255, 255, 1) !important;
+        box-shadow: 0px 0px 10px #00000060;
+    }
+
+    .navbar-brand svg ellipse,
+    .navbar-brand svg g,
+    .navbar-brand svg path {
+        fill: var(--primary-color);
+    }
+
+    .navbar-scroll-effect {
+        background-color: transparent !important;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        padding: 0rem 0;
+        width: 100% !important;
+    }
+
+    .navbar-brand-container {
+        background-color: white;
+        width: 100%;
+        box-shadow: 0px 0px 10px #00000060;
+    }
+
+    .header form input,
+    .header form .nice-select {
+        border-radius: 0.375rem !important;
+        -webkit-border-radius: 0.375rem !important;
+        -moz-border-radius: 0.375rem !important;
+        -ms-border-radius: 0.375rem !important;
+        -o-border-radius: 0.375rem !important;
+    }
+
+    .he {
+        transform: none !important;
+        -webkit-transform: none !important;
+        -moz-transform: none !important;
+        -ms-transform: none !important;
+        -o-transform: none !important;
+    }
+}
+
+svg ellipse,
+svg g,
+svg path {
+    fill: var(--primary-color);
+}
+
+#myVideo {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: 100%;
+    min-height: 100%;
+    left: 0;
+    top: 0;
+    object-fit: cover;
+}
+
+.content {
+    position: absolute;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    width: 100%;
+    padding: 20px;
+    height: 100%;
+}
+
+#myBtn:hover {
+    background: #ddd;
+    color: black;
+}
+
+.navbar-scroll-effect {
+    margin-top: 10px;
+    width: calc(100% - 20px) !important;
+    color: black !important;
+    margin-left: 10px;
+    margin-right: 10px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 1) !important;
+    box-shadow: 0px 0px 10px #00000060;
+}
+
+.nav-item .nav-link {
+    color: black !important;
+}
+
+.navbar-scroll-effect .navbar-brand svg ellipse,
+.navbar-scroll-effect .navbar-brand svg g,
+.navbar-scroll-effect .navbar-brand svg path {
+    fill: var(--primary-color);
+}
+
+@media (max-width: 992px) {
+    .navbar-collapse {
+        padding: 10px;
+        border-radius: 10px;
+        transition: 0.35s;
+        background-color: rgba(255, 255, 255, 1) !important;
+        box-shadow: 0px 0px 10px #00000060;
+    }
+
+    .navbar-brand svg ellipse,
+    .navbar-brand svg g,
+    .navbar-brand svg path {
+        fill: var(--primary-color);
+    }
+
+    .navbar-scroll-effect {
+        background-color: transparent !important;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        padding: 0.5rem 0;
+        width: 100% !important;
+    }
+
+    .aas {
+        background-color: white;
+        border-radius: 10px;
+        padding: 0 10px;
+        margin: 0 0 10px 0;
+        width: 100%;
+        box-shadow: 0px 0px 10px #00000060;
+    }
+}
+
+/*     height: 25px;
+            background: linear-gradient(45deg, #fff 7px, transparent 0%),
+                linear-gradient(-45deg, #fff 7px, transparent 0%);*/
+/* .header {
+            background-image: linear-gradient(#00000060, #00000060),
+                url('/assets/images/Background.png');
+            background-size: cover;
+        } */
+
+
+
+
+
+
+.showNav {
+    display: block !important;
+}
+
+.NavLinks-Container {
+    max-width: 20rem !important;
+    background-color: white;
+    border-radius: 1.5rem;
+    padding: 1.5rem !important;
+    position: fixed;
+    z-index: 150;
+    left: 1rem !important;
+    top: 1rem !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.blur-div {
+    background-color: rgba(255, 255, 255, 0.2);
+    z-index: 50;
+    width: 100%;
+    height: 100vh;
+    transition: 0.5s;
+    z-index: 12;
+    display: none;
+}
+
+body.disable-scroll {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.blur {
+    backdrop-filter: blur(5px);
+    display: block !important;
+}
+
+.navbar-container {
+    z-index: 11;
+}
+
+.accordion-button,
+.accordion-button:not(.collapsed) {
+    color: black !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+    .accordion-button::after {
+        background-size: 1rem;
+        height: 1rem;
+        width: 1rem;
+    }
+
+.sub-menu {
+    list-style: none;
+    padding: 0;
+    background-color: rgb(242, 239, 239);
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 0.7px dashed rgba(0, 0, 0, 0.359);
+}
+
+    .sub-menu .sub-menu-item {
+        text-decoration: none;
+        display: block;
+        padding: 10px 0;
+        color: blueviolet;
+    }
+
+.navbar-container .nav-item .nav-link {
+    color: white !important;
+}
+
+.navbar-container.shadow .nav-item .nav-link {
+    color: black !important;
+}
+
+.nav-link.dropdown-toggle::after {
+    border: none !important;
+}
+
+.navLarge .nav-item {
+    padding: 10px;
+}
+
+.dropdown-menu {
+    transition: 0.5s;
+    opacity: 0;
+    transform: translate3d(-800px, 100px, 0);
+    position: absolute !important;
+    display: none !important;
+}
+
+    .dropdown-menu.show {
+        opacity: 1;
+        position: absolute;
+        display: block !important;
+        transform: translate3d(-9.5px, 52px, 0);
+    }
+
+/* بطاقة التمرين (ex-card): تصميم حديث بأزرار مفضلة/تشغيل/سلة عاملة */
+.ex-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(31, 21, 51, 0.08);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.ex-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 34px rgba(31, 21, 51, 0.14);
+}
+
+.ex-card-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--primary-light);
+}
+
+.ex-card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ex-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.ex-card:hover .ex-card-img img {
+    transform: scale(1.06);
+}
+
+/* طبقة تدرّج تظهر عند التمرير حتى يبرز زر التشغيل */
+.ex-card-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.45) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.ex-card:hover .ex-card-hover-overlay {
+    opacity: 1;
+}
+
+/* زر التشغيل: نقرة تفتح صفحة تفاصيل التمرين عبر الرابط الأم */
+.ex-play {
+    position: absolute;
+    inset-inline-end: 16px;
+    bottom: 14px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    line-height: 1;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.ex-card:hover .ex-play {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* زر المفضلة: دائري أبيض أعلى اليمين، يتحول لقلب ممتلئ بعد الضغط */
+.ex-fav {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--primary-soft);
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.ex-fav:hover {
+    transform: scale(1.08);
+}
+
+.ex-fav.active {
+    background: #fff0f3;
+    color: #e63950;
+}
+
+.ex-fav.busy {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.ex-card-body {
+    padding: 0.9rem 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ex-duration {
+    align-self: flex-start;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-soft);
+    background: var(--primary-light);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+}
+
+.ex-card-title {
+    margin: 0.6rem 0 0.4rem;
+    font-weight: 700;
+    color: #241a3e;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ex-rate {
+    color: #f5b301;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+}
+
+.ex-rate .bi-star { /* النجوم الفارغة */
+    color: #e3ddf1;
+}
+
+.ex-card-footer {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ex-price {
+    font-weight: 800;
+    color: #e63950;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.ex-cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.ex-cart:hover {
+    background: var(--primary-color);
+}
+
+.ex-cart:active {
+    transform: scale(0.96);
+}
+
+.ex-cart.busy {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.ex-cart.done {
+    background: #2fbf71;
+}
+
+.fitness-recipe-container .swiper-button-next,
+.fitness-recipe-container .swiper-button-prev {
+    height: 40px !important;
+    width: 40px !important;
+}/* سكشن وصفات لياقتي: خلفية فاتحة أنيقة بدل البنفسجي القاتم والحواف المشطوفة */
+/* ملاحظة: bootstrap utilities (.p-3, .my-3) تأتي بـ !important، لذا أي تعديل لها يحتاج !important هنا */
+.fitness-recipe-container {
+    background-color: var(--primary-light) !important;
+    border-radius: 24px;
+    margin-inline: 12px;
+    width: calc(100% - 24px);
+    box-shadow: 0 10px 30px rgba(168, 100, 200, 0.12);
+    padding-block: 2rem !important; /* يتغلب على .p-3 { padding: 1rem !important } */
+}
+
+    .fitness-recipe-container .fitness-recipe-title {
+        margin-bottom: 1.5rem !important; /* يتغلب على .my-3 { margin: 1rem 0 !important } */
+    }
+
+    /* ارتفاع طبيعي للسلايدر والكروت بامتداد متساوٍ بدل الارتفاع الثابت */
+    .fitness-recipe-container .sv2 {
+        height: auto !important;
+    }
+
+        .fitness-recipe-container .sv2 .swiper-slide {
+            align-items: stretch;
+            height: auto !important;
+        }
+
+        .fitness-recipe-container .sv2 .he {
+            height: 100%;
+        }
+
+
+    .fitness-recipe-container .swiper-button-next::after,
+    .fitness-recipe-container .swiper-button-prev::after {
+        color: var(--primary-color);
+        font-size: 12px;
+        font-weight: bold;
+        background-color: white;
+        border-radius: 50%;
+        padding: 13px;
+        height: 40px !important;
+        width: 40px !important;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 0 10px black;
+    }
+
+    .fitness-recipe-container .fitness-recipe-title {
+        border-right: var(--primary-color) solid 5px;
+    }
+
+.fitness-coaches-container .swiper {
+    height: 300px;
+}
+
+.img-box2 {
+    position: relative;
+    height: 200px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 130px;
+}
+
+.fitness-coaches-container .coach-box {
+    border-top-left-radius: 130px;
+    border-top-right-radius: 130px;
+    box-shadow: 0 0 10px red;
+}
+
+.fitness-coaches-container .swiper-button-next,
+.fitness-coaches-container .swiper-button-prev {
+    height: 40px !important;
+    width: 40px !important;
+}
+
+    .fitness-coaches-container .swiper-button-next::after,
+    .fitness-coaches-container .swiper-button-prev::after {
+        color: #205e61;
+        font-size: 12px;
+        font-weight: bold;
+        background-color: white;
+        border-radius: 50%;
+        padding: 13px;
+        height: 40px !important;
+        width: 40px !important;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 0 10px black;
+    }
+
+.fitness-coaches-container .fitness-coaches-title {
+    border-right: #bae5ff solid 5px;
+}
+
+.meal-plans-container .swiper-slide {
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.meal-plans-container .swiperMealsV2,
+.meal-plans-container .swiperMeals {
+    max-width: 1000px;
+    min-height: 500px;
+    padding: 0 70px;
+    padding-bottom: 40px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .meal-plans-container .swiperMeals {
+        padding: 0px;
+        padding-bottom: 0px;
+    }
+}
+
+.meal-plans-container .swiper-button-next::after,
+.meal-plans-container .swiper-button-prev::after {
+    color: #205e61;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.meal-plans-container .height-100 {
+    height: 100vh;
+}
+
+.meal-plans-container .ratings i {
+    color: #cecece;
+    font-size: 16px;
+}
+
+.meal-plans-container .rating-color {
+    color: #fbc634 !important;
+}
+
+.img-box img {
+        transition: 0.2s;
+        object-fit: cover;
+    }
+
+    .img-box .inner-img-box {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.338);
+        opacity: 0;
+        transition: 0.2s;
+    }
+
+    .img-box:hover img {
+        transform: rotate(3deg) scale(1.25);
+    }
+
+    .img-box:hover .inner-img-box {
+        opacity: 1;
+    }
+
+
+
+
+.sv2 {
+    height: 500px;
+}
+
+    .sv2 .swiper-wapper {
+        height: 500px;
+    }
+
+.swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.inner-img-boxV2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgb(0, 0, 0);
+    background: linear-gradient( 180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7456232492997199) 58% );
+    transition: 0.2s;
+}
+
+.divtrans .divtrans-2 {
+    opacity: 0;
+    transition: 0.5s;
+}
+
+.divtrans {
+    transform: translateY(120px);
+    transition: 0.5s;
+}
+
+.img-box:hover .inner-img-boxV2 .divtrans {
+    transform: translateY(0px);
+}
+
+.img-box:hover .inner-img-boxV2 .divtrans-2 {
+    opacity: 1;
+}
+
+.rating-color {
+    color: #fbc634;
+}
+
+.carousel-indicators {
+    bottom: -50px;
+}
+
+    .carousel-indicators button {
+        background-color: #205e61 !important;
+    }
+
+.carousel-control-prev {
+    justify-content: start !important;
+}
+
+.carousel-control-next {
+    justify-content: end !important;
+}
+
+
+
+
+.Exercises_duration_Color {
+    color: var(--primary-light);
+}
+
+.btn_Exercises_duration {
+    background-color: var(--primary-soft);
+    color: #fff !important; /* النص أبيض حتى مع كلاسات text-black على نفس العنصر */
+}
+
+.bgFooter {
+    background-color: var(--primary-light);
+}
+
+ul {
+    list-style-type: none
+}
+
+a {
+    text-decoration: none !important;
+}
+
+.colorLinkFooter {
+    color: #707070;
+}
+
+
+
+
+.subs-menu {
+    display: none !important;
+    width: 100vw;
+    height: 150px;
+    bottom: -150px;
+    border-top: 0.5px solid rgba(136, 133, 133, 0.427) !important;
+    border-bottom: 0.5px solid rgba(136, 133, 133, 0.427) !important;
+}
+
+    .subs-menu li {
+        list-style: none;
+        width: 200px;
+    }
+
+        .subs-menu li a:hover {
+            background-color: #9e92e2b0;
+        }
+
+.hoverabllink:hover .subs-menu {
+    display: flex !important;
+}
+
+.navbar-container .nav-item {
+    padding: 0 10px;
+}
+
+@media screen and (min-width: 992px) {
+    .navbar-nav .nav-item.active, .navbar-nav .nav-item:hover {
+        border-top: 3px solid var(--primary-color);
+        border-bottom: 3px solid var(--primary-color);
+    }
+}
+
+.bg-white-with-blur {
+    background-color: rgba(255, 255, 255);
+    backdrop-filter: blur(10px);
+}
+
+
+.account .login-menu {
+    width: 220px !important;
+    display: none;
+    top: 60px;
+    border: 1px solid #ededed !important;
+    border-radius: 4px;
+    box-shadow: 0 3px 10px 4px rgba(0,0,0,0.04);
+}
+
+    .account .login-menu li {
+        list-style: none;
+    }
+
+        .account .login-menu li a {
+            color: var(--primary-color) !important;
+        }
+
+            .account .login-menu li a:hover {
+                background: #EFF4F7;
+            }
+
+.account .hoverabllink:hover .login-menu {
+    display: flex !important;
+}
+
+.account .nav-item {
+    padding: 0 10px;
+}
+
+.account.login-menu i {
+    font-size: 1.3rem;
+}
+
+.pagination .page-link {
+    cursor: pointer;
+    font-size: 18px;
+    padding: 10px 20px;
+    border: none;
+    color: black;
+}
+
+    .pagination .page-link.active {
+        border-radius: 4px !important;
+        color: white;
+        background: var(--primary-color);
+        border: none;
+    }
+
+
+.nice-select .current {
+    line-height: inherit;
+}

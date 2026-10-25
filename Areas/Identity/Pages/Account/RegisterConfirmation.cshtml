@@ -1,0 +1,22 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "تأكيد إنشاء الحساب";
+}
+
+<h1>@ViewData["Title"]</h1>
+@{
+    if (@Model.DisplayConfirmAccountLink)
+    {
+        <p>
+            لم يتم ضبط مُرسل بريد حقيقي بعد، لذا ستظهر عادةً رسالة التأكيد في بريدك.
+            يمكنك التأكيد الآن مباشرة: <a id="confirm-link" href="@Model.EmailConfirmationUrl">انقر هنا لتأكيد حسابك</a>
+        </p>
+    }
+    else
+    {
+        <p>
+            تم إنشاء حسابك بنجاح. يرجى مراجعة بريدك الإلكتروني والنقر على رابط التأكيد.
+        </p>
+    }
+}

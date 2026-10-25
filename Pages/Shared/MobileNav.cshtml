@@ -1,0 +1,112 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@inject SignInManager<User> signManager
+
+<nav class="d-lg-none top-0 position-fixed w-100" style="z-index: 13">
+    <div class="d-flex justify-content-between align-items-center navbar-brand-container">
+        <partial name="HeaderLogo" />
+        <button class="d-lg-none btn"
+                id="navbarToggler"
+                type="button"
+                title="navbar-toggler">
+            <i class="bi bi-list h2"></i>
+        </button>
+    </div>
+
+    <div class="NavLinks-Container nav-small d-none w-100 position-fixed" id="navbarCollapse">
+        <div class="accordion" id="accordionExample">
+            <ul class="navbar-nav h-100 flex-lg-row mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <div class="nav-link d-flex justify-content-between align-items-center p-0"
+                         href="#">
+                        <span class="w-100">
+                            <a class="nav-link w-100" asp-page="/home/index"> الرئيسية </a>
+                        </span>
+                        <button title="close" class="btn px-0 close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="accordion-item border-0 shadow-none">
+                        <h2 class="accordion-header border-0 p-0">
+                            <button class="accordion-button border-0 px-0"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#collapseOne"
+                                    aria-expanded="true"
+                                    aria-controls="collapseOne">
+                                خدماتنا
+                            </button>
+                        </h2>
+                        <div id="collapseOne"
+                             class="accordion-collapse collapse"
+                             aria-labelledby="headingOne"
+                             data-bs-parent="#accordionExample">
+                            <div class="accordion-body p-0">
+                                <ul class="sub-menu">
+                                    <li><a class="sub-menu-item" asp-page="/exercises/index">تمارين رياضية</a></li>
+                                    <li>
+                                        <a class="sub-menu-item" asp-page="/MealPlan/index">الأنظمة الغذائية</a>
+                                    </li>
+                                    <li>
+                                        <a class="sub-menu-item" asp-page="/SportProgram/index">الأنظمة الرياضية</a>
+                                    </li>
+                                    <li>
+                                        <a class="sub-menu-item" asp-page="/HealthyRecipes/index">الوصفات الغذائية</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="accordion-item border-0 shadow-none">
+                        <h2 class="accordion-header border-0 p-0" id="headingOne">
+                            <button class="accordion-button border-0 px-0"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#collapseTwo"
+                                    aria-expanded="true"
+                                    aria-controls="collapseOne">
+                                المنتجات
+                            </button>
+                        </h2>
+                        <div id="collapseTwo"
+                             class="accordion-collapse collapse"
+                             aria-labelledby="headingOne"
+                             data-bs-parent="#accordionExample">
+                            <div class="accordion-body p-0">
+                                <ul class="sub-menu">
+                                    <li><a class="sub-menu-item" asp-page="/Products/index">كل المنتجات</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" aria-current="page" asp-page="/Articles/index">مقالات</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" aria-current="page" asp-page="/Experts/index">الخبراء</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" aria-current="page" asp-page="/aboutus/index">من نحن</a>
+                </li>
+                @if (User.FindFirstValue(Database.Admin) == "true")
+                {
+                    <li class="nav-item ">
+                        <a class="nav-link" aria-current="page" asp-area="admin" asp-page="/Dashboard/Index">لوحة التحكم</a>
+                    </li>
+                }
+
+
+
+                <li class="nav-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <partial name="_LoginPartial" />
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

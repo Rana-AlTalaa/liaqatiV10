@@ -1,0 +1,168 @@
+@using liaqatiV10.ViewModels
+@model ServiceCommentsVM
+
+<style>
+    .rate-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        line-height: 1;
+    }
+
+        .rate-row i {
+            font-size: 1rem;
+        }
+
+            .rate-row i.rate-full {
+                color: #ffc107;
+            }
+
+            .rate-row i.rate-empty {
+                color: #c9c4d6;
+            }
+
+    /* نموذج إدخال النجوم */
+    .rate-input {
+        display: flex;
+        gap: 4px;
+    }
+
+        .rate-input input[type="radio"] {
+            display: none;
+        }
+
+        .rate-input label {
+            font-size: 1.5rem;
+            color: #c9c4d6;
+            cursor: pointer;
+            transition: color .15s;
+            line-height: 1;
+        }
+
+        /* تعبئة النجوم التي قبل (أو مكافئة) للنجمة المختارة — الصفوف البعيدة تحت الترتيب */
+        .rate-input label:hover,
+        .rate-input input[type="radio"]:checked ~ label ~ label,
+        .rate-input input[type="radio"]:checked ~ label {
+            color: #c9c4d6;
+        }
+
+        /* نجوم أقل من المختار: تُحدَّد عبر السكربت أدناه */
+        .rate-input label.rate-hover,
+        .rate-input label.rate-checked {
+            color: #ffc107;
+        }
+</style>
+
+<div class="container-fluid my-5 px-3 py-4">
+    <div class="justify-content-center text-center mb-4">
+        <h4 class="d-inline-block mx-2">تقييم العملاء</h4>
+        <hr class="mx-auto" style="height:3px;background-color:#b1abcf;width:55%;opacity:.4" />
+        @{
+            var list = Model.Comments ?? new List<Comment_Servies>();
+            double avg = list.Any() ? Math.Round(list.Average(c => c.RatePercentage ?? 0) / 20.0, 1) : 0;
+        }
+        @if (list.Count > 0)
+        {
+            <div class="d-inline-flex align-items-center gap-2 my-2">
+                <span class="fw-bold">@avg</span>
+                <span class="rate-row">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <i class="bi bi-star-fill @(s <= Math.Round(avg) ? "rate-full" : "rate-empty")"></i>
+                    }
+                </span>
+                <span class="text-black-50">(@list.Count تقييم)</span>
+            </div>
+        }
+        else
+        {
+            <p class="text-secondary">لا توجد تقييمات بعد — كن أول من يقّيم @(Model.TypeName ?? "هذه الخدمة")!</p>
+        }
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 d-flex justify-content-around">
+        @foreach (var comment in list)
+        {
+            <div class="col my-4">
+                <div class="d-flex justify-content-start align-items-center">
+                    <div class="d-flex m-3 position-relative" style="height:60px;width:60px">
+                        <img class="rounded-circle object-fit-cover position-absolute top-0 start-0 w-100 h-100"
+                             height="60" width="60"
+                             src="@(string.IsNullOrEmpty(comment.Image) ? "/Images/user.jpg" : comment.Image)"
+                             alt="" />
+                    </div>
+                    <div>
+                        <p class="colorP mb-2 mx-1 fw-bold">@(string.IsNullOrEmpty(comment.Name) ? "مستخدم لياقتي" : comment.Name)</p>
+                        <div class="rate-row">
+                            @{ var stars = (int)Math.Round((comment.RatePercentage ?? 0) / 20.0); }
+                            @for (var s = 1; s <= 5; s++)
+                            {
+                                <i class="bi bi-star-fill @(s <= stars ? "rate-full" : "rate-empty")"></i>
+                            }
+                        </div>
+                        <small class="text-black-50">@comment.Date.ToString("yyyy/MM/dd")</small>
+                    </div>
+                </div>
+                <p class="ms-2" style="overflow-wrap:anywhere">@comment.Comment</p>
+            </div>
+        }
+    </div>
+
+    @if (Model.IsSignedIn)
+    {
+        <div class="col-12 col-lg-8 mx-auto mt-4 p-4 bg-white rounded-4 shadow-sm">
+            @if (TempData["CommentSuccess"] is bool ok && ok)
+            {
+                <div class="alert alert-success text-center py-2">تم إضافة تقييمك بنجاح ✅</div>
+            }
+            <h5 class="mb-3">شارك تقييمك</h5>
+            <form method="post" asp-page-handler="AddComment">
+                <input type="hidden" name="id" value="@Model.ServiceId" />
+                <div class="rate-input mb-2" id="rate_input_@Model.ServiceId">
+                    @for (var s = 1; s <= 5; s++)
+                    {
+                        <input type="radio" name="NewCommentStars" value="@s" id="star_@(Model.ServiceId)_@(s)" @(s == 5 ? "checked" : "") />
+                        <label for="star_@(Model.ServiceId)_@(s)" data-star="@s" title="@s">★</label>
+                    }
+                </div>
+                <div class="mb-3">
+                    <textarea name="NewComment" rows="3" class="form-control" required
+                              placeholder="اكتب تجربتك مع @(Model.TypeName ?? "الخدمة")..."></textarea>
+                </div>
+                <div class="text-danger small my-1">@TempData["CommentError"]</div>
+                <button type="submit" class="btn text-white fw-bold rounded-3 px-4" style="background-color:#C272F1">
+                    إرسال التقييم
+                </button>
+            </form>
+        </div>
+        <script>
+            (function () {
+                document.querySelectorAll('.rate-input').forEach(function (box) {
+                    var labels = box.querySelectorAll('label');
+                    function paint(selected) {
+                        labels.forEach(function (l) {
+                            l.classList.toggle('rate-checked', parseInt(l.dataset.star) <= selected);
+                        });
+                    }
+                    labels.forEach(function (l) {
+                        l.addEventListener('mouseenter', function () { paint(parseInt(l.dataset.star)); });
+                        l.addEventListener('click', function () { paint(parseInt(l.dataset.star)); });
+                    });
+                    box.addEventListener('mouseleave', function () {
+                        var checked = box.querySelector('input[type="radio"]:checked');
+                        paint(checked ? parseInt(checked.value) : 0);
+                    });
+                    var checked = box.querySelector('input[type="radio"]:checked');
+                    if (checked) paint(parseInt(checked.value));
+                });
+            })();
+        </script>
+    }
+    else
+    {
+        <div class="text-center mt-4">
+            <a class="btn text-white rounded-3 fw-bold px-4" style="background-color:#C272F1"
+               asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
+        </div>
+    }
+</div>

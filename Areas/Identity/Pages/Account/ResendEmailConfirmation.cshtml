@@ -1,0 +1,30 @@
+@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "إعادة إرسال تأكيد البريد الإلكتروني";
+}
+
+<h1>@ViewData["Title"]</h1>
+<h2>أدخل بريدك الإلكتروني.</h2>
+<hr />
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.StatusMessage</div>
+}
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="form-floating">
+                <input asp-for="Input.Email" class="form-control" aria-required="true" />
+                <label asp-for="Input.Email" class="form-label">البريد الإلكتروني</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">إعادة الإرسال</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,15 @@
+﻿@model MealPlans
+
+<div class="my-5  position-relative">
+    <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@Model.Id" tabindex="-1"><img src="@Model.Image" class="img-fluid border rounded-2 w-100" alt="@Model.Services?.Title" /></a>
+    <div class=" position-absolute detailsbox text-center rounded-pill px-4 py-2">
+        <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@Model.Id" class="btn bg-white"> مزيد من التفاصيل ...</a>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center colordiv p-2 w-100  position-absolute poss">
+        <p class="mb-0 text-truncate flex-grow-1 me-2" title="@(Model.Services?.Title ?? "")">@(Model.Services?.Title ?? "")</p>
+        <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@Model.Id" class="btn px-3 py-1 text-nowrap text-white rounded-3 shadow" style="background-color: var(--primary-soft);">
+            اشترك الآن
+        </a>
+    </div>
+</div>

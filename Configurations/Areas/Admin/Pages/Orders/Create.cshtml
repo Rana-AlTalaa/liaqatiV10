@@ -1,0 +1,57 @@
+﻿@page
+@model liaqatiV10.Areas.Admin.Pages.Orders.CreateModel
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="pb-3">@ViewData["Title"]</h3>
+
+
+                    <form method="post" class="form theme-form">
+                        <div class="row">
+                            <div class="col">
+                                <div class="mb-3">
+                                    <label asp-for="Order.TotalPrice"></label>
+                                    <input asp-for="Order.TotalPrice" class="form-control" placeholder="">
+                                    <span asp-validation-for="Order.TotalPrice" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="mb-3">
+                                    <label asp-for="Order.Id" class="control-label"></label>
+                                    <input asp-for="Order.Id" class="form-control" />
+                                    <span asp-validation-for="Order.Id" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row justify-content-end ">
+                            <div class="col-sm-4 justify-content-end d-flex">
+                                <div class="mb-3">
+                                    <button class="btn-primary btn  mx-auto col-auto" type="submit"> حقظ التعديلات <i class="bi bi-plus-square-dotted"></i> </button>
+                                    <a class="btn-danger btn  mx-auto col-auto" asp-page="./Index"> الغاء <i class="bi bi-arrow-90deg-down"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

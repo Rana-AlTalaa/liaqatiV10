@@ -1,0 +1,11 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.StatusMessage</div>
+}
