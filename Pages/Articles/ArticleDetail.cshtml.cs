@@ -1,22 +1,30 @@
 using liaqatiV10.Services.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Security.Claims;
 
 namespace liaqatiV10.Pages.Articles
 {
+    [AllowAnonymous]
     public class ArticleDetailModel : PageModel
     {
         readonly IRepoArticles _repoArticles;
         readonly IRepoExercise _repoExercise;
         readonly IRepoComments _repoComments;
+        readonly IRepoFavorite _IRepoFavorite;
         readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
 
-        public ArticleDetailModel(IRepoArticles repoArticles, IRepoExercise repoExercise, IRepoComments repoComments, UserManager<User> userManager)
+        public ArticleDetailModel(IRepoArticles repoArticles, IRepoExercise repoExercise, IRepoComments repoComments,
+            UserManager<User> userManager, IRepoFavorite iRepoFavorite, SignInManager<User> signInManager)
         {
             _repoArticles = repoArticles;
             _repoExercise = repoExercise;
             _repoComments = repoComments;
             _userManager = userManager;
+            _IRepoFavorite = iRepoFavorite;
+            _signInManager = signInManager;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -29,6 +37,9 @@ namespace liaqatiV10.Pages.Articles
 
         [BindProperty(SupportsGet = true)]
         public List<Exercise> Exercises { get; set; }
+
+        // مفضلة المستخدم الحالي (null للزائر غير المسجّل)
+        public List<Favorite>? Favorites { get; set; }
 
         public List<Comments> ArtComments { get; set; } = new();
         public bool CanComment { get; set; }
@@ -53,6 +64,11 @@ namespace liaqatiV10.Pages.Articles
 
             if(item == null)
                 return NotFound();
+
+            if (_signInManager.IsSignedIn(User))
+            {
+                Favorites = await _IRepoFavorite.GetByUserIDAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            }
 
             // كمنتات هذه المقالة فقط
             ArtComments = (await _repoComments.GetByArticleAsync(id)).ToList();

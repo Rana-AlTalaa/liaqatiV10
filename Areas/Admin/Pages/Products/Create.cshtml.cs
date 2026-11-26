@@ -36,21 +36,27 @@ namespace liaqatiV10.Pages.Products
         [BindProperty]
         public Product Products { get; set; }
         public async Task OnGet()
-        {
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
-                c => c.Target == Database.GetListOfTargets()[nameof(Product)]),
-                nameof(Category.Id), nameof(Category.Name));
-
-        }
-        public async Task<IActionResult> OnPostAsync()
-        {
-
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
-                c => c.Target == Database.GetListOfTargets()[nameof(Product)]),
-                nameof(Category.Id), nameof(Category.Name));
-            if (!ModelState.IsValid)
-            {
-                return Page();
+        {            // في قاعدة البيانات Target مخزّن بالإنجليزي ("Product")، المقارنة مع القيمة العربية كانت تُفرّغ القائمة
+            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
+                c => c.Target != null && c.Target.Contains(nameof(Product))),
+                nameof(Category.Id), nameof(Category.Name));
+
+        }
+        public async Task<IActionResult> OnPostAsync()
+        {
+
+            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
+                c => c.Target != null && c.Target.Contains(nameof(Product))),
+                nameof(Category.Id), nameof(Category.Name));
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+            // إلزام اختيار نوع/صنف المنتج عند الإضافة الجديدة
+            if (string.IsNullOrEmpty(Products.Services?.CategoryId))
+            {
+                ModelState.AddModelError("Products.Services.CategoryId", "يجب تحديد نوع المنتج");
+                return Page();
             }
             string Id = CommonMethods.Id_Guid();
             Products.Id = Id;

@@ -1,7 +1,5 @@
 ﻿@page
-@* ملاحظة: مسار الجذر "/" مُثبَّت في Index.cshtml — كانت هذه الصفحة تحمل
-كانت تحمل @page "/" كذلك وتسبب AmbiguousMatchException (طابقان لنفس المسار) *@
-@model liaqatiV10.Pages.Home.Index2Model
+@model liaqatiV10.Pages.Home.IndexModel
 @{
 }
 @section Styles{
@@ -47,6 +45,7 @@
         </div>
     </div>
 </div>
+
 <div class="container pt-5">
     <div class="row justify-content-center">
         <div class="col-md-6 d-flex flex-column align-items-center justify-content-center m-auto">
@@ -460,72 +459,45 @@
         </div>
     </div>
 </div>
-<div class="container-fluid position-relative py-5 min-vh-100"
-     style="background-color: #b1accf">
+<div class="app-download-section position-relative py-5">
     <div class="container">
-        <div class="row justify-content-between mb-0 pb-0">
-            <div class="col mt-5 mb-0 pb-0">
-                <h1 class="display-4 fw-bold text-center"
-                    style="color: var(--primary-dark); font-size: 70px"
-                    data-aos="fade-up">
-                    لياقتك أينما كنت
-                </h1>
-                <h1 class="text-white text-xl-start text-center mt-5 fw-bold mb-3"
-                    style="font-size: 50px"
-                    data-aos="fade-up">
-                    حمل تطبيق لياقتي
-                </h1>
-                <div>
-                    <h4 class="m-2 text-xl-start text-center fw-bold"
-                        data-aos="fade-up">
-                        واحتفظ بتمارينك ونظامك الغذائي
-                    </h4>
-                    <h4 class="m-2 text-xl-start text-center fw-bold"
-                        data-aos="fade-up">
-                        تحدث مع مدربك في أي وقت
-                    </h4>
-                    <div class="d-flex justify-content-center align-items-center justify-content-xl-start align-items-xl-start">
-                        <div class="d-flex gap-4 justify-content-center align-items-center justify-content-xl-start align-items-xl-start flex-column flex-md-row flex-xl-column">
-                            <div data-aos="fade-up"
-                                 class="d-flex gap-3 justify-content-between p-2 w-100 align-items-center mt-3"
-                                 style="border: solid 2px black; border-radius: 10px">
-                                <div>
-                                    <p class="m-0 text-end">GET IN ON</p>
-                                    <h2 class="fw-bold text-nowrap">Google Play</h2>
-                                </div>
-                                <div>
-                                    <img src="~/images/landing/pl.png" alt="" width="60" height="60" />
-                                </div>
-                            </div>
-                            <div data-aos="fade-up"
-                                 class="d-flex gap-3 justify-content-between p-2 w-100 align-items-center mt-3"
-                                 style="border: solid 2px black; border-radius: 10px">
-                                <div>
-                                    <p class="m-0 text-end">Download on the</p>
-                                    <h2 class="fw-bold text-nowrap">App Store</h2>
-                                </div>
-                                <div>
-                                    <img src="~/images/landing/ap.png" alt="" width="60" height="60" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-12 col-xl-6 order-2 order-xl-1 text-center text-xl-end">
+                <h2 class="app-download-title" data-aos="fade-up">لياقتك أينما كنت</h2>
+                <h3 class="app-download-subtitle" data-aos="fade-up">حمّل تطبيق لياقتي</h3>
+                <p class="app-download-desc" data-aos="fade-up">واحتفظ بتمارينك ونظامك الغذائي</p>
+                <p class="app-download-desc" data-aos="fade-up">تحدّث مع مدربك في أي وقت</p>
+
+                <div class="app-store-badges" data-aos="fade-up">
+                    <a href="#" class="store-badge" aria-label="Google Play">
+                        <img src="~/images/landing/pl.png" alt="" />
+                        <span class="store-badge-text">
+                            <small>GET IT ON</small>
+                            <strong>Google Play</strong>
+                        </span>
+                    </a>
+                    <a href="#" class="store-badge" aria-label="App Store">
+                        <img src="~/images/landing/ap.png" alt="" />
+                        <span class="store-badge-text">
+                            <small>Download on the</small>
+                            <strong>App Store</strong>
+                        </span>
+                    </a>
                 </div>
             </div>
 
-            <div class="col-xl-5 justify-content-center d-flex"
+            <div class="col-12 col-xl-6 order-1 order-xl-2 d-flex justify-content-center"
                  data-aos="fade-up">
-                <img src="~/images/landing/img.png"
-                     class="img-"
-                     alt=""
-                     height="600"
-                     width="500" />
+                <div class="app-phone-wrap">
+                    <img src="~/images/landing/img.png"
+                         class="app-phone-img"
+                         alt="تطبيق لياقتي" />
+                    <img src="~/images/landing/now.png"
+                         class="app-now-bubble"
+                         alt="" />
+                </div>
             </div>
         </div>
-    </div>
-    <div class="d-none d-xl-block position-absolute"
-         style="bottom: 25%; left: 42%">
-        <img src="~/images/landing/now.png" width="240" alt="" />
     </div>
 </div>
 

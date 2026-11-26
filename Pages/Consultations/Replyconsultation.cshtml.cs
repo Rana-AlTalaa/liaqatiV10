@@ -8,12 +8,14 @@ namespace liaqatiV10.Pages.Consultations
         private readonly IRepoConsultation _repocons;
         private readonly UserManager<User> _userManager;
         private readonly MyEmailService _emailService;
+        private readonly NotificationService _notifications;
 
-        public ReplyconsultationModel(IRepoConsultation repocons, UserManager<User> userManager, MyEmailService emailService)
+        public ReplyconsultationModel(IRepoConsultation repocons, UserManager<User> userManager, MyEmailService emailService, NotificationService notifications)
         {
             _repocons = repocons;
             _userManager = userManager;
             _emailService = emailService;
+            _notifications = notifications;
         }
 
         public string Message { get; set; }
@@ -99,6 +101,13 @@ namespace liaqatiV10.Pages.Consultations
                     + $"<blockquote style=\"background:#faf5fd;padding:12px;border-radius:8px\">{System.Web.HttpUtility.HtmlEncode(NewReply.Reply.Trim())}</blockquote>"
                     + $"<p><a href=\"{chatUrl}\" style=\"background-color:#C272F1;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none\">افتح الشات للاطلاع على الرد</a></p>"
                     + $"</div>");
+            }
+
+            // إشعار داخل الموقع لصاحب الاستشارة بكل رد جديد (لا نُشعِر الرادّل نفسه)
+            if (!string.IsNullOrEmpty(Cons.UserId) && Cons.UserId != user.Id)
+            {
+                var replierName = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s)));
+                await _notifications.CreateAsync(Cons.UserId, "رد جديد", $"وصل رد جديد على استشارتك \"{Cons.Title}\" من {replierName}.");
             }
 
             TempData["ReplySuccess"] = true;

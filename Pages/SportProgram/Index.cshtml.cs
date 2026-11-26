@@ -12,9 +12,10 @@ namespace liaqatiV10.Pages.SportProgram
         readonly IRepoOrder _repoOrder;
         readonly IRepoOrder_Details _repoOrder_Details;
         private readonly UserManager<User> _userManager;
+        private readonly NotificationService _notifications;
 
 
-        public IndexModel(IRepoProgram context, IRepoProgramExercies repocontext, IRepoExercise repocontextExer, IRepoOrder repoOrder, IRepoOrder_Details repoOrder_Details, UserManager<User> userManager)
+        public IndexModel(IRepoProgram context, IRepoProgramExercies repocontext, IRepoExercise repocontextExer, IRepoOrder repoOrder, IRepoOrder_Details repoOrder_Details, UserManager<User> userManager, NotificationService notifications)
         {
             _context = context;
             _repocontext = repocontext;
@@ -27,6 +28,7 @@ namespace liaqatiV10.Pages.SportProgram
             _repoOrder = repoOrder;
             _repoOrder_Details = repoOrder_Details;
             _userManager = userManager;
+            _notifications = notifications;
         }
 
 
@@ -49,10 +51,10 @@ namespace liaqatiV10.Pages.SportProgram
 
         };
         public IEnumerable<SelectListItem> SortList { get; set; } = new List<SelectListItem> {
-            new SelectListItem(){Value="MinPrice",Text="����� ����"},
-            new SelectListItem(){Value="MaxPrice",Text="������ ����"},
-            new SelectListItem(){Value="MaxRatePercentage",Text="������ ������"},
-            new SelectListItem(){Value="MinRatePercentage",Text="����� ������"},
+            new SelectListItem(){Value="MinPrice",Text="����� ����"},
+            new SelectListItem(){Value="MaxPrice",Text="������ ����"},
+            new SelectListItem(){Value="MaxRatePercentage",Text="������ ������"},
+            new SelectListItem(){Value="MinRatePercentage",Text="����� ������"},
         };
 
         [BindProperty(SupportsGet = true)]
@@ -93,12 +95,12 @@ namespace liaqatiV10.Pages.SportProgram
                         OrderId = order.Id,
                         Price = (double)program.Services.Price,
                         Quantity = 1,
-                    };
+                    };                    await _repoOrder_Details.AddEntityAsync(order_Details);
 
-                    await _repoOrder_Details.AddEntityAsync(order_Details);
-
-
-
+                    // إشعار فوري للمشتري وللأدمن بعد اشتراك البرنامج
+                    var buyerName = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s)));
+                    await _notifications.CreateAsync(user.Id, "تم إنشاء طلبك", $"تم اشتراكك بنجاح في البرنامج الرياضي \"{program.Services?.Title}\" وسيبدأ بمعالجة الطلب قريباً.");
+                    await _notifications.CreateForAdminsAsync("طلب جديد", $"طلب جديد من {buyerName} لاشتراك في البرنامج الرياضي \"{program.Services?.Title}\" بقيمة {program.Services?.Price:N0}");
 
                     return RedirectToPage("/sportprogram/ProgramDetails", new { id });
 

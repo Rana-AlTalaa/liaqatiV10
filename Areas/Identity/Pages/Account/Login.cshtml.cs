@@ -38,7 +38,7 @@
         {
             await SignInManager.SignOutAsync();
             Logger.LogInformation("User logged out.");
-            return RedirectToPage("/Home/index2");
+            return RedirectToPage("/Home/index");
         }
         public async Task<IActionResult> OnPost()
         {

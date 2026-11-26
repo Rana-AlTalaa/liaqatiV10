@@ -1200,6 +1200,9 @@ namespace liaqatiV10.Migrations
                     b.Property<DateTime>("DATE")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1227,6 +1230,7 @@ namespace liaqatiV10.Migrations
                         {
                             Id = "1",
                             DATE = new DateTime(2023, 5, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsRead = false,
                             Text = "نص الاشعار الأول",
                             Time = new DateTime(2023, 5, 1, 10, 30, 0, 0, DateTimeKind.Unspecified),
                             Title = "اشعار 1",
@@ -1236,6 +1240,7 @@ namespace liaqatiV10.Migrations
                         {
                             Id = "2",
                             DATE = new DateTime(2023, 4, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsRead = false,
                             Text = "نص الاشعار الثاني",
                             Time = new DateTime(2023, 4, 30, 12, 15, 0, 0, DateTimeKind.Unspecified),
                             Title = "اشعار 2",

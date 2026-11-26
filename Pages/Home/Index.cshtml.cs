@@ -1,6 +1,6 @@
 namespace liaqatiV10.Pages.Home
 {
-    public class Index2Model : PageModel
+    public class IndexModel : PageModel
     {
         readonly IRepoArticles _repoArticles;
         readonly IRepoUser _repoUser;
@@ -9,7 +9,7 @@ namespace liaqatiV10.Pages.Home
         readonly IRepoHealthyRecipe _repoHealthyRecipe;
         readonly IRepoProgram _repoProgram;
         private readonly UserManager<User> _userManager;
-        public Index2Model(
+        public IndexModel(
                         IRepoArticles repoArticles, IRepoUser repoUser,
                         IRepoMealPlans repoMealPlans, IRepoProducts repoProducts,
                         IRepoHealthyRecipe repoHealthyRecipe, IRepoProgram repoProgram,

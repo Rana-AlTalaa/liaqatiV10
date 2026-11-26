@@ -125,6 +125,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToFolder("/MealPlan");
     options.Conventions.AllowAnonymousToFolder("/Products");
     options.Conventions.AllowAnonymousToFolder("/SportProgram");
+    options.Conventions.AllowAnonymousToFolder("/AboutUs");
+    // الصفحة الرئيسية الموحدة: /Home/Index يخدَم أيضاً على المسار /
+    options.Conventions.AddPageRoute("/Home/Index", "/");
     // المسار يجب أن يكون مجلدًا لا صفحة
     options.Conventions.AuthorizeAreaFolder("Identity", "/Account/Manage");
     options.Conventions.AllowAnonymousToAreaFolder("Identity", "/Account");
@@ -135,6 +138,10 @@ builder.Services.AddAuthorization(options =>
 {
 
     options.AddPolicy("AdminPolicy",
+        policy => policy.RequireAssertion(
+            context => context.User.HasClaim(Database.Admin, "true") || context.User.HasClaim(Database.Expert, "true")));
+    // كانت مسجّلة بالمصاري الفنية (Admin area) لكنها ما كانت معرّفة → 500 عالم فاضية
+    options.AddPolicy(Database.ManagerPolicy,
         policy => policy.RequireAssertion(
             context => context.User.HasClaim(Database.Admin, "true") || context.User.HasClaim(Database.Expert, "true")));
     options.AddPolicy(Database.AdminPolicy,
@@ -186,6 +193,7 @@ builder.Services.AddScoped<IRepoConsultation>();
 builder.Services.AddScoped<IRepoCart>();
 builder.Services.AddScoped<IRepoTraking>();
 builder.Services.AddScoped<IRepoNotification>();
+builder.Services.AddScoped<NotificationService>();
 
 builder.Services.AddSwaggerGen();
 

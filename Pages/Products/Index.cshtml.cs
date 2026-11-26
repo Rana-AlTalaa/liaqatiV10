@@ -32,7 +32,10 @@ namespace liaqatiV10.Pages.Products
 
         public async Task OnGetAsync()
         {
-            Categories = (await _IRepoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Product)]).Select(p => new SelectListItem() { Text = p.Name, Value = p.Id }).Distinct();
+            // في قاعدة البيانات Target مخزّن باسم النوع الإنجليزي ("Product")، والقاموس يرجّع العربية ("المنتجات")
+            Categories = (await _IRepoCategory.GetAllAsync())
+                .Where(c => c.Name != null && c.Target != null && c.Target.Contains(nameof(Product)))
+                .Select(p => new SelectListItem() { Text = p.Name, Value = p.Id }).Distinct();
             var userid = User.FindFirstValue(claimType: ClaimTypes.NameIdentifier);
             if (userid is not null)
             {

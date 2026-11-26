@@ -25,35 +25,6 @@ closeBtn.onclick = () => {
     Rest();
 };
 
-// ============ زر «عرض المزيد» داخل البطاقات ============
-// التوسيع/الطي عند الضغط (Event delegation يعمل حتى مع البطاقات المولّدة ديناميكياً)
-document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".show-more-btn");
-    if (!btn) return;
-    const block = btn.closest(".show-more-block");
-    if (!block) return;
-    const expanded = block.classList.toggle("expanded");
-    btn.textContent = expanded ? "عرض أقل" : "عرض المزيد";
-});
-
-// إخفاء الزر إن كان الوصف قصيراً ولا يحتاج قصّاً أصلًا
-function initShowMoreButtons() {
-    document.querySelectorAll(".show-more-block .card-text").forEach((p) => {
-        const btn = p.closest(".show-more-block").querySelector(".show-more-btn");
-        if (!btn) return;
-        requestAnimationFrame(() => {
-            // مع line-clamp: scrollHeight يمثل النص الكامل و clientHeight ارتفاع الأسطر المقصوصة
-            if (p.scrollHeight <= p.clientHeight + 2) {
-                btn.classList.add("hidden");
-            }
-        });
-    });
-}
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initShowMoreButtons);
-} else {
-    initShowMoreButtons();
-}
 function Rest() {
     navbarCollapse.classList.remove("showNav");
     document.body.classList.remove("disable-scroll");

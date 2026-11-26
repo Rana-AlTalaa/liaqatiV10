@@ -26,30 +26,43 @@ namespace liaqatiV10.Pages.Accounts
         }
         public class SignUpInputModel
         {
-            [Required]
+            [Required(ErrorMessage = "الاسم الأول مطلوب")]
+            [StringLength(50, MinimumLength = 2, ErrorMessage = "الاسم الأول يجب أن يكون بين حرفين و50 حرفاً")]
             [Display(Name = "الإسم الأول")]
             public string FirstName { get; set; }
-            [Required]
+            [Required(ErrorMessage = "اسم العائلة مطلوب")]
+            [StringLength(50, MinimumLength = 2, ErrorMessage = "اسم العائلة يجب أن يكون بين حرفين و50 حرفاً")]
             [Display(Name = "الإسم الثاني")]
             public string LastName { get; set; }
-            [Required]
+            [Required(ErrorMessage = "البريد الإلكتروني مطلوب")]
+            [EmailAddress(ErrorMessage = "أدخل بريداً إلكترونياً صحيحاً")]
             [Display(Name = "بريدك الإلكتروني")]
-            [EmailAddress]
             public string Email { get; set; }
-            [Required]
+            [Required(ErrorMessage = "رقم الهاتف مطلوب")]
             [Display(Name = "هاتفك")]
-            [RegularExpression(@"^\d{10}$", ErrorMessage = "أدخل رقم هاتف صحيح")]
+            [RegularExpression(@"^\d{10}$", ErrorMessage = "أدخل رقم هاتف صحيح مكوّن من 10 أرقام")]
             public string PhoneNumber { get; set; }
-            [Required]
+            [Required(ErrorMessage = "كلمة المرور مطلوبة")]
+            [StringLength(100, MinimumLength = 6, ErrorMessage = "كلمة المرور يجب ألا تقل عن 6 أحرف")]
             [Display(Name = "كلمة المرور")]
             [DataType(DataType.Password)]
             public string Password { get; set; }
-            [Required]
+            [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب")]
             [Display(Name = "تأكيد كلمة المرور")]
             [Compare(nameof(Password), ErrorMessage = "لا يوجد تطابق مع كلمة المرور التي قمت بإدخالها")]
             [DataType(DataType.Password)]
             public string ConfirmPassword { get; set; }
         }
+
+        // ترجمة أخطاء Identity الشائعة إلى رسائل عربية مفهومة تُعرض في أعلى الصفحة
+        private static string TranslateIdentityError(IdentityError error) => error.Code switch
+        {
+            "DuplicateUserName" or "DuplicateEmail" => "هذا البريد الإلكتروني مسجّل بالفعل، جرّب تسجيل الدخول أو استخدم بريداً آخر.",
+            "PasswordTooShort" => "كلمة المرور قصيرة جداً، يجب أن تكون 6 أحرف على الأقل.",
+            "InvalidEmail" => "البريد الإلكتروني غير صالح.",
+            "InvalidUserName" => "اسم المستخدم غير صالح.",
+            _ => error.Description
+        };
 
         [BindProperty]
         public SignUpInputModel InputModel { get; set; }
@@ -105,9 +118,10 @@ namespace liaqatiV10.Pages.Accounts
                         return LocalRedirect(returnUrl);
                     }
                 }
-                foreach (var error in result.Errors)
+                // Distinct: Identity يُرجع أحياناً أكثر من خطأ بنفس المعنى (DuplicateUserName + DuplicateEmail)
+                foreach (var message in result.Errors.Select(TranslateIdentityError).Distinct())
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ModelState.AddModelError(string.Empty, message);
                 }
 
 

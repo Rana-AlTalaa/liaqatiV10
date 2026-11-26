@@ -32,7 +32,7 @@ namespace liaqatiV10.Pages.Products
         public List<string> paths { get; set; }
         public async Task<IActionResult> OnGetAsync(string id)
         {
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Models.Product)]), nameof(Category.Id), nameof(Category.Name));
+            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target != null && c.Target.Contains(nameof(Models.Product))), nameof(Category.Id), nameof(Category.Name));
 
             if (id == null)
             {
@@ -53,7 +53,7 @@ namespace liaqatiV10.Pages.Products
 
         public async Task<IActionResult> OnPost()
         {
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Models.Product)]), nameof(Category.Id), nameof(Category.Name));
+            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target != null && c.Target.Contains(nameof(Models.Product))), nameof(Category.Id), nameof(Category.Name));
 
 
             if (!ModelState.IsValid)

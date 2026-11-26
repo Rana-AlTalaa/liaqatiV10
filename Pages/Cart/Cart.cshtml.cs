@@ -9,19 +9,21 @@ namespace liaqatiV10.Pages.Cart
         private readonly IRepoOrder_Details repoOrder_Details;
         private readonly UserManager<User> _userManager;
         private readonly IRepoUser _user;
+        private readonly NotificationService _notifications;
 
 
 
       
      
 
-        public CartModel(IRepoCart repoCart, IRepoOrder repoOrder, IRepoOrder_Details repoOrder_Details, UserManager<User> userManager, IRepoUser user)
+        public CartModel(IRepoCart repoCart, IRepoOrder repoOrder, IRepoOrder_Details repoOrder_Details, UserManager<User> userManager, IRepoUser user, NotificationService notifications)
         {
             this.repoCart = repoCart;
             this.repoOrder = repoOrder;
             this.repoOrder_Details = repoOrder_Details;
             _userManager = userManager;
             _user = user;
+            _notifications = notifications;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -73,6 +75,10 @@ namespace liaqatiV10.Pages.Cart
         {
             CartItems = await repoCart.GetCartItems();
 
+            var buyer = await _userManager.GetUserAsync(User);
+            var buyerName = string.Join(" ", new[] { buyer?.Fname, buyer?.Lname }.Where(s => !string.IsNullOrEmpty(s)));
+            int ordersCreated = 0;
+
             foreach (CartItem cartItem in CartItems)
             {
                 Order order = new Order()
@@ -89,6 +95,7 @@ namespace liaqatiV10.Pages.Cart
 
                 await repoOrder.AddEntityAsync(order);
 
+                ordersCreated++;
 
                 Order_Details order_Details = new Order_Details()
                 {
@@ -139,19 +146,16 @@ namespace liaqatiV10.Pages.Cart
                 //    Order_DetailsId= order.Id,
                 //};
 
-
-
-
-
-
-
-
-
             }
 
-
-
             await repoCart.RemoveAllItem(CartItems);
+
+            // إشعار فوري بعد إتمام الشراء (توليد الإشعار لا يفشل عملية الشراء إن حدث خطأ)
+            if (ordersCreated > 0 && buyer != null)
+            {
+                await _notifications.CreateAsync(buyer.Id, "تم إنشاء طلبك", $"تم إنشاء {ordersCreated} طلب جديد بنجاح وسيبدأ بمعالجته قريباً.");
+                await _notifications.CreateForAdminsAsync("طلب جديد", $"طلب جديد من {buyerName}{(string.IsNullOrEmpty(buyerName) ? "" : " " + buyer.Email)} بقيمة {(Total ?? 0):N0}");
+            }
 
 
             return RedirectToPage("/orders/index");

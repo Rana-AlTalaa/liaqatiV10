@@ -82,15 +82,37 @@
 
 
                                 @{
-                                    Favorite favorite = new();
+                                    if (Model.Favorites is null)
+                                    {
+                                        <a asp-area="identity" asp-page="/account/login" class="text-decoration-none btn-favorite" title="سجّل الدخول لإضافة المقال إلى المفضلة">
+                                            <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                                <i class="bx bxs-heart h4 m-0 text-dark"></i>
+                                            </div>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        List<Favorite> list = Model.Favorites.Where(p => p.ArticleId == item.Id).ToList();
+                                        if (list.Count == 0)
+                                        {
+                                            <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
+                                               onclick="AddFavoriteArticles('@item.Id', this)" title="أضف إلى المفضلة">
+                                                <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                                    <i class="bx bxs-heart h4 m-0 text-dark"></i>
+                                                </div>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
+                                               onclick="AddFavoriteArticles('@item.Id', this)" title="إزالة من المفضلة">
+                                                <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                                    <i class="bx bxs-heart h4 m-0 text-danger"></i>
+                                                </div>
+                                            </a>
+                                        }
+                                    }
                                 }
-                                <form method="post" asp-area="admin" asp-page="/favorites/create">
-                                    <input hidden value="@item.Id" asp-for="@favorite.ArticleId" />
-                                    <input hidden value="مقالات" asp-for="@favorite.Type" />
-                                    <button class="border-0 bg-white" type="submit" style="width: 25px; height: 25px; ">
-                                        <img width="20" src="~/images/atricles/heart-svgrepo-com (1).png" />
-                                    </button>
-                                </form>
                             </div>
 
 
@@ -115,3 +137,20 @@
     </div>
 
 </div>
+
+@section Scripts{
+    <script src="~/jsapi/Articles/ArticlesModel.js" asp-append-version="true"></script>
+        <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+        <script>
+            function ShowNotLoginAlert() {
+                Swal.fire({
+                    title: "انتظر ملاحظة!",
+                    text: "يجب تسجيل الدخول لاضافة المفضلة",
+                    icon: "warning",
+                    confirmButtonColor: "#3085d6",
+                }).then((result) => {
+                    window.location = "/Identity/Account/Login";
+                });
+            }
+        </script>
+}

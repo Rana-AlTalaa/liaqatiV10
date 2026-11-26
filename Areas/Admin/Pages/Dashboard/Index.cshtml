@@ -3,6 +3,7 @@
 @{
 }
 @section Styles{
+    <link href="~/lib/apexcharts/apexcharts.min.css" rel="stylesheet" />
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
     <style>
         * {
@@ -99,19 +100,218 @@
         </div>
     </div>
 
+    @if (!User.HasClaim(c => c.Type == Database.Admin && c.Value == "true"))
+    {
+        <div class="row p-0 m-0 g-0 no-print">
+            <div class="col-12 col-md-4 p-2">
+                <div class="card overflow-hidden custom-border-radius m-0 shadow h-100">
+                    <div class="card-body py-1">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex flex-column w-100">
+                                <p class="my-3">إيراد هذا الشهر</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <p class="counter fs-4 m-0">@Model.RevenueMonthly.ThisMonth.ToString("N0")</p>
+                                    @if (Model.RevenueMonthly.Percent.HasValue)
+                                    {
+                                        var pct = Model.RevenueMonthly.Percent.Value;
+                                        <span class="badge @(pct >= 0 ? "bg-light-success text-success" : "bg-light-danger text-danger")">
+                                            @(pct >= 0 ? "▲" : "▼") @Math.Abs(pct)%
+                                        </span>
+                                    }
+                                </div>
+                                <p class="fs-6 m-0 text-secondary mt-1">
+                                    إجمالي خدماتي: @((Model.CountersModel.RevenuesTotal ?? 0).ToString("N0"))
+                                </p>
+                                <p class="f-12 text-secondary mb-3 mt-1">
+                                    إيراد اليوم: @((Model.CountersModel.RevenuesToday ?? 0).ToString("N0"))
+                                    · الشهر الماضي: @Model.RevenueMonthly.PreviousMonth.ToString("N0")
+                                </p>
+                            </div>
+                            <div class="position-relative custom-border-radius-2 d-flex justify-content-between align-items-center p-1"
+                                 style="background-color: #fff7e6">
+                                <img class="p-2" src="~/assets/Images/investing.png" alt="" width="50" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 p-2">
+                <div class="card overflow-hidden custom-border-radius m-0 shadow h-100">
+                    <div class="card-header border-bottom p-2 pt-3 px-3 d-flex justify-content-between align-items-center">
+                        <span class="fs-6 fs-lg-5">إجراءات سريعة</span>
+                        <span class="badge bg-light-primary">@Model.CountersModel.OrdersCount طلب</span>
+                    </div>
+                    <div class="card-body p-3 d-flex flex-wrap gap-2 align-content-start">
+                        <a asp-area="Admin" asp-page="/MealPlan/Create" class="btn btn-sm btn-primary-light flex-fill">
+                            <i class="bx bxs-plus-circle"></i> نظام غذائي
+                        </a>
+                        <a asp-area="Admin" asp-page="/SportPrograms/Create" class="btn btn-sm btn-primary-light flex-fill">
+                            <i class="bx bxs-plus-circle"></i> نظام رياضي
+                        </a>
+                        <a asp-area="Admin" asp-page="/HealthyReicpe/Create" class="btn btn-sm btn-primary-light flex-fill">
+                            <i class="bx bxs-plus-circle"></i> وصفة صحية
+                        </a>
+                        <a asp-area="Admin" asp-page="/Articles/Create" class="btn btn-sm btn-primary-light flex-fill">
+                            <i class="bx bxs-plus-circle"></i> مقال
+                        </a>
+                        <a asp-area="Admin" asp-page="/Products/Create" class="btn btn-sm btn-primary-light flex-fill">
+                            <i class="bx bxs-plus-circle"></i> منتج
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 p-2">
+                <div class="card overflow-hidden custom-border-radius m-0 shadow h-100">
+                    <div class="card-header border-bottom p-2 pt-3 px-3 d-flex justify-content-between align-items-center">
+                        <span class="fs-6 fs-lg-5">محتوى بحاجة إلى انتباه</span>
+                        <span class="badge @(Model.HealthCheck.TotalIssues > 0 ? "bg-light-danger text-danger" : "bg-light-success text-success")">
+                            @Model.HealthCheck.TotalIssues
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                <span>خدمات غير متاحة</span>
+                                <span class="fw-bold">@Model.HealthCheck.UnavailableServices</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                <span>تقييم أقل من 50%</span>
+                                <span class="fw-bold">@Model.HealthCheck.LowRatedServices</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                <span>وصفات غير منشورة</span>
+                                <span class="fw-bold">@Model.HealthCheck.UnavailableRecipes</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row p-0 m-0 g-0 no-print">
+            <div class="col-12 col-xl-7 p-2">
+                <div class="card overflow-hidden custom-border-radius m-0 shadow h-100">
+                    <div class="card-header border-bottom p-2 pt-3 px-3 d-flex justify-content-between align-items-center">
+                        <span class="fs-6 fs-lg-5">استشارات بانتظار الرد</span>
+                        <a asp-area="Admin" asp-page="/Consultations/Index" class="small">كل الاستشارات</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="d-flex text-center border-bottom flex-wrap">
+                            <div class="p-3 flex-fill">
+                                <div class="fs-4 fw-bold" style="color:#C272F1">@Model.TrainingConsultations.PendingCount</div>
+                                <div class="small text-secondary">بانتظار الرد</div>
+                            </div>
+                            <div class="p-3 flex-fill border-start">
+                                <div class="fs-4 fw-bold">@Model.TrainingConsultations.MyRepliesCount</div>
+                                <div class="small text-secondary">إجمالي ردودي</div>
+                            </div>
+                            <div class="p-3 flex-fill border-start">
+                                <div class="fs-4 fw-bold">@Model.TrainingConsultations.MyRepliesThisWeek</div>
+                                <div class="small text-secondary">ردود هذا الأسبوع</div>
+                            </div>
+                            <div class="p-3 flex-fill border-start">
+                                <div class="fs-4 fw-bold">
+                                    @(Model.TrainingConsultations.AvgFirstReplyHours.HasValue
+                                        ? Model.TrainingConsultations.AvgFirstReplyHours.Value.ToString("N1")
+                                        : "—")
+                                </div>
+                                <div class="small text-secondary">متوسط زمن الرد (ساعة)</div>
+                            </div>
+                        </div>
+                        @if (Model.TrainingConsultations.Pending.Count == 0)
+                        {
+                            <div class="d-flex justify-content-center align-items-center flex-column p-4">
+                                <i class="bi bi-chat-square-check text-success" style="font-size:45px"></i>
+                                <p class="mt-2 mb-0">لا توجد استشارات بانتظار الرد</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-borderless align-middle text-center mb-0">
+                                    <thead class="border-bottom">
+                                        <tr>
+                                            <th scope="col">الاستشارة</th>
+                                            <th scope="col">المستشير</th>
+                                            <th scope="col">التاريخ</th>
+                                            <th scope="col"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var cons in Model.TrainingConsultations.Pending)
+                                        {
+                                            <tr>
+                                                <td class="text-truncate" style="max-width:220px" title="@cons.Title">@cons.Title</td>
+                                                <td>@cons.User?.Fname @cons.User?.Lname</td>
+                                                <td class="text-secondary f-12">@CommonMethods.GetArabicDateTime(cons.CreatedDate)</td>
+                                                <td>
+                                                    <a href="/Consultations/Replyconsultation/@cons.Id" class="btn btn-sm btn-primary">رد</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5 p-2">
+                <div class="card overflow-hidden custom-border-radius m-0 shadow h-100">
+                    <div class="card-header border-bottom p-2 pt-3 px-3 d-flex justify-content-between align-items-center">
+                        <span class="fs-6 fs-lg-5">آخر المشتركين في خدماتي</span>
+                        <a asp-area="Admin" asp-page="/Sales/Index" class="small">المبيعات</a>
+                    </div>
+                    <div class="card-body p-0">
+                        @if (Model.LatestSubscribers.Count == 0)
+                        {
+                            <div class="d-flex justify-content-center align-items-center flex-column p-4">
+                                <i class="bi bi-people text-secondary" style="font-size:45px"></i>
+                                <p class="mt-2 mb-0">لا يوجد مشتركون بعد</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var sub in Model.LatestSubscribers)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                            <div class="rounded-circle d-flex justify-content-center align-items-center text-white fw-bold"
+                                                 style="width:38px;height:38px;background-color:#C272F1;flex:none">
+                                                @(string.IsNullOrWhiteSpace(sub.Name) ? "؟" : sub.Name.Substring(0, 1))
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="fw-bold text-truncate">@sub.Name</div>
+                                                <div class="f-12 text-secondary text-truncate">@sub.ServiceTitle</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-end" style="flex:none">
+                                            <div class="fw-bold">@sub.Total.ToString("N0")</div>
+                                            <div class="f-12 text-secondary">@CommonMethods.GetArabicDateTime(sub.OrderDate)</div>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     <div class="row  p-0 m-0">
         <div class="col-12  p-0">
             <div class="col p-2">
                 <div class="card overflow-hidden custom-border-radius m-0 shadow"
                      style="min-height: 330px" id="chart11">
                     <div class="card-header border-bottom p-2 pt-3 px-3">
-                        <div class="d-flex justify-content-between">
                             <span class="fs-6 fs-lg-5">الإيرادات</span>
-                            <div class="d-flex gap-4">
-                                <span class="fs-6 fs-lg-5">في الأسبوع</span>
-                                <span class="fs-6 fs-lg-5">في السنة</span>
-                                <span class="fs-6 fs-lg-5">جميع الإيرادات</span>
-                            </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <button type="button" class="btn btn-sm btn-primary" data-period="week" onclick="renderRevenueChart('week')">في الأسبوع</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-period="year" onclick="renderRevenueChart('year')">في السنة</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-period="all" onclick="renderRevenueChart('all')">جميع الإيرادات</button>
+                        </div>
                             <div>
                                 <i class="bx bx-refresh h2" onclick="ToggleFullScreenForSpecificElement('chart11')"></i>
                             </div>
@@ -121,7 +321,6 @@
                 </div>
             </div>
         </div>
-    </div>
     <div class="row align-items-start g-0 p-0 m-0">
         <div class="col-12 col-lg-7 row p-0 m-0">
             <div class="row p-0 m-0 g-0 justify-content-center align-items-start  row-cols-xl-2 row-cols-sm-2 row-cols-1">
@@ -204,10 +403,7 @@
                                         <p class="my-3">مجموع الإيرادات</p>
                                         <div class="d-flex justify-content-between align-items-end">
                                             <p class="counter fs-4 m-0">@Model.CountersModel.RevenuesTotal</p>
-                                            <p class="fs-6 m-0 me-3 d-flex justify-content-center align-items-center gap-2"
-                                           style="color: #75af62">
-                                                + 20 %
-                                            </p>
+                                            <p class="fs-6 m-0 text-secondary">@($"إيراد اليوم: {(Model.CountersModel.RevenuesToday ?? 0):N0}")</p>
                                         </div>
                                     </div>
                                     <div class="position-relative custom-border-radius-2 d-flex justify-content-between align-items-center p-1"
@@ -230,13 +426,9 @@
                                         <p class="my-3">عدد الطلبات</p>
                                         <div class="d-flex justify-content-between align-items-end">
                                             <p class="counter fs-4 m-0">@Model.CountersModel.OrdersCount</p>
-                                            <p class="fs-6 m-0 me-3 d-flex justify-content-center align-items-center gap-2"
-                                               style="color: #75af62">
-                                                + 20 %
-                                            </p>
                                         </div>
                                     </div>
-                                    <div class="position-relative custom-border-radius-2 d-flex justify-content-between align-items-centerp-1"
+                                    <div class="position-relative custom-border-radius-2 d-flex justify-content-between align-items-center p-1"
                                          style="background-color: #e9cdf2">
                                         <img class="p-2"
                                              src="~/assets/Images/shopping-bag.png"
@@ -247,8 +439,7 @@
                             </div>
                         </div>
                     </div>
-                }
-                <div class="col p-2">
+                    <div class="col p-2">
                     <div class="card overflow-hidden custom-border-radius m-0 shadow">
                         <div class="card-body py-1">
                             <div class="d-flex justify-content-between align-items-center">
@@ -256,23 +447,19 @@
                                     <p class="my-3">عدد المقالات</p>
                                     <div class="d-flex justify-content-between align-items-end">
                                         <p class="counter fs-4 m-0">@Model.CountersModel.ArticlesCount</p>
-                                        <p class="fs-6 m-0 me-3 d-flex justify-content-center align-items-center gap-2"
-                                           style="color: #75af62">
-                                            + 20 %
-                                        </p>
                                     </div>
                                 </div>
                                 <div class="position-relative custom-border-radius-2 d-flex justify-content-between align-items-center p-1"
-                                     style="background-color: #a7a7a7">
-                                    <img class="p-2"
+                                     style="background-color: #a7a7a7">                                    <img class="p-2"
                                          src="~/assets/Images/copywriting.png"
                                          alt=""
                                          width="50" />
-                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                </div>
+                }
             </div>
             @if (User.HasClaim(c => c.Type == Database.Admin && c.Value == "true"))
             {
@@ -297,151 +484,17 @@
                     <div id="chart2"></div>
                 </div>
             </div>
-            @if (false)
+            @if (!User.HasClaim(c => c.Type == Database.Admin && c.Value == "true"))
             {
-                <div class="col p-2">
-                    <div class="card overflow-hidden border-raduis bg-white rounded m-0 shadow">
+                <div class="col p-2 no-print">
+                    <div class="card overflow-hidden custom-border-radius m-0 shadow"
+                         style="min-height: 300px">
                         <div class="card-header border-bottom p-2 pt-3 px-3">
                             <div class="d-flex justify-content-between">
-                                <span class="fs-6 fs-lg-5"> أكثر الخبراء تفاعلا</span>
+                                <span class="fs-6 fs-lg-5">توزيع إيراداتي حسب النوع</span>
                             </div>
                         </div>
-                        <div class="card-body p-2">
-                            <div class="row row-cols-2 p-0 m-0 g-0">
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="position-relative rounded-circle overflow-hidden"
-                                             style="
-                                width: 60px;
-                                height: 60px;
-                                border: 1px #d05b7e solid;
-                              ">
-                                            <img class="w-100 h-100"
-                                                 src="data:image/jpeg;base64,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"
-                                                 alt=""
-                                                 style="object-fit: cover" />
-                                        </div>
-                                        <div>
-                                            <p class="m-0">هديل محممد</p>
-                                            <p class="m-0 text-secondary"
-                                               style="font-size: 12px">
-                                                متوفر قبل 15 دقيقة
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div id="chart3" class="p-3"></div>
                     </div>
                 </div>
             }
@@ -449,159 +502,129 @@
     </div>
 </div>
 @section Scripts{
-
-
-    @*<script src="~/lib/waypoints/jquery.waypoints.min.js"></script>/*@
-    <script src="~/node_modules/jquery.waypoints.min.js"></script>
-    <script src="~/node_modules/jquery.counterup.min.js"></script>
-    <script src="~/assets/js/counter/counter-custom.js"></script>
     <script src="~/lib/apexcharts/apexcharts.min.js"></script>
+
     <script>
-        var colors = ["#B994EB", "#9471C5", "#7050A0", "#4D307C", "#2A125A"];
-
-        var options = {
-            series: [
-                {
-                    name: "الإيرادات",
-                    data: [0],
-                },
-            ],
-            chart: {
-                redrawOnWindowResize: true,
-                sparkline: {
-                    enabled: false,
-                }, toolbar: {
-                    show: false,
-                },
-                height: 280,
-                type: "line",
-                fontFamily: "'Cairo', sans-serif",
-                zoom: {
-                    enabled: true,
-                },
-                dropShadow: {
-                    enabled: true,
-                    enabledOnSeries: undefined,
-                    top: 0,
-                    left: 0,
-                    blur: 3,
-                    color: "#08c4ea",
-                    opacity: 1,
-                },
-            },
-            dataLabels: {
-                enabled: false,
-            },
-            grid: {
-                show: false,
-            },
-            stroke: {
-                show: true,
-                curve: "smooth",
-                lineCap: "butt",
-                colors: "#08c4ea",
-                width: 5,
-                dashArray: 0,
-            },
-            markers: {
-                size: 6,
-                hover: {
-                    size: 10,
-                },
-                colors: "#08c5dd",
-                strokeColors: "#000",
-                strokeWidth: 3,
-                strokeOpacity: 1,
-                strokeDashArray: 0,
-                fillOpacity: 0,
-            },
-
-            xaxis: {
-                categories: [
-                    "Jan",
-                    "Feb",
-                    "Mar",
-                    "Apr",
-                    "May",
-                    "Jun",
-                    "Jul",
-                    "Aug",
-                    "Sep",
-                ],
-            },
+        var revenueSeries = {
+            week: { categories: @Html.Raw(Json.Serialize(Model.RevenueWeek.Categories)), data: @Html.Raw(Json.Serialize(Model.RevenueWeek.Data)) },
+            year: { categories: @Html.Raw(Json.Serialize(Model.RevenueYear.Categories)), data: @Html.Raw(Json.Serialize(Model.RevenueYear.Data)) },
+            all: { categories: @Html.Raw(Json.Serialize(Model.RevenueAll.Categories)), data: @Html.Raw(Json.Serialize(Model.RevenueAll.Data)) }
         };
-        var options1 = {
-            series: [
-                {
-                    name: "البرامج الرياضية",
-                    data: [0],
+
+        var currentPeriod = "week";
+        var revenueChart = null;
+
+        function revenueOptions(period) {
+            return {
+                series: [{ name: "الإيرادات", data: revenueSeries[period].data }],
+                chart: {
+                    redrawOnWindowResize: true,
+                    toolbar: { show: false },
+                    height: 280,
+                    type: "line",
+                    fontFamily: "'Cairo', sans-serif",
+                    dropShadow: { enabled: true, top: 0, left: 0, blur: 3, color: "#08c4ea", opacity: 1 },
                 },
-                {
-                    name: "الوصفات",
-                    data: [0],
+                colors: ["#08c4ea"],
+                dataLabels: { enabled: false },
+                grid: { show: false },
+                stroke: { show: true, curve: "smooth", lineCap: "butt", width: 5, dashArray: 0 },
+                markers: {
+                    size: 6,
+                    hover: { size: 10 },
+                    colors: ["#08c5dd"],
+                    strokeColors: "#000",
+                    strokeWidth: 3,
+                    fillOpacity: 0,
                 },
-                {
-                    name: "الأنظمة الغذائية",
-                    data: [0],
+                xaxis: { categories: revenueSeries[period].categories },
+                yaxis: {
+                    labels: {
+                        formatter: function (val) { return Math.round(val).toLocaleString("ar-EG"); },
+                    },
                 },
-                {
-                    name: "التمارين الرياضية",
-                    data: [0],
+                tooltip: {
+                    y: { formatter: function (val) { return (val == null ? 0 : val).toLocaleString("ar-EG"); } },
                 },
-            ],
+            };
+        }
+
+        function renderRevenueChart(period) {
+            currentPeriod = period;
+            var opts = revenueOptions(period);
+            if (revenueChart) {
+                revenueChart.updateOptions(opts, true, true);
+            } else {
+                revenueChart = new ApexCharts(document.querySelector("#chart"), opts);
+                revenueChart.render();
+            }
+            document.querySelectorAll("#chart11 [data-period]").forEach(function (btn) {
+                var active = btn.getAttribute("data-period") === period;
+                btn.classList.toggle("btn-primary", active);
+                btn.classList.toggle("btn-outline-primary", !active);
+            });
+        }
+        window.addEventListener("resize", function () { /* إعادة رسم تلقائية عبر redrawOnWindowResize */ });
+
+        var servicesChartOptions = {
+            series: [{ name: "إيرادات الخدمات", data: @Html.Raw(Json.Serialize(Model.ServicesRevenue.Select(p => p.Revenue).ToList())) }],
             chart: {
                 type: "bar",
-                fontFamily: "'Cairo', sans-serif",
                 height: 350,
-                toolbar: {
-                    show: false,
-                }, redrawOnWindowResize: true,
-
+                fontFamily: "'Cairo', sans-serif",
+                toolbar: { show: false },
+                redrawOnWindowResize: true,
             },
             plotOptions: {
-                bar: {
-                    horizontal: false,
-                    columnWidth: "70%",
-                    endingShape: "rounded",
-                },
+                // أفقي حتى تظهر أسماء الخدمات العربية الطويلة كاملة بدون قصّ
+                bar: { horizontal: true, barHeight: "60%", borderRadius: 4 },
             },
-            dataLabels: {
-                enabled: false,
-            },
-            stroke: {
-                show: true,
-                width: 2,
-                colors: ["transparent"],
-            },
-            xaxis: {
-                categories: ["Feb", "Mar", "Apr", "May", "Jun"],
-            },
-
-            fill: {
-                opacity: 1,
-            },
-            //colors: ["#4a8dfd", "#ff2165", "#02bd79", "#ffd650"],
-            colors: colors,
+            dataLabels: { enabled: false },
+            stroke: { show: true, width: 2, colors: ["transparent"] },
+            colors: ["#B994EB", "#9471C5", "#7050A0", "#4D307C", "#2A125A"],
+            fill: { opacity: 1 },
+            xaxis: { categories: @Html.Raw(Json.Serialize(Model.ServicesRevenue.Select(p => p.Name).ToList())) },
             tooltip: {
-                y: {
-                    formatter: function (val) {
-                        return "$ " + val + " thousands";
-                    },
-                },
-                x: {
-                    formatter: function (val) {
-                        return "$ " + val + " thousands";
-                    },
-                },
+                y: { formatter: function (val) { return (val == null ? 0 : val).toLocaleString("ar-EG"); } },
             },
         };
+
+        // توزيع إيراد المدرب حسب نوع الخدمة (Donut) — للمدرب فقط
+        var revenueByTypeSeries = @Html.Raw(Json.Serialize(Model.RevenueByType.Select(t => t.Revenue).ToList()));
+        var revenueByTypeLabels = @Html.Raw(Json.Serialize(Model.RevenueByType.Select(t => t.Name).ToList()));
+
+        function renderRevenueByType() {
+            var el = document.querySelector("#chart3");
+            if (!el) return;
+            if (!revenueByTypeSeries || revenueByTypeSeries.length === 0) {
+                el.innerHTML = '<div class="d-flex justify-content-center align-items-center flex-column" style="min-height:220px">'
+                    + '<i class="bi bi-pie-chart text-secondary" style="font-size:45px"></i>'
+                    + '<p class="mt-2 mb-0">لا توجد مبيعات بعد</p></div>';
+                return;
+            }
+            new ApexCharts(el, {
+                series: revenueByTypeSeries,
+                labels: revenueByTypeLabels,
+                chart: { type: "donut", height: 280, fontFamily: "'Cairo', sans-serif", toolbar: { show: false } },
+                colors: ["#C272F1", "#08c4ea", "#f5b041", "#5dade2"],
+                legend: { position: "bottom", fontFamily: "'Cairo', sans-serif" },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function (val) { return Math.round(val) + "%"; }
+                },
+                tooltip: {
+                    y: { formatter: function (val) { return (val == null ? 0 : val).toLocaleString("ar-EG"); } }
+                }
+            }).render();
+        }
+
         window.onload = () => {
             setTimeout(() => {
-                var chart = new ApexCharts(document.querySelector("#chart"), options);
-                chart.render();
-                var chart = new ApexCharts(document.querySelector("#chart2"), options1);
-                chart.render();
-            }, 500)
-        }
+                renderRevenueChart("week");
+                var servicesChart = new ApexCharts(document.querySelector("#chart2"), servicesChartOptions);
+                servicesChart.render();
+                renderRevenueByType();
+            }, 500);
+        };
     </script>
 }

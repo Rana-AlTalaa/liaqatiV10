@@ -27,5 +27,9 @@
         public string UserId { get; set; }
         public virtual User? User { get; set; }
 
+        // هل تمت قراءة الإشعار (يستعمله جرس الإشعارات للعدّاد)
+        [Display(Name = "مقروءة؟")]
+        public bool IsRead { get; set; }
+
     }
 }

@@ -244,12 +244,12 @@
             <div class="main-header-right row m-0">
                 <div class="main-header-left">
                     <div class="logo-wrapper">
-                        <a asp-page="/Home/Index2">
+                        <a asp-page="/Home/Index">
                             <img class="" src="~/logo.png" height="50" alt="">
                         </a>
                     </div>
                     <div class="dark-logo-wrapper">
-                        <a asp-page="/Home/Index2">
+                        <a asp-page="/Home/Index">
                             <img class="" src="~/logo.png" height="50" alt="">
                         </a>
                     </div>
@@ -306,22 +306,24 @@
                             </div>
                         </li>
                         <li class="onhover-dropdown">
-                            <div class="notification-box"><i data-feather="bell"></i><span class="dot-animated"></span></div>
+                            <div class="notification-box"><i data-feather="bell"></i><span class="dot-animated" id="notif-dot" style="display:none"></span></div>
                             <ul class="notification-dropdown onhover-show-div">
                                 <li>
                                     <p class="f-w-700 mb-0">
-                                        You have 3 Notifications<span class="pull-right badge badge-primary badge-pill">4</span>
+                                        إشعاراتك<span class="pull-right badge badge-primary badge-pill" id="notif-count">0</span>
                                     </p>
                                 </li>
 
-                                <li class="noti-danger">
+                                <li id="notif-items">
                                     <div class="media">
-                                        <span class="notification-bg bg-light-danger"><i data-feather="user-check"> </i></span>
+                                        <span class="notification-bg bg-light-danger"><i data-feather="bell"></i></span>
                                         <div class="media-body">
-                                            <p>Delivery Complete</p>
-                                            <span>6 hour ago</span>
+                                            <p>جارٍ تحميل الإشعارات...</p>
                                         </div>
                                     </div>
+                                </li>
+                                <li class="text-center">
+                                    <a asp-page="/Notifications" class="small">عرض كل الإشعارات</a>
                                 </li>
                             </ul>
                         </li>
@@ -367,7 +369,7 @@
                     <p class="mb-0 h5">@User.FindFirstValue("Specialization")</p>
                     <div>
 
-                        <a asp-page="/Home/Index2" class="mb-0 mt-2 btn  btn-primary">
+                        <a asp-page="/Home/Index" class="mb-0 mt-2 btn  btn-primary">
                             الصفحة الرئيسية
                         </a>
                     </div>
@@ -401,6 +403,87 @@
                 document.exitFullscreen();
             }
         }
+    </script>
+    <script>
+        // جرس الإشعارات: بيانات حقيقية لصاحب الجلسة من النظام المتكامل
+        (function () {
+            function timeAgo(d) {
+                var diff = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+                if (isNaN(diff)) return "";
+                if (diff < 60) return "الآن";
+                if (diff < 3600) return "منذ " + Math.floor(diff / 60) + " دقيقة";
+                if (diff < 86400) return "منذ " + Math.floor(diff / 3600) + " ساعة";
+                return "منذ " + Math.floor(diff / 86400) + " يوم";
+            }
+
+            function fx(tagUnder) {
+                fetch('/api/NotificationApi/BellData')
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (!data) return;
+                        var count = data.unread || 0;
+                        var pending = data.pendingConsultations;
+                        var pendingCount = (pending && pending.count) ? pending.count : 0;
+                        var badge = document.getElementById('notif-count');
+                        var dot = document.getElementById('notif-dot');
+                        if (badge) badge.textContent = count + pendingCount;
+                        if (dot) dot.style.display = (count + pendingCount) > 0 ? '' : 'none';
+
+                        var box = document.getElementById('notif-items');
+                        if (!box) return;
+                        box.innerHTML = '';
+                        var hasAny = false;
+
+                        // المدرب: استشارات بانتظار الرد ضمن الجرس
+                        if (pending && pending.items && pending.items.length) {
+                            hasAny = true;
+                            pending.items.forEach(function (c) {
+                                var li = document.createElement('li');
+                                li.className = 'noti-danger';
+                                li.innerHTML =
+                                    '<div class="media">' +
+                                    '<span class="notification-bg bg-light-danger"><i data-feather="message-square"></i></span>' +
+                                    '<div class="media-body"><p>' + pN(c.title || 'استشارة جديدة') + '</p>' +
+                                    '<span>بانتظار الرد · ' + timeAgo(c.createdDate) + '</span><br>' +
+                                    '<a class="small fw-bold" href="/Consultations/Replyconsultation/' + encodeURIComponent(c.id) + '">رد الآن</a>' +
+                                    '</div></div>';
+                                box.appendChild(li);
+                            });
+                        }
+
+                        if (data.items && data.items.length) {
+                            hasAny = true;
+                            data.items.forEach(function (n) {
+                                var li = document.createElement('li');
+                                li.className = n.isRead ? 'noti-primary' : 'noti-danger';
+                                li.innerHTML =
+                                    '<div class="media">' +
+                                    '<span class="notification-bg ' + (n.isRead ? 'bg-light-primary' : 'bg-light-danger') + '"><i data-feather="bell"></i></span>' +
+                                    '<div class="media-body"><p>' + pN(n.title) + '</p><span>' + pN(n.text) + ' · ' + timeAgo(n.date) + '</span></div>' +
+                                    '</div>';
+                                box.appendChild(li);
+                            });
+                        }
+
+                        if (!hasAny) {
+                            box.innerHTML = '<div class="media"><div class="media-body"><p>لا توجد إشعارات بعد</p></div></div>';
+                            return;
+                        }
+
+                        if (window.feather) { feather.replace(); }
+                    })
+                    .catch(function () { /* تجاهل فشل الشبكة بصمت */ });
+            }
+
+            function pN(s) {
+                var div = document.createElement('div');
+                div.textContent = s == null ? '' : String(s);
+                return div.innerHTML;
+            }
+
+            fx();
+            setInterval(function () { fx(); }, 60000);
+        })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
     @await Component.InvokeAsync("Notyf")

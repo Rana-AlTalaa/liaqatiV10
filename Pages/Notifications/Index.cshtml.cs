@@ -1,63 +1,58 @@
+#nullable disable
+using liaqatiV10.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using liaqatiV10.Models;
+using System.Security.Claims;
 
 namespace liaqatiV10.Pages.Notifications
 {
+    [Authorize]
     public class IndexModel : PageModel
     {
-        public IRepoNotification _repoNotification;
+        private readonly IRepoNotification _repoNotification;
 
         public IndexModel(IRepoNotification repoNotification)
         {
             _repoNotification = repoNotification;
         }
 
-     
-       
+        // تصنيف الإشعارات: اليوم / الأمس / الباقي
+        public VMListNotification List { get; set; } = new VMListNotification();
 
-
-
-        [BindProperty(SupportsGet = true)]
-        public VMListNotification List { get; set; }=new VMListNotification();
-
-
-        public async Task OnGet(string? id)
+        // كانت الصفحة تعرض إشعارات أي مستخدم عبر ?id= — الآن من الجلسة دائماً
+        public async Task OnGet()
         {
-            DateTime? date = DateTime.Today;
-
-            if(id is not null)
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId))
             {
-
-
-                List<Notification> List2 = await _repoNotification.GetByUserAsync(id);
-
-                List<Notification> n = List2.Where(n => n.DATE == DateTime.Today).ToList();
-
-
-                List.Today = n;
-
-
-
-
-                List<Notification> nn = List2.Where(n => n.DATE == DateTime.Today.AddDays(-1)).ToList();
-                 List.yesterday = nn;
-
-                
-                // "أخرى" = كل الإشعارات غير تاريخ اليوم وأمس
-                List2 = List2.Where(n => n.DATE != DateTime.Today && n.DATE != DateTime.Today.AddDays(-1)).ToList();
-
-                List.Other = List2;
-                
-
+                return;
             }
 
+            List<Notification> userNotifications = await _repoNotification.GetByUserAsync(currentUserId);
 
+            List.Today = userNotifications.Where(n => n.DATE == DateTime.Today).ToList();
+            List.yesterday = userNotifications.Where(n => n.DATE == DateTime.Today.AddDays(-1)).ToList();
+            List.Other = userNotifications
+                .Where(n => n.DATE != DateTime.Today && n.DATE != DateTime.Today.AddDays(-1))
+                .ToList();
+        }
 
+        // تعليم كل إشعارات المستخدم كمقروءة (يصفّر عدّاد الجرس)
+        public async Task<IActionResult> OnPostMarkAllRead()
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(currentUserId))
+            {
+                List<Notification> userNotifications = await _repoNotification.GetByUserAsync(currentUserId);
+                foreach (var notification in userNotifications.Where(n => !n.IsRead))
+                {
+                    notification.IsRead = true;
+                    await _repoNotification.UpdateEntityAsync(notification);
+                }
+            }
 
-
-
-
+            return RedirectToPage();
         }
     }
 }

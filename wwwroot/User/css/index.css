@@ -30,38 +30,6 @@ video {
     max-width: 100%;
 }
 
-/* بطاقات العمل: الوصف مختصّ في 3 أسطر مع زر «عرض المزيد» للتوسعة */
-.show-more-block .card-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-bottom: 0;
-}
-
-.show-more-block.expanded .card-text {
-    display: block;
-    overflow: visible;
-}
-
-.show-more-btn {
-    display: inline-block;
-    color: var(--primary-color);
-    font-weight: 700;
-    font-size: .95rem;
-    cursor: pointer;
-    user-select: none;
-    margin: .25rem 0 .75rem;
-}
-
-.show-more-btn:hover {
-    text-decoration: underline;
-}
-
-.show-more-btn.hidden {
-    display: none;
-}
-
 /* الخطوط الزخرفية (Dash Decorations) تثير في الموبايل وما تبقى يظهر */
 @media (max-width: 575.98px) {
     .d-flex > .col.mt-4 {
@@ -102,11 +70,31 @@ body {
 .btn-main:hover {
     background-color: var(--primary-color);
     color: #fff;
-}
-
-.text-main {
+}.text-main {
     color: var(--primary-color);
 }
+
+/* زر تسجيل الدخول في شريط الديسكتوب */
+.nav-login-btn {
+    background-color: var(--primary-color);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 26px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    align-self: center;
+    transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+    .nav-login-btn:hover {
+        background-color: var(--primary-dark);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(157, 63, 212, .3);
+    }
 
 /** گرطل: مرة واحدة فقط — نفس الحكاية تصيّر بديها 15px في نفس الملف */
 
@@ -640,148 +628,6 @@ body.disable-scroll {
 .ex-cart.done {
     background: #2fbf71;
 }
-
-.fitness-recipe-container .swiper-button-next,
-.fitness-recipe-container .swiper-button-prev {
-    height: 40px !important;
-    width: 40px !important;
-}/* سكشن وصفات لياقتي: خلفية فاتحة أنيقة بدل البنفسجي القاتم والحواف المشطوفة */
-/* ملاحظة: bootstrap utilities (.p-3, .my-3) تأتي بـ !important، لذا أي تعديل لها يحتاج !important هنا */
-.fitness-recipe-container {
-    background-color: var(--primary-light) !important;
-    border-radius: 24px;
-    margin-inline: 12px;
-    width: calc(100% - 24px);
-    box-shadow: 0 10px 30px rgba(168, 100, 200, 0.12);
-    padding-block: 2rem !important; /* يتغلب على .p-3 { padding: 1rem !important } */
-}
-
-    .fitness-recipe-container .fitness-recipe-title {
-        margin-bottom: 1.5rem !important; /* يتغلب على .my-3 { margin: 1rem 0 !important } */
-    }
-
-    /* ارتفاع طبيعي للسلايدر والكروت بامتداد متساوٍ بدل الارتفاع الثابت */
-    .fitness-recipe-container .sv2 {
-        height: auto !important;
-    }
-
-        .fitness-recipe-container .sv2 .swiper-slide {
-            align-items: stretch;
-            height: auto !important;
-        }
-
-        .fitness-recipe-container .sv2 .he {
-            height: 100%;
-        }
-
-
-    .fitness-recipe-container .swiper-button-next::after,
-    .fitness-recipe-container .swiper-button-prev::after {
-        color: var(--primary-color);
-        font-size: 12px;
-        font-weight: bold;
-        background-color: white;
-        border-radius: 50%;
-        padding: 13px;
-        height: 40px !important;
-        width: 40px !important;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        box-shadow: 0 0 10px black;
-    }
-
-    .fitness-recipe-container .fitness-recipe-title {
-        border-right: var(--primary-color) solid 5px;
-    }
-
-.fitness-coaches-container .swiper {
-    height: 300px;
-}
-
-.img-box2 {
-    position: relative;
-    height: 200px;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 130px;
-}
-
-.fitness-coaches-container .coach-box {
-    border-top-left-radius: 130px;
-    border-top-right-radius: 130px;
-    box-shadow: 0 0 10px red;
-}
-
-.fitness-coaches-container .swiper-button-next,
-.fitness-coaches-container .swiper-button-prev {
-    height: 40px !important;
-    width: 40px !important;
-}
-
-    .fitness-coaches-container .swiper-button-next::after,
-    .fitness-coaches-container .swiper-button-prev::after {
-        color: #205e61;
-        font-size: 12px;
-        font-weight: bold;
-        background-color: white;
-        border-radius: 50%;
-        padding: 13px;
-        height: 40px !important;
-        width: 40px !important;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        box-shadow: 0 0 10px black;
-    }
-
-.fitness-coaches-container .fitness-coaches-title {
-    border-right: #bae5ff solid 5px;
-}
-
-.meal-plans-container .swiper-slide {
-    border-radius: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.meal-plans-container .swiperMealsV2,
-.meal-plans-container .swiperMeals {
-    max-width: 1000px;
-    min-height: 500px;
-    padding: 0 70px;
-    padding-bottom: 40px;
-    margin: 0 auto;
-}
-
-@media (max-width: 768px) {
-    .meal-plans-container .swiperMeals {
-        padding: 0px;
-        padding-bottom: 0px;
-    }
-}
-
-.meal-plans-container .swiper-button-next::after,
-.meal-plans-container .swiper-button-prev::after {
-    color: #205e61;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.meal-plans-container .height-100 {
-    height: 100vh;
-}
-
-.meal-plans-container .ratings i {
-    color: #cecece;
-    font-size: 16px;
-}
-
-.meal-plans-container .rating-color {
-    color: #fbc634 !important;
-}
-
 .img-box img {
         transition: 0.2s;
         object-fit: cover;
@@ -808,53 +654,6 @@ body.disable-scroll {
 
 
 
-
-.sv2 {
-    height: 500px;
-}
-
-    .sv2 .swiper-wapper {
-        height: 500px;
-    }
-
-.swiper-slide {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.inner-img-boxV2 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgb(0, 0, 0);
-    background: linear-gradient( 180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7456232492997199) 58% );
-    transition: 0.2s;
-}
-
-.divtrans .divtrans-2 {
-    opacity: 0;
-    transition: 0.5s;
-}
-
-.divtrans {
-    transform: translateY(120px);
-    transition: 0.5s;
-}
-
-.img-box:hover .inner-img-boxV2 .divtrans {
-    transform: translateY(0px);
-}
-
-.img-box:hover .inner-img-boxV2 .divtrans-2 {
-    opacity: 1;
-}
-
-.rating-color {
-    color: #fbc634;
-}
 
 .carousel-indicators {
     bottom: -50px;
