@@ -1,47 +1,440 @@
 /* =========================================================
    brand.css — توكنز الهوية البصرية المعتمدة (لياقتي V10)
-   المصدر: «الهوية البصرية — لياقتي V10» — القسم 12.11
-   تاريخ الاعتماد: 2026-11-26
-
-   مهم: هذا الملف يعرّف متغيّرات فقط (:root) ولا يحتوي أي قاعدة
-   تُغيّر شكل الصفحات الحالي. تُفعّل القواعد العامة والمكوّنات
-   (body / .btn-brand / .form-brand / .card-brand) عند تطبيق
-   الهوية على كل قسم على حدة.
+   المرجع: DOCS/VISUAL_IDENTITY.md
+   ملاحظة: يحتفظ بالأسماء القديمة كـ Aliases للتوافق الكامل
+   مع identity.css و User/css/index.css دون كسر أي صفحة.
    ========================================================= */
 
 :root {
-  /* الهوية — البنفسجي يبقى، والدرجات وظيفية */
-  --brand-500: #A566C8;    /* تعبئات كبيرة وزخرفة */
-  --brand-600: #8E3AB8;    /* خلفية الأزرار — تباين 6.1:1 */
-  --brand-700: #7E2FA5;    /* نص وروابط فوق الأبيض — 7.4:1 */
-  --brand-footer: #BE8ADC;
-  --brand-soft: #B9AFF5;
-  --brand-light: #E4DFFF;
-  --brand-deep: #632189;
-  --accent: #FF725E;
+  /* === سلم البنفسجي الأساسي (Brand Purple Scale) === */
+  --brand-50:  #F6F1FC;
+  --brand-100: #EDE3FA;
+  --brand-200: #DAC6F5;
+  --brand-300: #B9AFF5;
+  --brand-400: #BE8ADC;
+  --brand-500: #A566C8;    /* لون الشعار والحدود النشطة */
+  --brand-600: #8E3AB8;    /* خلفية الأزرار الرئيسية — تباين 6.1:1 */
+  --brand-700: #7E2FA5;    /* نصوص وروابط فوق الأبيض — 7.4:1 */
+  --brand-800: #632189;    /* العناوين القوية والخلفيات الداكنة — 9.7:1 */
+  --brand-900: #3F1359;    /* تباين فائق وتدرجات عميقة */
 
-  /* دلالية */
-  --success: #1F9D6B;
-  --warning: #E8A33D;
-  --danger:  #D64545;
-  --rating:  #F5B301;
+  /* === Aliases للتوافق العكسي === */
+  --brand-footer:    var(--brand-400);
+  --brand-soft:      var(--brand-300);
+  --brand-light:     var(--brand-100);
+  --brand-deep:      var(--brand-800);
+  --primary-color:   var(--brand-600);
+  --secondary-color: var(--brand-500);
+  --primary-soft:    var(--brand-300);
+  --primary-light:   var(--brand-100);
+  --primary-footer:  var(--brand-400);
+  --primary-dark:    var(--brand-700);
 
-  /* سلم رمادي واحد */
+  /* === اللون المكمّل الحيوي (Energy Coral Accent) === */
+  --accent:        #FF725E;
+  --accent-500:    #FF725E;
+  --accent-600:    #E5533F;
+  --accent-100:    #FFEAE6;
+  --accent-orange: var(--accent-500);
+
+  /* === الألوان الدلالية === */
+  --success:       #1F9D6B;
+  --success-soft:  #E8F6EF;
+  --success-text:  #146B49;
+  --warning:       #E8A33D;
+  --warning-soft:  #FDF3E3;
+  --warning-text:  #8A5A12;
+  --danger:        #D64545;
+  --danger-soft:   #FDECEA;
+  --danger-text:   #A92323;
+  --info:          #3B82F6;
+  --info-soft:     #EFF6FF;
+  --info-text:     #1D4ED8;
+  --rating:        #F5B301;
+
+  /* === الرماديات والأسطح === */
+  --gray-950: #0F172A;
   --gray-900: #111827;
   --gray-700: #374151;
   --gray-500: #6B7280;
-  --gray-300: #9CA3AF;
+  --gray-300: #CBD5E1;
   --gray-200: #E5E7EB;
+  --gray-100: #F3F4F6;
   --gray-50:  #F9FAFB;
+  --surface-card:  #FFFFFF;
+  --surface-auth:  #F2EEFB;
+  --surface-admin: #F6F5FA;
 
-  /* الشكل */
-  --radius: 12px;          /* بطاقات وحقول */
+  /* === الشكل والحواف والظلال === */
+  --radius-sm:   8px;
+  --radius:      12px;     /* بطاقات وحقول */
+  --radius-md:   12px;
+  --radius-lg:   18px;
   --radius-pill: 999px;    /* أزرار وشارات */
-  --shadow-card: 0 6px 20px rgba(99,33,137,.08);
-  --shadow-btn:  0 4px 12px rgba(142,58,184,.28);
 
-  /* الخط */
-  --font: "Tajawal", sans-serif;
+  --shadow-sm:         0 2px 8px rgba(99, 33, 137, 0.06);
+  --shadow-card:       0 6px 20px rgba(99, 33, 137, 0.08);
+  --shadow-card-hover: 0 14px 32px rgba(99, 33, 137, 0.14);
+  --shadow-btn:        0 4px 14px rgba(142, 58, 184, 0.28);
+  --shadow-focus:      0 0 0 3px rgba(165, 102, 200, 0.24);
+
+  /* === الخط === */
+  --font: "Tajawal", "Cairo", sans-serif;
   --leading: 1.75;
   --leading-heading: 1.35;
+}
+
+/* === مكوّنات الهوية القابلة لإعادة الاستخدام === */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-600);
+  color: #fff !important;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-decoration: none;
+  box-shadow: var(--shadow-btn);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-brand:hover,
+.btn-brand:focus-visible {
+  background-color: var(--brand-700);
+  color: #fff !important;
+  transform: translateY(-1px);
+  outline: none;
+  box-shadow: 0 8px 20px rgba(126, 47, 165, 0.34);
+}
+
+.btn-brand-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid var(--brand-600);
+  border-radius: var(--radius-pill);
+  background-color: #fff;
+  color: var(--brand-700) !important;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.btn-brand-outline:hover,
+.btn-brand-outline:focus-visible {
+  background-color: var(--brand-50);
+  border-color: var(--brand-700);
+  color: var(--brand-800) !important;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.btn-brand-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-100);
+  color: var(--brand-800) !important;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.btn-brand-soft:hover,
+.btn-brand-soft:focus-visible {
+  background-color: var(--brand-200);
+  color: var(--brand-900) !important;
+  outline: none;
+}
+
+.btn-brand-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-600);
+  color: #fff !important;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(229, 83, 63, 0.32);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.btn-brand-accent:hover,
+.btn-brand-accent:focus-visible {
+  background-color: #CF4330;
+  color: #fff !important;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.badge-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-100);
+  color: var(--brand-800);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-100);
+  color: var(--brand-700);
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.section-heading {
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  line-height: var(--leading-heading);
+  color: var(--brand-800);
+  margin-bottom: 10px;
+}
+
+.section-subtitle {
+  font-size: 1.02rem;
+  line-height: var(--leading);
+  color: var(--gray-500);
+  max-width: 620px;
+}
+
+.tnums {
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-brand--sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.86rem;
+}
+
+.btn-brand-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--danger);
+  color: #fff !important;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.btn-brand-danger:hover,
+.btn-brand-danger:focus-visible {
+  opacity: 0.92;
+  color: #fff !important;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* === هيرو صفحات الكتالوج وشريط البحث === */
+.catalog-hero {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  padding: 132px 0 56px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--brand-900);
+}
+.catalog-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(63, 19, 89, 0.78) 0%, rgba(99, 33, 137, 0.68) 55%, rgba(17, 24, 39, 0.62) 100%);
+  pointer-events: none;
+}
+.catalog-hero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  text-align: center;
+}
+.catalog-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  backdrop-filter: blur(6px);
+}
+.catalog-hero__title {
+  color: #fff;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: var(--leading-heading);
+  margin-bottom: 10px;
+}
+.catalog-hero__subtitle {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1rem;
+  max-width: 580px;
+  margin: 0 auto 24px;
+}
+.catalog-search {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 8px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+}
+.catalog-search .form-control {
+  flex: 1 1 240px;
+  border: 0;
+  border-radius: var(--radius-pill) !important;
+  height: 46px !important;
+  padding-inline: 20px;
+  font-size: 0.96rem;
+  background: transparent;
+  color: var(--gray-900);
+}
+.catalog-search .form-control:focus {
+  box-shadow: none;
+  outline: none;
+}
+.catalog-search__btn {
+  min-width: 128px;
+  height: 46px;
+}
+@media (max-width: 575.98px) {
+  .catalog-search {
+    border-radius: var(--radius-lg);
+    padding: 10px;
+  }
+  .catalog-search__btn {
+    width: 100%;
+  }
+}
+
+/* === شريط الفلترة والترتيب === */
+.filter-toolbar {
+  background: var(--surface-card);
+  border-top: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--gray-200);
+}
+.filter-toolbar .btn-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--brand-200);
+  border-radius: var(--radius-pill);
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.filter-toolbar .btn-filter-toggle:hover {
+  background: var(--brand-100);
+  border-color: var(--brand-500);
+}
+.filter-toolbar .form-select {
+  border-radius: var(--radius-pill);
+  border-color: var(--gray-200);
+  font-size: 0.9rem;
+  color: var(--gray-700);
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-position: left 0.85rem center;
+  padding-inline: 1rem 2.4rem;
+}
+.filter-toolbar .form-select:focus {
+  border-color: var(--brand-500);
+  box-shadow: var(--shadow-focus);
+}
+
+/* === تقييم النجوم الموحّد === */
+.rate-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+.rate-row i { font-size: 1rem; }
+.rate-row i.rate-full { color: var(--rating); }
+.rate-row i.rate-empty { color: var(--gray-300); }
+
+.rate-input {
+  display: flex;
+  gap: 4px;
+  direction: rtl;
+}
+.rate-input input[type="radio"] { display: none; }
+.rate-input label {
+  font-size: 1.6rem;
+  color: var(--gray-300);
+  cursor: pointer;
+  transition: color 0.15s ease;
+  line-height: 1;
+}
+.rate-input label.rate-checked { color: var(--rating); }
+
+/* === توحيد سهم القوائم المنسدلة ومنع سهم المتصفح المزدوج === */
+select.form-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-repeat: no-repeat !important;
+  overflow: hidden;
+}
+select.form-select::-ms-expand {
+  display: none !important;
+}
+select.form-select::picker-icon {
+  display: none !important;
+}
+
+/* === شريط التنقل الديسكتوب === */
+.navLarge .nav-link {
+  white-space: nowrap;
 }

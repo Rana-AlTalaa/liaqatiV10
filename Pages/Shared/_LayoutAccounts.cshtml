@@ -1,21 +1,75 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["LinkName"]</title>
-
-    <link href="~/node_modules/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" asp-append-version="true" />
+    <title>@ViewData["LinkName"] — لياقتي</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.rtl.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/node_modules/bootstrap-icons/font/bootstrap-icons.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/identity.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
-
 </head>
-<body>
-    @RenderBody()
-    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
-    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<body class="auth-body">
+    <div class="auth-page">
+        <aside class="auth-visual" aria-hidden="true">
+            <a class="auth-visual__brand" asp-area="" asp-page="/Home/Index">
+                <i class="bi bi-activity"></i>
+                لياقتي
+            </a>
 
+            <div class="auth-visual__text">
+                <h2>صحتك تبدأ بخطوة واحدة</h2>
+                <p>تمارين، خطط غذائية، وبرامج رياضية بإشراف خبراء معتمدين — كل ذلك في حساب واحد.</p>
+                <ul class="auth-visual__points">
+                    <li><i class="bi bi-check-lg"></i> متابعة تقدّمك وبرامجك المخصّصة</li>
+                    <li><i class="bi bi-check-lg"></i> حفظ مفضّلاتك وطلباتك في مكان واحد</li>
+                    <li><i class="bi bi-check-lg"></i> استشارات مباشرة مع الخبراء</li>
+                </ul>
+            </div>
+
+            <span></span>
+        </aside>
+
+        <main class="auth-main">
+            <a class="auth-back" asp-area="" asp-page="/Home/Index">
+                <i class="bi bi-arrow-right"></i>
+                العودة للرئيسية
+            </a>
+
+            <div class="auth-card @(ViewData["CardClass"] as string)">
+                @RenderBody()
+            </div>
+
+            <p class="auth-copyright">© @DateTime.Now.Year لياقتي — جميع الحقوق محفوظة</p>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // زر واحد لإظهار/إخفاء كلمة المرور في كل صفحات الحسابات
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-toggle-password]');
+            if (!btn) return;
+            e.preventDefault();
+            var input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            var icon = btn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-eye', !show);
+                icon.classList.toggle('bi-eye-slash', show);
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -6,109 +6,69 @@ $(".mobile-back").click(function () {
 });
 
 
-$(".page-wrapper").attr("class", "page-wrapper " + localStorage.getItem("page-wrapper"));
-$(".page-body-wrapper").attr("class", "page-body-wrapper " + localStorage.getItem("page-body-wrapper"));
-
-
-if (localStorage.getItem("page-wrapper") === null) {
-    $(".page-wrapper").addClass("compact-wrapper");
-}
+var savedWrapper = localStorage.getItem("page-wrapper");
+var savedBodyWrapper = localStorage.getItem("page-body-wrapper");
+$(".page-wrapper").attr("class", "page-wrapper " + (savedWrapper || "compact-wrapper"));
+$(".page-body-wrapper").attr("class", "page-body-wrapper " + (savedBodyWrapper || "sidebar-icon"));
 
 // left sidebar and horizotal menu
-if ($('#pageWrapper').hasClass('compact-wrapper')) {
-    jQuery('.submenu-title').append('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-    jQuery('.submenu-title').click(function () {
-        jQuery('.submenu-title').removeClass('active');
-        jQuery('.submenu-title').find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        jQuery('.submenu-content').slideUp('normal');
-        if (jQuery(this).next().is(':hidden') == true) {
-            jQuery(this).addClass('active');
-            jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-down"></i></div>');
-            jQuery(this).next().slideDown('normal');
-        } else {
-            jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        }
-    });
-    jQuery('.submenu-content').hide();
+function initSidebarAccordion() {
+    if (jQuery('#pageWrapper').data('accordion-init')) return;
+    jQuery('#pageWrapper').data('accordion-init', true);
 
-    jQuery('.menu-title').append('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-    jQuery('.menu-title').click(function () {
-        jQuery('.menu-title').removeClass('active');
-        jQuery('.menu-title').find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        jQuery('.menu-content').slideUp('normal');
-        if (jQuery(this).next().is(':hidden') == true) {
-            jQuery(this).addClass('active');
-            jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-down"></i></div>');
-            jQuery(this).next().slideDown('normal');
-        } else {
-            jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        }
-    });
-    jQuery('.menu-content').hide();
+    const setupAccordionGroup = (titleSelector, contentSelector) => {
+        jQuery(titleSelector).append('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
+        jQuery(titleSelector).click(function () {
+            jQuery(titleSelector).removeClass('active');
+            jQuery(titleSelector).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
+            jQuery(contentSelector).slideUp('normal');
+            if (jQuery(this).next().is(':hidden') === true) {
+                jQuery(this).addClass('active');
+                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-down"></i></div>');
+                jQuery(this).next().slideDown('normal');
+            } else {
+                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
+            }
+        });
+        jQuery(contentSelector).hide();
+    };
+
+    setupAccordionGroup('.submenu-title', '.submenu-content');
+    setupAccordionGroup('.menu-title', '.menu-content');
+}
+
+if ($('#pageWrapper').hasClass('compact-wrapper')) {
+    initSidebarAccordion();
 } else if ($('#pageWrapper').hasClass('horizontal-wrapper')) {
-    var contentwidth = jQuery(window).width();
-    if ((contentwidth) < '992') {
+    var contentwidth = Number(jQuery(window).width()) || 0;
+    if (contentwidth < 992) {
         $('#pageWrapper').removeClass('horizontal-wrapper').addClass('compact-wrapper');
         $('.page-body-wrapper').removeClass('horizontal-menu').addClass('sidebar-icon');
-        jQuery('.submenu-title').append('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        jQuery('.submenu-title').click(function () {
-            jQuery('.submenu-title').removeClass('active');
-            jQuery('.submenu-title').find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-            jQuery('.submenu-content').slideUp('normal');
-            if (jQuery(this).next().is(':hidden') == true) {
-                jQuery(this).addClass('active');
-                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-down"></i></div>');
-                jQuery(this).next().slideDown('normal');
-            } else {
-                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-            }
-        });
-        jQuery('.submenu-content').hide();
-
-        jQuery('.menu-title').append('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-        jQuery('.menu-title').click(function () {
-            jQuery('.menu-title').removeClass('active');
-            jQuery('.menu-title').find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-            jQuery('.menu-content').slideUp('normal');
-            if (jQuery(this).next().is(':hidden') == true) {
-                jQuery(this).addClass('active');
-                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-down"></i></div>');
-                jQuery(this).next().slideDown('normal');
-            } else {
-                jQuery(this).find('div').replaceWith('<div class="according-menu"><i class="bi bi-chevron-left"></i></div>');
-            }
-        });
-        jQuery('.menu-content').hide();
+        initSidebarAccordion();
     }
-
 }
 
 // toggle sidebar
-$nav = $('.main-nav');
-$header = $('.page-main-header');
-$toggle_nav_top = $('#sidebar-toggle');
-$(window).resize(function () {
+var $nav = $('.main-nav');
+var $header = $('.page-main-header');
+var $toggle_nav_top = $('#sidebar-toggle');
+
+$(window).on('resize', function () {
     $nav = $('.main-nav');
     $header = $('.page-main-header');
     $toggle_nav_top = $('#sidebar-toggle');
-    $toggle_nav_top.click(function () {
-        $this = $(this);
-        $nav = $('.main-nav');
-        $nav.toggleClass('close_icon');
-        $header.toggleClass('close_icon');
-    });
 });
 
-$body_part_side = $('.body-part');
-$body_part_side.click(function () {
+var $body_part_side = $('.body-part');
+$body_part_side.on('click', function () {
     $toggle_nav_top.attr('checked', false);
     $nav.addClass('close_icon');
     $header.addClass('close_icon');
 });
 
-$toggle_nav_top.click(function () {
-    $this = $(this);
+$toggle_nav_top.on('click', function () {
     $nav = $('.main-nav');
+    $header = $('.page-main-header');
     $nav.toggleClass('close_icon');
     $header.toggleClass('close_icon');
 });

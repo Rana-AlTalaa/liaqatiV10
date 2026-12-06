@@ -5,6 +5,7 @@ var MaxDuration;
 var MinCalorieBurn;
 var MaxCalorieBurn;
 let Paging = document.querySelector("#Paging");
+let lstSort = document.querySelector("#lstSort");
 let formSearch = document.querySelector("#formSearch");
 let searchTearmInput = document.querySelector("#searchTearm");
 let NoResult = document.querySelector("#NoResult");
@@ -14,9 +15,6 @@ let Sortby = "";
 let HealthyRecipesApiResult;
 let HealthyRecipeContainer = document.querySelector("#HealthyRecipeContainer");
 let CurPage = 1;
-
-
-
 
 async function getdata(categoryid) {
     RenderSkeletonCards();
@@ -33,172 +31,115 @@ async function getdata(categoryid) {
         userId: '',
         title: '',
         sortBy: Sortby,
-        sortOrder: SortOrder,
-
+        sortOrder: SortOrder
     };
-    console.log(parms)
+
     if (navigator.onLine) {
         HealthyRecipesApiResult = await getHealthyRecipes(parms);
-        HealthyRecipeContainer.innerHTML = "";
-        if (HealthyRecipesApiResult.listOfData && HealthyRecipesApiResult.listOfData.length > 0) {
-
+        if (HealthyRecipeContainer) HealthyRecipeContainer.innerHTML = "";
+        if (NoResult) NoResult.innerHTML = "";
+        if (HealthyRecipesApiResult && HealthyRecipesApiResult.listOfData && HealthyRecipesApiResult.listOfData.length > 0) {
             HealthyRecipesApiResult.listOfData.forEach((p) => RenderCards(p));
         } else {
-            RenderNoResult()
+            RenderNoResult();
         }
-        RenderPagination(HealthyRecipesApiResult);
-        RenderCounters(HealthyRecipesApiResult);
-
-        console.log(HealthyRecipesApiResult);
+        if (HealthyRecipesApiResult) {
+            RenderPagination(HealthyRecipesApiResult);
+            RenderCounters(HealthyRecipesApiResult);
+        }
     } else {
-        HealthyRecipeContainer.innerHTML = "";
-
-        NoResult.innerHTML = ` 
-            <div class="card shadow-sm border my-5" style="max-width: 500px">
-        <div class="card-body">
-          <div class="d-flex justify-content-center align-items-center flex-column">
-            <i class="bx bx-error text-danger" style="font-size: 100px"></i>
-            <h2 class="mb-4 text-danger">لا يوجد انترنت</h2>
-            <p class="h4 text-center mb-4">
-تغقد اتصالك بالإنترنت ثم حاول مجددا            </p>
-            
-          </div>
-        </div>
-      </div>
-         `
+        if (HealthyRecipeContainer) HealthyRecipeContainer.innerHTML = "";
+        if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderOfflineCard();
     }
-
 }
-//RenderSkeletonCards();
+
 getdata(null);
 
+if (lstSort) {
+    lstSort.addEventListener('change', () => {
+        CurPage = 1;
+        const parsed = LiaqatiCatalog.parseSortSelection(lstSort.value);
+        Sortby = parsed.sortBy;
+        SortOrder = parsed.sortOrder;
+        getdata(null);
+    });
+}
 
-lstSort.addEventListener('change', () => {
-    //if (lstSort.value === "MinPrice") {
-    //    SortOrder = "asc";
-    //    Sortby = "Price";
-    //} else if (lstSort.value === "MaxPrice") {
-    //    SortOrder = "desc";
-    //    Sortby = "Price";
-
-    //} else
-
-    if (lstSort.value === "MaxRatePercentage") {
-        SortOrder = "asc";
-        Sortby = "RatePercentage";
-
-    }
-    if (lstSort.value === "MinRatePercentage") {
-        SortOrder = "desc";
-        Sortby = "RatePercentage";
-    }
-    getdata(null);
-})
-
-formSearch.addEventListener("submit", (e) => {
-    e.preventDefault();
-    CurPage = 1;
-    searchTearm = searchTearmInput.value;
-    getdata(null);
-})
+if (formSearch) {
+    formSearch.addEventListener("submit", (e) => {
+        e.preventDefault();
+        CurPage = 1;
+        searchTearm = searchTearmInput ? searchTearmInput.value : "";
+        getdata(null);
+    });
+}
 
 function getAll() {
     CurPage = 1;
     searchTearm = "";
+    Sortby = "";
+    SortOrder = "";
+    lstMealType = [];
+    lstDietaryType = [];
+    MinDuration = null;
+    MaxDuration = null;
+    MinCalorieBurn = null;
+    MaxCalorieBurn = null;
+    document.querySelectorAll('input[name="MealType"], input[name="DietaryType"]').forEach((el) => { el.checked = false; });
+    ["Minduration", "Maxduration", "MinCalorieBurn", "MaxCalorieBurn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    if (searchTearmInput) searchTearmInput.value = "";
+    if (lstSort) lstSort.value = "";
     getdata(null);
-
 }
 
 window.addEventListener('online', () => {
-    getAll()
-})
+    getAll();
+});
+
 function RenderNoResult() {
-    NoResult.innerHTML = "";
-    let card = document.createElement("div");
-    card.className = "card shadow-sm my-5 border";
-    card.style.maxWidth = 500;
-    card.innerHTML = ` 
-        <div class="card-body ">
-          <div
-            class="d-flex justify-content-center align-items-center flex-column"
-          >
-            <i
-              class="bx bx-error-circle text-main"
-              style="font-size: 100px"
-            ></i>
-            <h2 class="mb-4 text-main">لا يوجد نتائج</h2>
-            <p class="h4 text-center mb-4">
-              حاول ضبط مرشحات البحث لمزيد من النتائج.
-            </p>
-            <div><a class="btn btn-main text-white" onclick="getAll()">عرض الكل</a></div>
-          </div>
-      </div>
-                              `;
-    NoResult.appendChild(card);
-
+    if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderNoResultCard("getAll()");
 }
+
 window.addEventListener('offline', () => {
-    HealthyRecipeContainer.innerHTML = "";
-    NoResult.innerHTML = ` 
-      <div class="card shadow-sm border my-5" style="max-width: 500px">
-        <div class="card-body">
-          <div class="d-flex justify-content-center align-items-center flex-column">
-            <i class="bx bx-error text-danger" style="font-size: 100px"></i>
-            <h2 class="mb-4 text-danger">لا يوجد انترنت</h2>
-            <p class="h4 text-center mb-4">تغقد اتصالك بالإنترنت ثم حاول مجددا</p>
-          </div>
-        </div>
-      </div>
-         `
-
-})
-
+    if (HealthyRecipeContainer) HealthyRecipeContainer.innerHTML = "";
+    if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderOfflineCard();
+});
 
 function MinCalorieBurnChange() {
     var x = document.getElementById("MinCalorieBurn");
-    console.log(x.value);
-    if (x.value.length > 0) {
-        MinCalorieBurn = x.value;
-    } else {
-        MinCalorieBurn = null;
-    }
+    MinCalorieBurn = x && x.value.length > 0 ? x.value : null;
+    CurPage = 1;
     getdata(null);
 }
 
 function MaxCalorieBurnChange() {
     var x = document.getElementById("MaxCalorieBurn");
-    console.log(`x ${x.value}`);
-    if (x.value.length > 0) {
-        MaxCalorieBurn = x.value;
-    } else {
-        MaxCalorieBurn = null;
-    }
+    MaxCalorieBurn = x && x.value.length > 0 ? x.value : null;
+    CurPage = 1;
     getdata(null);
 }
+
 function MinDurationChange() {
     var x = document.getElementById("Minduration");
-    console.log(x.value);
-    if (x.value.length > 0) {
-        MinDuration = x.value;
-    } else {
-        MinDuration = null;
-    }
+    MinDuration = x && x.value.length > 0 ? x.value : null;
+    CurPage = 1;
     getdata(null);
 }
 
 function MaxDurationChange() {
     var x = document.getElementById("Maxduration");
-    console.log(`x ${x.value}`);
-    if (x.value.length > 0) {
-        MaxDuration = x.value;
-    } else {
-        MaxDuration = null;
-    }
+    MaxDuration = x && x.value.length > 0 ? x.value : null;
+    CurPage = 1;
     getdata(null);
 }
+
 var MealTypeCheckboxes = document.getElementsByName("MealType");
 MealTypeCheckboxes.forEach((chBox) => {
     chBox.addEventListener("change", () => {
+        CurPage = 1;
         lstMealType = renderList(MealTypeCheckboxes);
         getdata(null);
     });
@@ -207,221 +148,127 @@ MealTypeCheckboxes.forEach((chBox) => {
 var DietaryTypeCheckboxes = document.getElementsByName("DietaryType");
 DietaryTypeCheckboxes.forEach((chBox) => {
     chBox.addEventListener("change", () => {
+        CurPage = 1;
         lstDietaryType = renderList(DietaryTypeCheckboxes);
         getdata(null);
     });
 });
+
 function renderList(checkboxesSelector) {
     let checkedList = [];
     for (var checkbox of checkboxesSelector) {
-        if (checkbox.checked) { checkedList.push(checkbox.value) };
+        if (checkbox.checked) checkedList.push(checkbox.value);
     }
     return checkedList;
 }
 
-function SearchFun() {
-    searchTearm = document.getElementById("SearchTearm").value;
-    getdata(null);
-}
-
-function RenderNoResult() {
-    let card = document.createElement("div");
-    card.className = "card shadow-sm border";
-    card.style.maxWidth = 500;
-    card.innerHTML = ` 
-        <div class="card-body">
-          <div
-            class="d-flex justify-content-center align-items-center flex-column"
-          >
-            <i
-              class="bx bx-error-circle text-primary"
-              style="font-size: 100px"
-            ></i>
-            <h2 class="mb-4 text-primary">لا يوجد نتائج</h2>
-            <p class="h4 text-center mb-4">
-              حاول ضبط مرشحات البحث لمزيد من النتائج.
-            </p>
-            <div><a class="btn btn-primary">عرض الكل</a></div>
-          </div>
-      </div>
-                              `;
-    HealthyRecipeContainer.appendChild(card);
-
-}
-
 function RenderCards(HealthyRecipe) {
-    const formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency', currency: 'USD',
-        minimumFractionDigits: 2
-    })
+    const title = LiaqatiCatalog.escapeHtml(HealthyRecipe.title);
+    const mealType = LiaqatiCatalog.escapeHtml(HealthyRecipe.mealType || "وصفة صحية");
+    const imgSrc = HealthyRecipe.image || "/images/default.png";
+    const favBtn = LiaqatiCatalog.renderFavoriteButton(HealthyRecipe.isFavorite, `AddFavoriteHealthyRecipe('${HealthyRecipe.id}')`);
+    const ratePct = Math.round(Number(HealthyRecipe.ratePercentage || 0));
 
-    console.log(HealthyRecipe);
     let card = document.createElement("div");
-    card.className = "col p-3";
+    card.className = "col p-2 p-xl-3";
     card.innerHTML = `
-     <a href="/HealthyRecipes/HealthyRecipesDetiles/${HealthyRecipe.id}">
-<div class="col p-1">
-    <div class="card rounded-0 shadow-sm">
-        <div class="position-relative  overflow-hidden image-box" style="height:300px">
-            <img src="${HealthyRecipe.image}" class="card-img-top rounded-0 object-fit-cover position-absolute w-100 start-0 top-0 h-100" alt="...">
-        </div>
-        <div class="card-body p-0">
-            <div class="d-flex justify-content-between align-items-center  px-2 title-box">
-                <h6 class="card-title text-black fw-bold  m-2">
-                        ${HealthyRecipe.title}
-                </h6>
-                <div class="d-flex justify-content-center align-items-center gap-2">
-                    <a title="share" class=" border-0 bg-transparent " href="#">
-                        <i class="bi bi-share fs-4 text-dark"></i>
-                    </a>
-                    <a title="heart" class=" border-0 bg-transparent" href="#">
-                        <i class="bi bi-heart fs-4 text-dark"></i>
-                    </a>
-                </div>
+        <div class="card h-100 product-card overflow-hidden bg-white">
+            <div class="position-relative overflow-hidden image-box" style="height: 220px;">
+                <a href="/HealthyRecipes/HealthyRecipesDetiles/${HealthyRecipe.id}" class="d-block w-100 h-100">
+                    <img src="${imgSrc}" class="card-img-top object-fit-cover w-100 h-100" alt="${title}">
+                </a>
+                ${favBtn}
             </div>
-            <div class="d-flex justify-content-between g-0  p-2">
-                <div class="d-flex">
-                    <div class="rating">
-                        <div class="rating position-relative">
-                            <div class="rating-upper d-flex ">
-                                <i class="bi bi-star-fill text-black-50"></i>
-                                <i class="bi bi-star-fill text-black-50"></i>
-                                <i class="bi bi-star-fill text-black-50"></i>
-                                <i class="bi bi-star-fill text-black-50"></i>
-                                <i class="bi bi-star-fill text-black-50"></i>
-                            </div>
-                            <div class="rating-lower d-flex  position-absolute top-0 start-0 overflow-hidden  w-${HealthyRecipe.ratePercentage}">
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <i class="bi bi-star-fill text-warning"></i>
-                            </div>
+            <div class="card-body d-flex flex-column justify-content-between p-3">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                        <span class="badge-brand">${mealType}</span>
+                        <div class="d-flex align-items-center gap-1">
+                            ${LiaqatiCatalog.renderStars(ratePct)}
+                            <small class="text-secondary tnums">(${ratePct}%)</small>
                         </div>
                     </div>
-                    <div>
-                        <p class="m-0">
-                                ${(HealthyRecipe.ratePercentage)}
-                        </p>
-                    </div>
+                    <a href="/HealthyRecipes/HealthyRecipesDetiles/${HealthyRecipe.id}" class="text-decoration-none">
+                        <h6 class="card-title text-dark fw-bold mb-2">${title}</h6>
+                    </a>
                 </div>
-                <div class="d-flex">
-                    <i class="bi bi-alarm mx-1"></i>
-                    <p class="m-0">
-                            <span> ${(HealthyRecipe.prepTime)}</span>
-                        دقيقة
-                    </p>
-                </div>
-                <div class="d-flex">
-                    <i class="bi bi-cup-hot mx-1"></i>
-                    <p class="m-0">متوسط</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top text-secondary small">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-alarm" style="color: var(--brand-600, #8E3AB8);"></i>
+                        ${HealthyRecipe.prepTime || 0} دقيقة
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 tnums">
+                        <i class="bi bi-fire" style="color: var(--accent-500, #FF725E);"></i>
+                        ${HealthyRecipe.calories || 0} سعرة
+                    </span>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-</a>
-`;
+        </div>`;
 
     HealthyRecipeContainer.appendChild(card);
 }
+
 function RenderSkeletonCards() {
+    if (!HealthyRecipeContainer) return;
     HealthyRecipeContainer.innerHTML = "";
     for (var i = 0; i < 9; i++) {
         let card = document.createElement("div");
-        card.className = "col placeholder-wave p-3";
-        card.innerHTML = `<div class="card rounded-0 shadow-sm">
-                                <div class="position-relative placeholder overflow-hidden image-box" style="height:300px"></div>
-                                <div class="card-body p-0">
-                                    <div class="d-flex justify-content-between align-items-center  p-2 title-box">
-                                        <h6 class="card-title text-black fw-bold placeholder w-50  m-0">
-                                        </h6>
-                                    </div>
-                                    <div class="d-flex  justify-content-between g-0  p-2">
-                                        <div class="d-flex  w-25 d-flex placeholder"></div>
-                                        <div class="d-flex  w-25 d-flex placeholder"></div>
-                                        <div class="d-flex  w-25 d-flex placeholder"></div>
-                                    </div>
-                                </div>
-                            </div>
-                              `;
+        card.className = "col placeholder-wave p-2 p-xl-3";
+        card.innerHTML = `
+            <div class="card product-card overflow-hidden">
+                <div class="position-relative placeholder" style="height: 220px"></div>
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="placeholder col-4 rounded-pill"></span>
+                        <span class="placeholder col-4"></span>
+                    </div>
+                    <h6 class="card-title placeholder col-8 mb-3"></h6>
+                    <div class="d-flex justify-content-between pt-2">
+                        <span class="placeholder col-4"></span>
+                        <span class="placeholder col-4"></span>
+                    </div>
+                </div>
+            </div>`;
         HealthyRecipeContainer.appendChild(card);
     }
 }
 
 function NextPage(JsonData) {
-
     if (CurPage < JsonData.totalPages) {
         CurPage++;
         getdata(null);
     }
 }
+
 function PrevPage() {
     if (CurPage > 1) {
         CurPage--;
         getdata(null);
-
     }
 }
+
 function GetPage(index) {
     CurPage = parseInt(index);
     getdata(null);
 }
 
-
-
-
 function RenderCounters(JsonData) {
-    console.log(JsonData)
+    if (!JsonData) return;
     var labels = document.getElementsByTagName('LABEL');
     var mealtype = [];
     var dietarytype = [];
-    var ProgramLength = [];
     for (var i = 0; i < labels.length; i++) {
         if (labels[i].htmlFor != '') {
-            if (labels[i].htmlFor.startsWith('MealType')) {
-                mealtype.push(labels[i]);
-            }
-            else if (labels[i].htmlFor.startsWith('DietaryType')) {
-                dietarytype.push(labels[i]);
-            }
-
+            if (labels[i].htmlFor.startsWith('MealType')) mealtype.push(labels[i]);
+            else if (labels[i].htmlFor.startsWith('DietaryType')) dietarytype.push(labels[i]);
         }
     }
 
-    for (var i = 0; i < mealtype.length; i++) {
-        if (JsonData.mealTypeCounters[i] === 0) {
-            mealtype[i].control.disabled = true;
-        }
-        else {
-            mealtype[i].control.disabled = false;
-        }
-        mealtype[i].lastElementChild.innerHTML = `(${JsonData.mealTypeCounters[i]})`;
-    }
-    for (var i = 0; i < dietarytype.length; i++) {
-        if (JsonData.dietaryTypeCounters[i] === 0) {
-            dietarytype[i].control.disabled = true;
-        }
-        else {
-            dietarytype[i].control.disabled = false;
-        }
-        dietarytype[i].lastElementChild.innerHTML = `(${JsonData.dietaryTypeCounters[i]})`;
-    }
-
+    LiaqatiCatalog.bindCounters(mealtype, JsonData.mealTypeCounters);
+    LiaqatiCatalog.bindCounters(dietarytype, JsonData.dietaryTypeCounters);
 }
 
-
-async function AddFavoriteMealPlan(id) {
-    var IsAdd = await AddFavoritesToMealPlan(id);
-    if (IsAdd = "true") {
-        getdata(null);
-    }
-    else if (IsAdd = "false") {
-        getdata(null);
-    }
-    else {
-        window.location = "";
-    }
-
-
+async function AddFavoriteHealthyRecipe(id) {
+    var res = await AddFavoritesToHealthyRecipe(id);
+    LiaqatiCatalog.handleFavoriteResult(res, () => getdata(null));
 }

@@ -1,0 +1,25 @@
+@page
+@model liaqatiV10.Areas.Identity.Pages.Account.AccountDeletedModel
+@{
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "حذف الحساب";
+}
+
+<div class="auth-head">
+    <h1 class="auth-title">تم حذف حسابك</h1>
+    <p class="auth-subtitle">
+        عطّلنا حسابك ومسحنا بياناتك الشخصية. سجلات الطلبات السابقة بقيت بمعرّف مجهول
+        دون ربطها باسمك أو بريدك.
+    </p>
+</div>
+
+<div class="auth-note">
+    <i class="bi bi-check2-circle"></i>
+    <span>يمكنك إنشاء حساب جديد في أي وقت بالبريد نفسه.</span>
+</div>
+
+<a class="auth-submit" asp-page="/Home/Index" asp-area="">العودة للرئيسية</a>
+
+<p class="auth-footer">
+    <a class="auth-link" asp-page="/Account/SignUp">إنشاء حساب جديد</a>
+</p>

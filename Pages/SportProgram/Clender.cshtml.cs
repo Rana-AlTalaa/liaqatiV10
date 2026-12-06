@@ -5,7 +5,6 @@ namespace liaqatiV10.Pages.SportProgram
 {
     public class ClenderModel : PageModel
     {
-
         readonly IRepoProgram _repoProgram;
         readonly IRepoProgramExercies _repocontext;
         readonly IRepoExercise _repocontextExer;
@@ -17,32 +16,35 @@ namespace liaqatiV10.Pages.SportProgram
             _repocontextExer = repocontextExer;
         }
 
+        [BindProperty(SupportsGet = true)]
+        public List<SportsProgram> Sports { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
-        public List<SportsProgram> Sports { get; set; }
+        public SportsProgram? SportsProgram { get; set; }
 
         [BindProperty(SupportsGet = true)]
-        public SportsProgram SportsProgram { get; set; }
-
-
-        [BindProperty(SupportsGet = true)]
-        public List<Event> Events { get; set; }
+        public List<Event> Events { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
-        public string ExerId { get; set; }
+        public string? ExerId { get; set; }
+
         public async Task<IActionResult> OnGet(string id)
         {
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
 
             Events = new List<Event>();
-            List<DateOnly> dates = new();
             DateTime date = DateTime.Now;
 
-            // var id = "7ff237a7-96df-4bed-b5d9-78ad69ae6ba3";
-            SportsProgram sport = await _repoProgram.GetProgram(id);
+            SportsProgram? sport = await _repoProgram.GetProgram(id);
             if (sport == null)
             {
                 return NotFound();
             }
+
+            SportsProgram = sport;
             var weeks = sport.Length;
 
             for (int b = 1; b <= weeks; b++)
@@ -50,30 +52,22 @@ namespace liaqatiV10.Pages.SportProgram
                 for (int bb = 1; bb <= 7; bb++)
                 {
                     List<Exercies_program> exercies_Programs = _repocontext.GetMultiExercies_program(sport.Id, b, bb);
-
-                    if (exercies_Programs.Count > 0)
+                    foreach (Exercies_program exercies in exercies_Programs)
                     {
-
-                        foreach (Exercies_program exercies in exercies_Programs)
+                        Exercise? ex = exercies.Exercise ?? (exercies.ExerciseId != null ? await _repocontextExer.GetByIDAsync(exercies.ExerciseId) : null);
+                        Events.Add(new Event()
                         {
-
-                            Exercise ex = await _repocontextExer.GetByIDAsync(exercies.ExerciseId);
-
-
-                            Events.Add(new Event() { Id = id, title = "", start = DateOnly.FromDateTime(date).ToString("yyyy-MM-dd") });
-
-                        }
+                            Id = id,
+                            title = ex?.Title ?? "تمارين اليوم",
+                            start = DateOnly.FromDateTime(date).ToString("yyyy-MM-dd")
+                        });
                     }
 
                     date = date.AddDays(1);
                 }
             }
+
             return Page();
-
         }
-
     }
 }
-
-
-

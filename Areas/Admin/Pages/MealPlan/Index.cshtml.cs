@@ -6,13 +6,11 @@ namespace liaqatiV10.Areas.Admin.Pages.MealPlan
     {
         private readonly IRepoMealPlans _repoMealPlans;
         private readonly IRepoCategory _repoCategory;
-        private readonly SignInManager<User> _signInManager;
 
-        public IndexModel(IRepoMealPlans repoMealPlans, IRepoCategory repoCategory, SignInManager<User> signInManager)
+        public IndexModel(IRepoMealPlans repoMealPlans, IRepoCategory repoCategory)
         {
             _repoMealPlans = repoMealPlans;
             _repoCategory = repoCategory;
-            _signInManager = signInManager;
 
         }
         [BindProperty(SupportsGet = true)]
@@ -54,7 +52,10 @@ namespace liaqatiV10.Areas.Admin.Pages.MealPlan
 
         public async Task OnGetAsync(string key, string value)
         {
-            Categoires = (await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(MealPlans)]).Select(x => new SelectListItem() { Text = x.Name, Value = x.Id });
+            var arabicTarget = Database.GetListOfTargets()[nameof(MealPlans)];
+            Categoires = (await _repoCategory.GetAllAsync())
+                .Where(c => c.Target == arabicTarget || c.Target == nameof(MealPlans))
+                .Select(x => new SelectListItem() { Text = x.Name, Value = x.Id });
             if (!string.IsNullOrEmpty(MealPlansQueryParamters.CategoryId))
             {
                 Titles = (await _repoMealPlans.GetAllAsync()).Where(c => c.Services!.CategoryId == MealPlansQueryParamters.CategoryId).Select(x => new SelectListItem() { Text = x.Services!.Title, Value = x.Services.Title });
@@ -93,10 +94,9 @@ namespace liaqatiV10.Areas.Admin.Pages.MealPlan
                             }
                             break;
                         case nameof(MealPlansQueryParamters.MealType):
-                            if (MealPlansQueryParamters.MealType is not null && MealPlansQueryParamters.DietaryType.Contains(value))
+                            if (MealPlansQueryParamters.MealType is not null && MealPlansQueryParamters.MealType.Contains(value))
                             {
-                                MealPlansQueryParamters.DietaryType.Remove(value);
-
+                                MealPlansQueryParamters.MealType.Remove(value);
                             }
                             break;
                         case nameof(MealPlansQueryParamters.Length):
@@ -127,16 +127,7 @@ namespace liaqatiV10.Areas.Admin.Pages.MealPlan
 
                 }
 
-                if (_signInManager.IsSignedIn(User))
-                {
-                    if (User.FindFirstValue(Database.Expert) != null)
-                    {
-                        var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                        MealPlansQueryParamters.UserId = userid;
-                    }
-
-
-                }
+                MealPlansQueryParamters.UserId = AdminAccess.ExpertScopeUserId(User);
                 QueryPageResult = await _repoMealPlans.SearchMealPlan(MealPlansQueryParamters);
             }
         }

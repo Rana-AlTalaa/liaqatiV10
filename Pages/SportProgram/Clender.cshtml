@@ -1,97 +1,82 @@
 ﻿@page
 @model liaqatiV10.Pages.SportProgram.ClenderModel
 @{
+    ViewData["Title"] = "جدول البرنامج الرياضي";
+    var programId = Model.SportsProgram?.Id ?? "";
+}
 
-    Model.ExerId = "10";
-
-    var lstEvent = Json.Serialize(Model.Events);
-    <div class="modal fade" id="ShowExer" tabindex="-1" aria-labelledby="editLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editLabel"> هلا  </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12 col-md-6">
-                            <div class="mb-3">
-                                <span> اسم التمرين: </span>
-                                <span id="exertitle">  </span>
-                                <input id="inputId" />
-                            </div>
-                            <script>
-                                var x = document.getElementById("inputId").value;
-                            </script>
-                            <a asp-page="Details" id="Details" asp-route-id="@Model.ExerId">   باقي التفاصيل</a>
-
-                        </div>
-                    </div>
-
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <script>
-
-        var eventslst = [];
-        var eventslst2 = [];
-        var eventslstDay = [];
-        eventslst = @lstEvent;
-
-
-
-
-
-
-        for (var x = 0; x < eventslst.length; x++) {
-            eventslst2.push(eventslst[x]);
-
+@section Styles{
+    <link href="~/css/clender/main.min.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .fc .fc-button-primary {
+            background-color: var(--brand-600, #8E3AB8);
+            border-color: var(--brand-600, #8E3AB8);
         }
+        .fc .fc-button-primary:hover,
+        .fc .fc-button-primary:not(:disabled).fc-button-active {
+            background-color: var(--brand-700, #7E2FA5);
+            border-color: var(--brand-700, #7E2FA5);
+        }
+        .fc .fc-event {
+            background-color: var(--brand-600, #8E3AB8);
+            border-color: var(--brand-700, #7E2FA5);
+            cursor: pointer;
+        }
+    </style>
+}
 
+<section class="catalog-hero" style="min-height: 220px; background-image: url('/images/pexels-marta-wave-6454071.png');">
+    <div class="container-xl catalog-hero__inner px-3">
+        <span class="catalog-hero__eyebrow">التدريب اليومي</span>
+        <h1 class="catalog-hero__title">تقويم البرنامج الرياضي</h1>
+        @if (!string.IsNullOrEmpty(Model.SportsProgram?.Services?.Title))
+        {
+            <p class="catalog-hero__subtitle mb-0">@Model.SportsProgram.Services.Title — اختر أي يوم لعرض ومتابعة تمارينه</p>
+        }
+    </div>
+</section>
 
-        const dates = eventslst2.map(o => o.start);
-        eventslstDay = eventslst2.filter(({ start }, index) => !dates.includes(start, index + 1))
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <a asp-page="/SportProgram/ProgramDetails" asp-route-id="@programId" class="btn-brand-outline btn-brand--sm">
+            <i class="bi bi-arrow-right"></i>
+            العودة لتفاصيل البرنامج
+        </a>
+    </div>
+    <div class="card border shadow-sm p-3 p-md-4 bg-white" style="border-radius: var(--radius-lg, 18px);">
+        <div id="calendar"></div>
+    </div>
+</div>
 
+@section Scripts{
+    <script src="~/JavaScript/clender/main.min.js" asp-append-version="true"></script>
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
+    <script>
+        var eventslst = @Json.Serialize(Model.Events ?? new List<Event>());
+        var currentProgramId = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(programId));
 
-
-
-
-        console.log(eventslst);
-        console.log(dates);
-
-        var exModel = document.getElementById('eventModal');
-
-        document.addEventListener('DOMContentLoaded', function () {
-            //  console.log(eventslst[0].eventId);
-
-
-            draw(eventslst
-
-              
-            )
+        const seenDates = new Set();
+        var eventslstDay = eventslst.filter(function (ev) {
+            if (!ev || !ev.start || seenDates.has(ev.start)) return false;
+            seenDates.add(ev.start);
+            return true;
         });
 
-        function draw(data) {
+        var programStart = eventslst.length > 0 ? eventslst[0].start : "";
 
-
+        document.addEventListener('DOMContentLoaded', function () {
             var calendarEl = document.getElementById('calendar');
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                //    defaultView: 'month',
+            if (!calendarEl || typeof FullCalendar === "undefined") return;
 
+            var calendar = new FullCalendar.Calendar(calendarEl, {
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
                 },
-                initialDate: new Date(), //current data //alaa
-                navLinks: true, // can click day/week names to navigate views    alaa //view events for each date
-                businessHours: true, // display business hours
-                editable: true,
+                initialDate: new Date(),
+                navLinks: true,
+                editable: false,
                 selectable: true,
                 locale: 'ar',
                 direction: 'rtl',
@@ -101,212 +86,26 @@
                     week: 'الأسبوع',
                     day: 'اليوم',
                     list: 'لائحة'
-
                 },
-
-                //events: '/Home/GetCalendarEvents',
-                eventClick: /*ShowModelEvent*/
-
-
-                    //
-                    //  Alert
-                    function (info) {
-                        
-
-                        window.location.href = "ToDaycshtml?DateDay=" + info.event.startStr + "&id=" + info.event.id + "&startProgram=" + eventslst[0].start;
-
-
-
-                        //alert(eventd);
-                        info.jsEvent.preventDefault();
-
-                       
-
-
-                    }
-
-
-                ,
-                selectable: true,
-                select: addEventdd,
-                events: eventslstDay,
-
-
-
+                eventClick: function (info) {
+                    info.jsEvent.preventDefault();
+                    var targetId = info.event.id || currentProgramId;
+                    var startParam = programStart || info.event.startStr;
+                    window.location.href = "/SportProgram/ToDaycshtml?DateDay=" + encodeURIComponent(info.event.startStr)
+                        + "&id=" + encodeURIComponent(targetId)
+                        + "&startProgram=" + encodeURIComponent(startParam);
+                },
+                select: function (info) {
+                    if (!currentProgramId) return;
+                    var startParam = programStart || info.startStr;
+                    window.location.href = "/SportProgram/ToDaycshtml?DateDay=" + encodeURIComponent(info.startStr)
+                        + "&id=" + encodeURIComponent(currentProgramId)
+                        + "&startProgram=" + encodeURIComponent(startParam);
+                },
+                events: eventslstDay
             });
 
             calendar.render();
-
-
-        }
-
-        var eventid = document.getElementById('eventId');
-        //var exerciseID = document.getElementById('eventModal');
-        var title = document.getElementById('EventTitle');
-        var startDate = document.getElementById('StartTime');
-
-        function ShowModelEvent(info) {
-
-
-            let modelElm = document.getElementById('eventModel');
-            var myModal = new bootstrap.Modal(modelElm, {
-                keyboard: false
-            })
-
-            console.log(info.event)
-            console.log(info.event.title)
-            console.log(info.event.id)
-            eventid.textContent = info.event.id;
-            //title.textContent = info.event.title;
-
-            //eventid.textContent = "ss";
-            //title.textContent = "ssss;
-
-            myModal.toggle()
-        }
-        /**
-         * Calendar Methods
-         **/
-        function addEventdd(start, end) {
-            var selctedDay = [];
-            var SporExerId ;
-            console.log(start);
-            for (let i = 0; i < eventslst2.length; i++) {
-                if (eventslst2[i].start == start.startStr) {
-                    console.log('==')
-                    selctedDay.push(eventslst2[i].id);
-                    SporExerId=1;
-
-                }
-            }
-
-            window.location.href = "ToDaycshtml?id=" + SporExerId;
-
-
-            //console.log(event);
-            console.log(end);
-            console.log(selctedDay);
-
-        }
-
-
-
-
-
-
-
-
-
-
-        function ShowModelExercises(data) {
-
-            let modelElm = document.getElementById("ShowExer");
-            let exertitle = document.getElementById("exertitle");
-            let inputId = document.getElementById("inputId");
-
-
-            var Modal = new bootstrap.Modal(modelElm, {
-                keyboard: false
-            })
-
-            exertitle.textContent = data.title;
-
-            inputId.value = data.id;
-
-
-
-
-
-            Modal.show();
-
-
-        }
-
+        });
     </script>
-   
-
-
 }
-    <link href="~/css/clender/main.min.css" rel="stylesheet" />
-
-
-     <div class="container" >
-        <div class="row">
-
-            <div id='calendar' style="margin-top:100px;" ></div>
-
-        </div>
-    </div>
-    <div class="modal fade" id="eventModel" tabindex="-1" aria-labelledby="editLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editLabel"> Event </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form id="eventForm" class="p-5">
-                    <dl class="row">
-                        <dt class="col-sm-4">
-                            Title
-                        </dt>
-                        <dd class="col-sm-8">
-                            <span class="" id="EventTitle"></span>
-                        </dd>
-                    </dl>
-                    <dl class="row">
-
-                        <dt class="col-sm-4">
-                            Event Id
-                        </dt>
-                        <dd class="col-sm-8">
-                            <span class="" id="eventId"></span>
-                        </dd>
-                    </dl>
-
-                    @*     <div class="form-group row">
-                <label for="" class="col-sm-3 col-form-label">Title</label>
-                <div class="col-sm-9">
-                <input type="text" class="form-control" id="EventTitle">
-                </div>
-                </div>*@
-
-
-                    @* <div class="form-group row">
-                <label for="" class="col-sm-3 col-form-label">Start Time</label>
-                <div class="col-sm-9">
-                <input type="text" class="form-control" id="StartTime" >
-                </div>
-                </div>
-                <div class="form-group row">
-                <label for="" class="col-sm-3 col-form-label">End Time</label>
-                <div class="col-sm-9">
-                <input type="text" class="form-control" id="EndTime" >
-                </div>
-                </div>
-                <div class="form-group row">
-                <label for="" class="col-sm-3 col-form-label">Description</label>
-                <div class="col-sm-9">
-                <textarea class="form-control" id="Description" rows="5"></textarea>
-                </div>
-                </div>*@
-                    @*      <div class="form-group row">
-                <div class="col-sm-3 offset-sm-9">
-                <label><input type="checkbox" id="AllDay" /> All Day</label>
-                </div>
-                </div>
-                <input type="hidden" id="isNewEvent" />*@
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-
-                </form>
-            </div>
-        </div>
-    </div>
-
-
-@section Scripts{
-    <script src="~/JavaScript/clender/main.min.js" asp-append-version="true"></script>
- 
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-                    }

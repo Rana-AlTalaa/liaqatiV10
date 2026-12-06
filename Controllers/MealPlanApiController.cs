@@ -1,9 +1,11 @@
-﻿using System.Security.Claims;
+﻿using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
-namespace ProgectApi.Controllers
+namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class MealPlanApiController : ControllerBase
     {
         private readonly LiaqatiDBContext _context;
@@ -18,144 +20,145 @@ namespace ProgectApi.Controllers
         }
 
         [HttpGet("AllMealPlan")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<MealPlans>>> GetAllMealPlan()
         {
-            return Ok(await _context.TblMealPlans.ToArrayAsync());
+            return Ok(await _context.TblMealPlans.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetMealPlanById/{id}")]
-        public async Task<ActionResult<List<MealPlans>>> GetMealPlanById(int id)
+        [AllowAnonymous]
+        public async Task<ActionResult<MealPlans>> GetMealPlanById(string id)
         {
-
-            return Ok(await _context.TblMealPlans.FindAsync(id));
+            var plan = await _context.TblMealPlans.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
+            if (plan == null) return NotFound();
+            return Ok(plan);
         }
 
         [HttpGet("LatesMealPlans")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<MealPlans>>> LatesMealPlans()
         {
-
-            return Ok(await _context.TblMealPlans.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblMealPlans.AsNoTracking().OrderByDescending(x => x.Id).ToListAsync());
         }
 
         [HttpPost("AddMealPlans")]
         public async Task<ActionResult<MealPlans>> AddMealPlans([FromForm] MealPlans MealPlans)
         {
-
-
-
+            MealPlans.Id = string.IsNullOrWhiteSpace(MealPlans.Id) ? CommonMethods.Id_Guid() : MealPlans.Id;
             await _context.TblMealPlans.AddAsync(MealPlans);
 
             try
             {
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ النظام الغذائي." });
             }
-
 
             return Ok(MealPlans);
-
         }
 
         [HttpDelete("DeleteMealPlans/{id}")]
         public async Task<ActionResult<MealPlans>> DeleteMealPlans(string id)
         {
-            var item = _context.TblMealPlans.Find(id);
-
+            var item = await _context.TblMealPlans.Include(m => m.Services).FirstOrDefaultAsync(m => m.Id == id);
             if (item == null)
             {
                 return NotFound();
             }
+            if (!AdminAccess.CanManage(User, item.Services?.UserId))
+            {
+                return Forbid();
+            }
+
             try
             {
                 _context.TblMealPlans.Remove(item);
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف النظام الغذائي." });
             }
-            return Ok();
 
+            return Ok(item);
         }
 
-        [HttpDelete("{Delete}")]
-        public async Task<ActionResult<List<MealPlans>>> DeleteMultiMealPlans([FromForm] int[] ids)
+        [HttpDelete("DeleteMultiMealPlans")]
+        public async Task<ActionResult<List<MealPlans>>> DeleteMultiMealPlans([FromForm] string[] ids)
         {
             var plist = new List<MealPlans>();
-
-            foreach (int id in ids)
+            foreach (string id in ids)
             {
-                var MealPlans = _context.TblMealPlans.Find(id);
-
-                if (MealPlans == null)
+                var plan = await _context.TblMealPlans.Include(m => m.Services).FirstOrDefaultAsync(m => m.Id == id);
+                if (plan == null)
                 {
                     return NotFound();
                 }
-                else
+                if (!AdminAccess.CanManage(User, plan.Services?.UserId))
                 {
-                    plist.Add(MealPlans);
-
+                    return Forbid();
                 }
-
+                plist.Add(plan);
             }
+
             try
             {
                 _context.TblMealPlans.RemoveRange(plist);
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
-
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف الأنظمة الغذائية المحددة." });
             }
 
             return Ok(plist);
-
         }
 
         [HttpPut("Edit/{id}")]
-        public async Task<ActionResult<MealPlans>> EditMealPlans(int id, MealPlans MealPlans)
+        public async Task<ActionResult<MealPlans>> EditMealPlans(string id, MealPlans MealPlans)
         {
-            if (_context.TblMealPlans.Find(id) == null)
+            var existingOwner = await _context.TblMealPlans.AsNoTracking()
+                .Where(m => m.Id == id)
+                .Select(m => new { m.Id, OwnerId = m.Services != null ? m.Services.UserId : null })
+                .FirstOrDefaultAsync();
+            if (existingOwner == null)
             {
-                return BadRequest();
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, existingOwner.OwnerId))
+            {
+                return Forbid();
             }
 
-
-            //  _context.Product.Update(product);
+            MealPlans.Id = id;
             _context.Entry(MealPlans).State = EntityState.Modified;
 
             try
             {
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر تعديل النظام الغذائي." });
             }
 
-            return Ok();
-
+            return Ok(MealPlans);
         }
 
-
         [HttpPost]
-
         [Route("search")]
+        [AllowAnonymous]
         public async Task<ActionResult> SearchForMealPlans([FromBody] MealPlansQueryParamters Parameters)
         {
             return Ok(await _IRepoMealPlans.SearchMealPlan(Parameters));
-
         }
+
         [HttpGet("CountExersie")]
-        public async Task<ActionResult<VmMealsProgramDetails>> CountExersie(string id, int week, int day)
+        [AllowAnonymous]
+        public ActionResult<VmMealsProgramDetails> CountExersie(string id, int week, int day)
         {
             var list = _IRepoMealPlans.GetMultiMeal_Healthy(id, week, day);
             var Count = list.Count;
@@ -163,49 +166,25 @@ namespace ProgectApi.Controllers
 
             return Ok(Exer);
         }
+
         [HttpGet("AddFavoritesMealPlan/{id}")]
+        [Authorize]
         public async Task<ActionResult<string>> AddFavorites(string id)
         {
-            string IsAdd = "";
-            List<Favorite> Favorites = new();
             var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userid is not null && id is not null)
+            if (string.IsNullOrEmpty(userid) || string.IsNullOrWhiteSpace(id))
             {
+                return Unauthorized();
+            }
 
-                var lstOfFav = await _IRepoFavorite.GetByUserIDAsync(userid);
-                if (lstOfFav is not null)
-                {
-                    Favorites = lstOfFav.Where(p => p.ServicesId == id).ToList();
-                }
-                if (!Favorites.Any())
-                {
-                    Favorite favorite = new()
-                    {
-                        ServicesId = id,
-                        Type = "نظام غذائي",
-                        Id = CommonMethods.Id_Guid(),
-                        UserId = userid
-                    };
-                    await _IRepoFavorite.AddEntityAsync(favorite);
-                    IsAdd = "true";
-                }
-                else
-                {
-                    await _IRepoFavorite.DeleteBySerIdAsync(id);
-                    IsAdd = "false";
-                }
-            }
-            else
-            {
-                IsAdd = "null";
-            }
-            return Ok(IsAdd);
+            string state = await _IRepoFavorite.ToggleUserFavoriteAsync(
+                userid,
+                id,
+                "نظام غذائي",
+                f => f.ServicesId == id,
+                f => f.ServicesId = id);
+
+            return Ok(state);
         }
-
     }
 }
-
-
-
-
-

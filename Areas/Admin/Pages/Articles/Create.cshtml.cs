@@ -18,10 +18,18 @@ namespace liaqatiV10.Areas.Admin.Pages.Articles
 
 
         public SelectList CategoriesSelect { get; set; }
+
+        private async Task<SelectList> LoadCategoriesSelectAsync()
+        {
+            var arabicTarget = Database.GetListOfTargets()[nameof(Article)];
+            return new SelectList(
+                (await _repoCategory.GetAllAsync()).Where(c => c.Target == arabicTarget || c.Target == nameof(Article)),
+                nameof(Category.Id), nameof(Category.Name));
+        }
+
         public async Task OnGet()
         {
-            CategoriesSelect = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Article)]), nameof(Category.Id), nameof(Category.Name));
-
+            CategoriesSelect = await LoadCategoriesSelectAsync();
         }
 
         [BindProperty]
@@ -35,8 +43,7 @@ namespace liaqatiV10.Areas.Admin.Pages.Articles
         public IFormFile Image { get; set; }
         public async Task<IActionResult> OnPostAsync()
         {
-
-            CategoriesSelect = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Article)]), nameof(Category.Id), nameof(Category.Name));
+            CategoriesSelect = await LoadCategoriesSelectAsync();
             Articles.Id = CommonMethods.Id_Guid();
             if (!ModelState.IsValid)
             {

@@ -3,18 +3,15 @@
     public class IndexExerciseModel : PageModel
     {
         private readonly IRepoExercise _repoExercise;
-        private readonly SignInManager<User> _signInManager;
 
-        public IndexExerciseModel(IRepoExercise repoExercise, SignInManager<User> signInManager)
+        public IndexExerciseModel(IRepoExercise repoExercise)
         {
             _repoExercise = repoExercise;
-            _signInManager = signInManager;
-
         }
-        public IList<Exercise> Exercises { get; set; }
+
         [BindProperty(SupportsGet = true)]
-        public ExerciseQueryParamters ExerciseQueryParamters { get; set; }
-        public QueryPageResult<ExerciseVM> QueryPageResult { get; set; }
+        public ExerciseQueryParamters ExerciseQueryParamters { get; set; } = new();
+        public QueryPageResult<ExerciseVM> QueryPageResult { get; set; } = new();
         public bool IsGrid { get; set; }
         public IEnumerable<SelectListItem> lstPageSize { get; set; } = new List<SelectListItem>()
         {
@@ -24,25 +21,21 @@
         };
 
         public List<(string, string)>? ListOfSelectedFilters { get; set; }
-        public IEnumerable<SelectListItem> Titles { get; set; }
-        public IEnumerable<SelectListItem> Categoires { get; set; }
+        public IEnumerable<SelectListItem> Titles { get; set; } = Enumerable.Empty<SelectListItem>();
         public IEnumerable<SelectListItem> BodyFocus { get; set; } = Database.GetListOfBodyFocus();
         public IEnumerable<SelectListItem> TraningType { get; set; } = Database.GetListOfTrainingType();
         public IEnumerable<SelectListItem> Difficulty { get; set; } = Database.GetListOfDifficulty();
         public IEnumerable<SelectListItem> Equipment { get; set; } = Database.GetListOfEquipment();
 
-
         [BindProperty(SupportsGet = true)]
-        public string BodyFocusParams { get; set; }
+        public string? BodyFocusParams { get; set; }
         [BindProperty(SupportsGet = true)]
-
-        public string TraningTypeParams { get; set; }
+        public string? TraningTypeParams { get; set; }
         [BindProperty(SupportsGet = true)]
-
-        public string DifficultyParams { get; set; }
+        public string? DifficultyParams { get; set; }
         [BindProperty(SupportsGet = true)]
+        public string? EquipmentParams { get; set; }
 
-        public string EquipmentParams { get; set; }
         public IEnumerable<SelectListItem> SortList { get; set; } = new List<SelectListItem> {
             new SelectListItem(){Value=nameof(Exercise.Title),Text="العنوان"},
             new SelectListItem(){Value=nameof(Exercise.Price),Text="السعر"},
@@ -52,18 +45,10 @@
 
         public async Task OnGetAsync()
         {
-            Titles = new SelectList((await _repoExercise.GetAllAsync()).ToList(), nameof(Exercise.Title), nameof(Exercise.Title)); if (_repoExercise != null)
+            Titles = new SelectList((await _repoExercise.GetAllAsync()).ToList(), nameof(Exercise.Title), nameof(Exercise.Title));
+            if (_repoExercise != null)
             {
-                if (_signInManager.IsSignedIn(User))
-                {
-                    if (User.FindFirstValue(Database.Expert) != null)
-                    {
-                        var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                        ExerciseQueryParamters.UserId = userid;
-                    }
-
-
-                }
+                ExerciseQueryParamters.UserId = AdminAccess.ExpertScopeUserId(User);
                 QueryPageResult = await _repoExercise.SearchExercies(ExerciseQueryParamters);
             }
         }

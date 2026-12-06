@@ -9,49 +9,53 @@ namespace liaqatiV10.Services
 {
     public class MyEmailService : IEmailSender
     {
-        EmailSettings? _emailSettings = null;
+        private readonly EmailSettings _emailSettings;
         private readonly IHostEnvironment environment;
         private readonly ILogger<MyEmailService> _logger;
 
-        public MyEmailService(EmailSettings emailSetting, IHostEnvironment environment, ILogger<MyEmailService> logger)
+        public MyEmailService(EmailSettings? emailSetting, IHostEnvironment environment, ILogger<MyEmailService> logger)
         {
-            this._emailSettings = emailSetting;
+            _emailSettings = emailSetting ?? new EmailSettings();
             this.environment = environment;
-            this._logger = logger;
+            _logger = logger;
         }
+
         public async System.Threading.Tasks.Task SendEmailAsync(string email, string subject, string htmlMessage)
         {
-
             try
             {
                 var backupDir = Path.Combine(environment.ContentRootPath, "TempEmails");
-                // نضمن وجود مجلد النسخ الاحتياطية بدل الفشل الصامت اولًا (DirectoryNotFoundException)
+                // نضمن وجود مجلد النسخ الاحتياطية بدل الفشل الصامت (DirectoryNotFoundException)
                 Directory.CreateDirectory(backupDir);
 
+                string senderEmail = string.IsNullOrWhiteSpace(_emailSettings.EmailId)
+                    ? "noreply@liaqati.local"
+                    : _emailSettings.EmailId;
+                string senderName = string.IsNullOrWhiteSpace(_emailSettings.Name)
+                    ? "لياقتي"
+                    : _emailSettings.Name;
+
                 MimeMessage emailMessage = new();
-
-                MailboxAddress emailFrom = new(_emailSettings.Name, _emailSettings.EmailId);
-                emailMessage.From.Add(emailFrom);
-
-                MailboxAddress emailTo = new("Customer", email);
-                emailMessage.To.Add(emailTo);
-
+                emailMessage.From.Add(new MailboxAddress(senderName, senderEmail));
+                emailMessage.To.Add(new MailboxAddress(email, email));
                 emailMessage.Subject = subject;
 
-                BodyBuilder emailBodyBuilder = new BodyBuilder();
-                emailBodyBuilder.HtmlBody = htmlMessage;
+                BodyBuilder emailBodyBuilder = new() { HtmlBody = htmlMessage };
                 emailMessage.Body = emailBodyBuilder.ToMessageBody();
-
 
                 await SaveToPickupDirectory(emailMessage, backupDir);
 
-                SmtpClient emailClient = new();
+                if (!_emailSettings.IsConfigured)
+                {
+                    _logger.LogInformation("لم تُضبط إعدادات خادم SMTP الحقيقية (Host/Port/EmailId) — تم حفظ نسخة البريد محلياً في TempEmails فقط.");
+                    return;
+                }
 
+                using SmtpClient emailClient = new();
                 if (_emailSettings.UseSSL)
                 {
                     // TLS حديث فقط، مع الحفاظ على التحقق الافتراضي من الشهادة
                     emailClient.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
-
                     await emailClient.ConnectAsync(_emailSettings.Host, _emailSettings.Port, SecureSocketOptions.Auto);
                 }
                 else
@@ -59,19 +63,20 @@ namespace liaqatiV10.Services
                     await emailClient.ConnectAsync(_emailSettings.Host, _emailSettings.Port, SecureSocketOptions.None);
                 }
 
-                emailClient.Authenticate(_emailSettings.EmailId, _emailSettings.Password);
-                await emailClient.SendAsync(emailMessage);
-                emailClient.Disconnect(true);
-                emailClient.Dispose();
+                if (!string.IsNullOrWhiteSpace(_emailSettings.Password))
+                {
+                    await emailClient.AuthenticateAsync(_emailSettings.EmailId, _emailSettings.Password);
+                }
 
+                await emailClient.SendAsync(emailMessage);
+                await emailClient.DisconnectAsync(true);
             }
             catch (Exception ex)
             {
-                // لا نُعيد الرمي كي لا يتعطّل التسجيل عند فشل البريد، لكن نسجّل الخطأ بدل تجاهله صامتًا
+                // لا نُعيد الرمي كي لا يتعطّل التسجيل عند فشل البريد، لكن نسجّل الخطأ بدل تجاهله صامتاً
                 _logger.LogError(ex, "فشل إرسال بريد إلكتروني إلى {Email}", email);
             }
         }
-
 
         public static async Task SaveToPickupDirectory(MimeMessage message, string pickupDirectory)
         {

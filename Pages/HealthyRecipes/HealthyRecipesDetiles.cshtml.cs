@@ -31,34 +31,35 @@ namespace liaqatiV10.Pages.HealthyRecipes
 
         public async Task<IActionResult> OnGetAsync(string id)
         {
-            if (id != null)
+            if (string.IsNullOrEmpty(id))
             {
-                HealthyRecipe = await _repoHealthy.GetByIDAsync(id);
-                if (HealthyRecipe is null)
-                {
-                    return NotFound();
-                }
-                if (HealthyRecipe.Ingredients is not null)
-                {
-                    Ingredent = HealthyRecipe.Ingredients.Split('\n');
-                }
-                if (HealthyRecipe.PreparationMethod is not null)
-                {
-                    PreparationMethod = HealthyRecipe.PreparationMethod.Split(',');
-                }
-                //   string [] Ingredent = HealthyRecipe..Split(',');
-
-                Files = (await _repoFiles.GetByHealthyRecipesIDAsync(id));
-
-                // تقييمات هذه الوصفة فقط
-                recipeRates = await _context.TblRate
-                    .Where(r => r.HealthyRecipeId == id)
-                    .OrderByDescending(r => r.review_date)
-                    .ToListAsync();
-
-                CanRate = User.Identity?.IsAuthenticated == true;
-
+                return NotFound();
             }
+
+            HealthyRecipe = await _repoHealthy.GetByIDAsync(id);
+            if (HealthyRecipe is null)
+            {
+                return NotFound();
+            }
+
+            if (HealthyRecipe.Ingredients is not null)
+            {
+                Ingredent = HealthyRecipe.Ingredients.Split('\n');
+            }
+            if (HealthyRecipe.PreparationMethod is not null)
+            {
+                PreparationMethod = HealthyRecipe.PreparationMethod.Split(',');
+            }
+
+            Files = (await _repoFiles.GetByHealthyRecipesIDAsync(id)) ?? new List<Files>();
+
+            // تقييمات هذه الوصفة فقط
+            recipeRates = await _context.TblRate
+                .Where(r => r.HealthyRecipeId == id)
+                .OrderByDescending(r => r.review_date)
+                .ToListAsync();
+
+            CanRate = User.Identity?.IsAuthenticated == true;
             return Page();
         }
 

@@ -1,104 +1,55 @@
-﻿<section class="container-fluid newsletter p-5  text-center mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col">
-            <h1 class="text-decoration-underline">ابدأ الآن</h1>
-            <h4 class="text-center fw-bold my-4">
-                كن من أسرة لياقتي وغير حياتك للأفضل
-            </h4>
-            <div class="p-0 g-0 row d-flex justify-content-center">
-                <div class="col-12 col-md-6 my-2 my-md-0 my-lg-0 col-lg-6">
-                    <input type="email" class="form-control shadow  inputborderAll newsletter-email" placeholder="البريد الالكتروني">
-                </div>
-
-                <button class="btn text-white btn-participate shadow col-12 col-md-6">
-                    اشترك الآن
-                </button>
+﻿<footer class="container-fluid mt-5 p-0 pt-4 pb-0 brand-footer">
+    <div class="container-xl p-0">
+        <div class="row g-0 py-4 px-3 d-flex flex-column flex-lg-row align-items-center justify-content-between">
+            <div class="col-lg-3 p-3 d-flex flex-column justify-content-center align-items-center align-items-lg-start text-center text-lg-start">
+                <img alt="شعار لياقتي" class="img-fluid mb-2" width="160" src="~/Images/footer-logo.png" />
+                <p class="small mb-0 footer-tagline">منصتك المتكاملة للياقة والتغذية بإشراف خبراء معتمدين.</p>
             </div>
-        </div>
-    </div>
-</section>
-<footer class="container-fluid mt-5 p-0 pt-lg-5  pb-0">
-    <div class="container-fluid p-0 text-centers">
-
-        <div class="row g-0 p-0 d-flex flex-column flex-lg-row align-content-center justify-content-center flex-wrap ">
-            <div class="col-lg-3 p-4 d-flex  justify-content-center align-items-center ">
-                <img alt="logo" class="img-fluid " width="200" src="~/Images/footer-logo.png">
-
-            </div>
-            <div class="row col-lg-9  g-0 p-0 d-flex justify-content-center align-items-center pt-0 ">
-                <ul class="nav flex-column justify-content-center   h-100  col-sm-4  col-12 p-2 text-center align-self-center">
+            <div class="row col-lg-9 g-0 p-0 d-flex justify-content-center align-items-start">
+                <ul class="nav flex-column col-sm-4 col-12 p-2 text-center">
                     <li class="nav-item">
-                        <a asp-page="/sportprogram/index" class="nav-link">
-                            خدماتنا
-                        </a>
+                        <a asp-page="/SportProgram/Index" class="nav-link">البرامج الرياضية</a>
                     </li>
                     <li class="nav-item">
-                        <a asp-page="/products/index" class="nav-link">
-                            منتجاتنا
-                        </a>
+                        <a asp-page="/Products/Index" class="nav-link">المنتجات</a>
                     </li>
                     <li class="nav-item">
-                        <a  asp-page="/articles/index" class="nav-link">
-                            مقالاتنا
-                        </a>
+                        <a asp-page="/Articles/Index" class="nav-link">المدونة والمقالات</a>
                     </li>
                 </ul>
-                <ul class="nav flex-column   justify-content-center h-100  col-sm-4 col-12 p-2 text-center align-self-center">
+                <ul class="nav flex-column col-sm-4 col-12 p-2 text-center">
                     <li class="nav-item">
-                        <a asp-page="/exercises/index" class="nav-link">
-                            تمارين رياضية
-                        </a>
+                        <a asp-page="/Exercises/Index" class="nav-link">التمارين الرياضية</a>
                     </li>
                     <li class="nav-item">
-                        <a asp-page="/healthyrecipes/index" class="nav-link">
-                            الوصفات الغذائية
-
-                        </a>
+                        <a asp-page="/HealthyRecipes/Index" class="nav-link">الوصفات الصحية</a>
                     </li>
                     <li class="nav-item">
-                        <a asp-page="/experts/index" class="nav-link">
-                            مدربين
-                        </a>
+                        <a asp-page="/Experts/Index" class="nav-link">الخبراء والمدربون</a>
                     </li>
                 </ul>
-                <ul class="nav flex-column   justify-content-center  h-100  col-sm-4  col-12 p-2 text-center align-self-center">
+                <ul class="nav flex-column col-sm-4 col-12 p-2 text-center">
                     <li class="nav-item">
-                        <a asp-page="/products/index" class="nav-link">
-                            مكملات غذائية
-                        </a>
+                        <a asp-page="/MealPlan/Index" class="nav-link">الأنظمة الغذائية</a>
                     </li>
                     <li class="nav-item">
-                        <a asp-page="/products/index" class="nav-link">
-                            وصفات صحية
-                        </a>
+                        <a asp-page="/Consultations/Index" class="nav-link">الاستشارات</a>
                     </li>
                     <li class="nav-item">
-                        <a asp-page="/sportprogram/index" class="nav-link">
-                            برامج رياضية
-                        </a>
+                        <a asp-page="/ContactUs/Index" class="nav-link">اتصل بنا</a>
                     </li>
                 </ul>
             </div>
         </div>
-        <div class=" d-flex gap-4 flex-wrap  justify-content-center mt-4 m-lg-0">
-            <a asp-page="/aboutus/index" class="text-decoration-none text-black">
-                <h6 class="fw-bold ">عن لياقتي</h6>
-            </a>
-            <a asp-page="/contactus/index" class="text-decoration-none text-black">
-                <h6 class="fw-bold">اتصل بنا</h6>
-            </a>
-            <a asp-page="/privacy" class="text-decoration-none text-black">
-                <h6 class="fw-bold">شروط الاستخدام</h6>
-            </a>
-            <a asp-page="/contactus/index" class="text-decoration-none text-black">
-                <h6 class="fw-bold">تطبيق الموبايل</h6>
-            </a>
+        <div class="d-flex gap-4 flex-wrap justify-content-center pb-3 footer-legal-links">
+            <a asp-page="/AboutUs/Index">عن لياقتي</a>
+            <a asp-page="/ContactUs/Index">اتصل بنا</a>
+            <a asp-page="/Privacy">شروط الاستخدام والخصوصية</a>
         </div>
-        <div class="row g-0 text-center p-0 mt-3 copy-right">
-            <h6 class="py-4 m-0 fw-bold">
-                جميع الحقوق محفوظة لموقع لياقتي وتخضع لشروط وإتفاق الإستخدام 2023
-            </h6>
+        <div class="row g-0 text-center p-0 copy-right">
+            <p class="py-3 m-0 fw-bold small">
+                جميع الحقوق محفوظة لمنصة لياقتي © @DateTime.Now.Year
+            </p>
         </div>
     </div>
 </footer>
-

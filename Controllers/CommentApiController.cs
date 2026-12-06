@@ -1,182 +1,128 @@
-﻿using liaqatiV10.Services.Repositories;
-using liaqatiV10.ViewModels;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class CommentApiController : ControllerBase
     {
-        readonly LiaqatiDBContext _context;
-         readonly IRepoProgram _repoprogram;
+        private readonly LiaqatiDBContext _context;
 
-
-        public CommentApiController(LiaqatiDBContext context , IRepoProgram repoprogram)
+        public CommentApiController(LiaqatiDBContext context)
         {
             _context = context;
-            _repoprogram = repoprogram;
-
         }
-        
+
         [HttpGet("AllComment")]
         public async Task<ActionResult<List<Comments>>> GetAllOrder()
         {
-
-            return Ok(await _context.TblComment.ToArrayAsync());
+            return Ok(await _context.TblComment.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetCommentsById/{id}")]
-
-        public async Task<ActionResult<List<Comments>>> GetCommentsById(string id)
+        public async Task<ActionResult<Comments>> GetCommentsById(string id)
         {
-
-            return Ok(await _context.TblComment.FindAsync(id));
+            var comment = await _context.TblComment.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
+            if (comment == null) return NotFound();
+            return Ok(comment);
         }
-
 
         [HttpGet("LatesComments")]
         public async Task<ActionResult<List<Comments>>> LatesComments()
         {
-
-            return Ok(await _context.TblComment.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblComment.AsNoTracking().OrderByDescending(x => x.Date).ToListAsync());
         }
 
-        ///
         [HttpPost("AddComments")]
+        [Authorize]
         public async Task<ActionResult<Comments>> AddComments([FromForm] Comments Comments)
         {
+            Comments.Id = string.IsNullOrWhiteSpace(Comments.Id) ? CommonMethods.Id_Guid() : Comments.Id;
             await _context.TblComment.AddAsync(Comments);
 
             try
             {
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ التعليق." });
             }
-
 
             return Ok(Comments);
-
         }
 
         [HttpDelete("DeleteComments/{id}")]
-
         public async Task<ActionResult<Comments>> DeleteComments(string id)
         {
-            Comments item = _context.TblComment.Find(id);
-
+            Comments? item = await _context.TblComment.FindAsync(id);
             if (item == null)
             {
                 return NotFound();
             }
 
-
-
-
             try
             {
                 _context.TblComment.Remove(item);
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف التعليق." });
             }
 
-            return Ok();
-
+            return Ok(item);
         }
 
-        [HttpDelete("{DeleteToList}")]
-
-
+        [HttpDelete("DeleteToList")]
         public async Task<ActionResult<List<Comments>>> DeleteMultiComments([FromForm] string[] ids)
         {
             var plist = new List<Comments>();
-
             foreach (string id in ids)
             {
-                var Comments = _context.TblComment.Find(id);
-
-                if (Comments == null)
+                var comment = await _context.TblComment.FindAsync(id);
+                if (comment == null)
                 {
                     return NotFound();
                 }
-                else
-                {
-                    plist.Add(Comments);
-
-                }
-
+                plist.Add(comment);
             }
+
             try
             {
                 _context.TblComment.RemoveRange(plist);
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
-
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف التعليقات المحددة." });
             }
 
             return Ok(plist);
-
         }
 
-
         [HttpPut("EditComments/{id}")]
-
         public async Task<ActionResult<Comments>> EditComments(string id, Comments Comments)
         {
-            if (_context.TblComment.Find(id) == null)
+            if (!await _context.TblComment.AnyAsync(c => c.Id == id))
             {
-                return BadRequest();
+                return NotFound();
             }
 
-
-            //  _context.Product.Update(product);
+            Comments.Id = id;
             _context.Entry(Comments).State = EntityState.Modified;
 
             try
             {
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر تعديل التعليق." });
             }
 
-            return Ok();
-
+            return Ok(Comments);
         }
-
-
-        //[HttpPost]
-        //[Route("SearchForOrder")]
-        //public async Task<ActionResult> SearchForOrder([FromBody] ProgramQueryParamters exqParameters)
-        //{
-        //    return Ok(await _repoprogram.SearchSportsProgram(exqParameters));
-
-
-
-
-
-        //}
-
-
-
-
-
-
-
     }
 }

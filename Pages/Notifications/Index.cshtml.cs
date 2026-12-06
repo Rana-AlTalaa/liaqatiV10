@@ -31,10 +31,10 @@ namespace liaqatiV10.Pages.Notifications
 
             List<Notification> userNotifications = await _repoNotification.GetByUserAsync(currentUserId);
 
-            List.Today = userNotifications.Where(n => n.DATE == DateTime.Today).ToList();
-            List.yesterday = userNotifications.Where(n => n.DATE == DateTime.Today.AddDays(-1)).ToList();
+            List.Today = userNotifications.Where(n => n.DATE.Date == DateTime.Today).ToList();
+            List.yesterday = userNotifications.Where(n => n.DATE.Date == DateTime.Today.AddDays(-1)).ToList();
             List.Other = userNotifications
-                .Where(n => n.DATE != DateTime.Today && n.DATE != DateTime.Today.AddDays(-1))
+                .Where(n => n.DATE.Date != DateTime.Today && n.DATE.Date != DateTime.Today.AddDays(-1))
                 .ToList();
         }
 

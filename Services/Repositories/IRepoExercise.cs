@@ -92,6 +92,19 @@
                 return new Exercise();
             }
         }
+        private static decimal? ParseBurnEstimate(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            if (decimal.TryParse(value.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                return parsed;
+
+            var match = System.Text.RegularExpressions.Regex.Match(value, @"\d+(?:\.\d+)?");
+            if (match.Success && decimal.TryParse(match.Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out parsed))
+                return parsed;
+
+            return null;
+        }
+
         public async Task<ExerciseQueryPageResult> SearchExercies(ExerciseQueryParamters exqParameters)
         {
             List<ExerciseVM> exercises2 = new();
@@ -112,6 +125,8 @@
                                         Video = p.Video,
                                         UserId = p.UserId,
                                         TraningType = p.TraningType,
+                                        RatePercentage = p.RatePercentage,
+                                        DateCreated = p.CreatedDate,
                                         IsFavorite = 0
                                     }
 
@@ -121,9 +136,10 @@
                 List<Favorite>? list;
                 List<string?>? list2 = new();
                 var user = _HttpContextAccessor.HttpContext.User;
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
                 exercises2 = exercises.ToList();
 
-                if (user is null)
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
                     foreach (var item in exercises2)
                     {
@@ -132,16 +148,13 @@
                 }
                 else
                 {
-                    list = await _repoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
+                    list = await _repoFavorite.GetByUserIDAsync(userId);
                     if (list is not null)
                     {
                         list2 = list.Where(p => p.Type == "تمارين").Select(s => s.ExerciseId).ToList();
                         foreach (var item in exercises2)
                         {
-                            if (list2.Contains(item.Id))
-                                item.IsFavorite = 2;
-                            else if (!list2.Contains(item.Id))
-                                item.IsFavorite = 1;
+                            item.IsFavorite = list2.Contains(item.Id) ? 2 : 1;
                         }
                     }
                 }
@@ -154,24 +167,33 @@
 
                 exercises = exercises.Where(p => p.UserId == exqParameters.UserId);
             }
-            string str = ""; if (exqParameters.MinDuration != null)
+            if (exqParameters.MinDuration != null)
             {
-
                 exercises = exercises.Where(p => p.Duration >= exqParameters.MinDuration);
-                str += exqParameters.MinDuration.ToString() ?? "Min";
-
             }
             if (exqParameters.MaxDuration != null)
             {
-
-
                 exercises = exercises.Where(p => p.Duration <= exqParameters.MaxDuration);
-                str += exqParameters.MaxDuration.ToString() ?? "Max";
-
             }
-            if (exqParameters.MaxDuration != null && exqParameters.MinDuration != null)
+            if (exqParameters.MaxDuration != null || exqParameters.MinDuration != null)
             {
-                ListOfSelectedFilters.Add(new AppliedFilters("Duration", str));
+                string minStr = exqParameters.MinDuration?.ToString() ?? "0";
+                string maxStr = exqParameters.MaxDuration?.ToString() ?? "∞";
+                ListOfSelectedFilters.Add(new AppliedFilters("Duration", $"{minStr} - {maxStr}"));
+            }
+            if (exqParameters.Min != null)
+            {
+                exercises = exercises.Where(p => ParseBurnEstimate(p.BurnEstimate) >= exqParameters.Min);
+            }
+            if (exqParameters.Max != null)
+            {
+                exercises = exercises.Where(p => ParseBurnEstimate(p.BurnEstimate) <= exqParameters.Max);
+            }
+            if (exqParameters.Min != null || exqParameters.Max != null)
+            {
+                string minBurn = exqParameters.Min?.ToString() ?? "0";
+                string maxBurn = exqParameters.Max?.ToString() ?? "∞";
+                ListOfSelectedFilters.Add(new AppliedFilters("BurnEstimate", $"{minBurn} - {maxBurn}"));
             }
             if (!string.IsNullOrEmpty(exqParameters.SearchTearm))
             {
@@ -187,177 +209,107 @@
                 exercises = exercises.Where(p => p.Title != null && p.Title.ToLower().Contains(exqParameters.Title.ToLower()));
                 ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.Title), propartyValue: exqParameters.Title));
             }
-            if (exqParameters.BodyFocus is not null)
-                if (exqParameters.BodyFocus.Count != 0)
+            if (exqParameters.BodyFocus is not null && exqParameters.BodyFocus.Count != 0)
+            {
+                List<ExerciseVM> ListOfExercises = new();
+                foreach (var item in exqParameters.BodyFocus.Where(i => i is not null))
                 {
-
-
-                    List<ExerciseVM> ListOfExercises = new();
-                    foreach (var item in exqParameters.BodyFocus)
-                    {
-                        if (item is not null)
-                        {
-                            ListOfExercises.AddRange(exercises.Where(p => p.BodyFocus != null && p.BodyFocus.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.BodyFocus), propartyValue: item.ToString()));
-                        }
-                    }
-                    exercises = exercises.AsQueryable();
-
+                    var term = item!.ToLower().Trim();
+                    ListOfExercises.AddRange(exercises.Where(p => p.BodyFocus != null && p.BodyFocus.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.BodyFocus), propartyValue: item));
                 }
-            if (exqParameters.TraningType is not null)
-                if (exqParameters.TraningType.Count != 0)
+                exercises = ListOfExercises.DistinctBy(p => p.Id).AsQueryable();
+            }
+            if (exqParameters.TraningType is not null && exqParameters.TraningType.Count != 0)
+            {
+                List<ExerciseVM> ListOfExercises = new();
+                foreach (var item in exqParameters.TraningType.Where(i => i is not null))
                 {
-
-
-                    List<ExerciseVM> ListOfExercises = new();
-                    foreach (var item in exqParameters.TraningType)
-                    {
-                        if (item is not null)
-                        {
-                            ListOfExercises.AddRange(exercises.Where(p => p.TraningType != null && p.TraningType.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.TraningType), propartyValue: item.ToString()));
-                        }
-                    }
-                    exercises = ListOfExercises.AsQueryable();
-
+                    var term = item!.ToLower().Trim();
+                    ListOfExercises.AddRange(exercises.Where(p => p.TraningType != null && p.TraningType.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.TraningType), propartyValue: item));
                 }
-            if (exqParameters.Difficulty is not null)
-                if (exqParameters.Difficulty.Count != 0)
+                exercises = ListOfExercises.DistinctBy(p => p.Id).AsQueryable();
+            }
+            if (exqParameters.Difficulty is not null && exqParameters.Difficulty.Count != 0)
+            {
+                List<ExerciseVM> ListOfExercises = new();
+                foreach (var item in exqParameters.Difficulty)
                 {
-
-
-                    List<ExerciseVM> ListOfExercises = new();
-
-                    foreach (var item in exqParameters.Difficulty)
-                    {
-                        if (item.ToString() is not null)
-                        {
-
-                            ListOfExercises.AddRange(exercises.Where(p => p.Difficulty != null && p.Difficulty.ToString()!.ToLower().Trim().Contains(item.ToString().ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.Difficulty), propartyValue: item.ToString()));
-                        }
-                    }
-                    exercises = ListOfExercises.AsQueryable();
-
+                    var term = item.ToString().ToLower().Trim();
+                    ListOfExercises.AddRange(exercises.Where(p => p.Difficulty != null && p.Difficulty.ToString()!.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.Difficulty), propartyValue: item.ToString()));
                 }
+                exercises = ListOfExercises.DistinctBy(p => p.Id).AsQueryable();
+            }
 
-            if (exqParameters.Equipment is not null)
-
-                if (exqParameters.Equipment.Count != 0)
+            if (exqParameters.Equipment is not null && exqParameters.Equipment.Count != 0)
+            {
+                List<ExerciseVM> ListOfExercises = new();
+                foreach (var item in exqParameters.Equipment.Where(i => i is not null))
                 {
-
-
-                    List<ExerciseVM> ListOfExercises = new();
-                    foreach (var item in exqParameters.Equipment)
-                    {
-                        if (item is not null)
-                        {
-                            ListOfExercises.AddRange(exercises.Where(p => p.Equipments != null && p.Equipments.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.Equipment), propartyValue: item.ToString()));
-
-                        }
-                    }
-
-                    exercises = exercises.AsQueryable();
+                    var term = item!.ToLower().Trim();
+                    ListOfExercises.AddRange(exercises.Where(p => p.Equipments != null && p.Equipments.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(exqParameters.Equipment), propartyValue: item));
                 }
+                exercises = ListOfExercises.DistinctBy(p => p.Id).AsQueryable();
+            }
 
-
-            //if (!string.IsNullOrEmpty(exqParameters.SortBy))
-            //{
-            //    if (exqParameters.SortBy.Equals("RateId", StringComparison.OrdinalIgnoreCase))
-            //    {
-            //        // if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-            //        exercises = exercises.OrderByDescending(p => p.RatePercentage);
-            //        //else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-            //        //    exercises = exercises.OrderByDescending(p => p.RateId);
-
-            //    }
-            //    if (exqParameters.SortBy.Equals("CreatedDate", StringComparison.OrdinalIgnoreCase))
-            //    {
-            //        // if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-            //        exercises = exercises.OrderByDescending(p => p.CreatedDate);
-            //        //else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-            //        //    exercises = exercises.OrderByDescending(p => p.RateId);
-
-            //    }
-            //}
             if (!string.IsNullOrEmpty(exqParameters.SortBy))
             {
+                bool isDesc = string.Equals(exqParameters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (exqParameters.SortBy.Equals(nameof(Exercise.Title), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.Title);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.Title);
-
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.Title) : exercises.OrderBy(p => p.Title);
                 }
                 else if (exqParameters.SortBy.Equals(nameof(Exercise.Price), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.Price);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.Price);
-
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.Price) : exercises.OrderBy(p => p.Price);
                 }
                 else if (exqParameters.SortBy.Equals(nameof(Exercise.Difficulty), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.Difficulty);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.Difficulty);
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.Difficulty) : exercises.OrderBy(p => p.Difficulty);
                 }
                 else if (exqParameters.SortBy.Equals(nameof(Exercise.Duration), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.Duration);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.Duration);
-
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.Duration) : exercises.OrderBy(p => p.Duration);
                 }
                 else if (exqParameters.SortBy.Equals(nameof(Exercise.RatePercentage), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.RatePercentage);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.RatePercentage);
-
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.RatePercentage) : exercises.OrderBy(p => p.RatePercentage);
                 }
                 else if (exqParameters.SortBy.Equals(nameof(Exercise.CreatedDate), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (exqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderBy(p => p.DateCreated);
-                    else if (exqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        exercises = exercises.OrderByDescending(p => p.DateCreated);
-
+                    exercises = isDesc ? exercises.OrderByDescending(p => p.DateCreated) : exercises.OrderBy(p => p.DateCreated);
                 }
             }
             List<int> BodyfocusCounters = new();
             List<string> bodyfocus = Database.GetListOfBodyFocus().Select(b => b.Value).ToList();
             foreach (var item in bodyfocus)
             {
-                BodyfocusCounters.Add(exercises.Count(ex => ex.BodyFocus!.ToLower().Trim().Contains(item.ToLower().Trim())));
+                var term = item.ToLower().Trim();
+                BodyfocusCounters.Add(exercises.Count(ex => ex.BodyFocus != null && ex.BodyFocus.ToLower().Trim().Contains(term)));
             }
             List<int> TraningTypeCounters = new();
             List<string> TraningType = Database.GetListOfTrainingType().Select(b => b.Value).ToList();
             foreach (var item in TraningType)
             {
-                TraningTypeCounters.Add(exercises.Count(ex => ex.TraningType!.ToLower().Trim().Contains(item.ToLower().Trim())));
-
+                var term = item.ToLower().Trim();
+                TraningTypeCounters.Add(exercises.Count(ex => ex.TraningType != null && ex.TraningType.ToLower().Trim().Contains(term)));
             }
             List<int> DifficultyCounters = new();
             List<string> Difficulty = Database.GetListOfDifficulty().Select(b => b.Value).ToList();
             foreach (var item in Difficulty)
             {
-                DifficultyCounters.Add(exercises.Count(ex => ex.Difficulty.ToString()!.ToLower().Trim() == item.ToLower().Trim()));
+                var term = item.ToLower().Trim();
+                DifficultyCounters.Add(exercises.Count(ex => ex.Difficulty != null && ex.Difficulty.ToString()!.ToLower().Trim() == term));
             }
             List<int> EquipmentCounters = new();
             List<string> Equipment = Database.GetListOfEquipment().Select(b => b.Value).ToList();
             foreach (var item in Equipment)
             {
-                EquipmentCounters.Add(exercises.Count(ex => ex.Equipments!.ToLower().Trim().Contains(item.ToLower().Trim())));
+                var term = item.ToLower().Trim();
+                EquipmentCounters.Add(exercises.Count(ex => ex.Equipments != null && ex.Equipments.ToLower().Trim().Contains(term)));
             }
             QueryPageResult<ExerciseVM> qpres = CommonMethods.GetPageResult(exercises, exqParameters);
             ExerciseQueryPageResult exqpres = new()

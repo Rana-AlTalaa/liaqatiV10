@@ -50,13 +50,18 @@
 
         public async Task<IEnumerable<MealPlans>> GetAllAsync()
         {
-            //.Include(Category => Category.Category).Include(com => com.comments)
-            return await _context.TblMealPlans.Include(m => m.Services).ThenInclude(s => s.Category).ToListAsync();
+            return await _context.TblMealPlans
+                .Include(m => m.Services!).ThenInclude(s => s.Category)
+                .Include(m => m.Services!).ThenInclude(s => s.Files)
+                .ToListAsync();
         }
 
         public async Task<MealPlans?> GetByIDAsync(string EntityId)
         {
-            return await _context.TblMealPlans.FirstOrDefaultAsync(a => a.Id == EntityId);
+            return await _context.TblMealPlans
+                .Include(m => m.Services!).ThenInclude(s => s.Category)
+                .Include(m => m.Services!).ThenInclude(s => s.User)
+                .FirstOrDefaultAsync(a => a.Id == EntityId);
         }
 
         public async Task SaveAsync()
@@ -72,25 +77,10 @@
         }
         public List<Meal_Healthy> GetMultiMeal_Healthy(string id, int week, int day)
         {
-
-            List<Meal_Healthy> list = _context.TblMeal_Healthy.ToList();
-            List<Meal_Healthy> list2 = new List<Meal_Healthy>();
-
-
-            foreach (Meal_Healthy program in list)
-            {
-
-                if (program.MealPlansId == id && program.Day == day && program.Week == week)
-                {
-                    list2.Add(program);
-                }
-
-            }
-
-
-
-
-            return list2;
+            return _context.TblMeal_Healthy
+                .Include(p => p.HealthyRecipe)
+                .Where(program => program.MealPlansId == id && program.Day == day && program.Week == week)
+                .ToList();
         }
         
         public async Task<QueryPageResult<MealPlanVM>> SearchMealPlan(MealPlansQueryParamters Parameters)
@@ -121,11 +111,11 @@
             if (_HttpContextAccessor.HttpContext is not null)
             {
                 var user = _HttpContextAccessor.HttpContext.User;
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
                 MealPlans2 = MealPlans.ToList();
 
-                if (user is null)
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
-
                     foreach (var item in MealPlans2)
                     {
                         item.IsFavorite = 0;
@@ -133,17 +123,14 @@
                 }
                 else
                 {
-                    list = await _IRepoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
+                    list = await _IRepoFavorite.GetByUserIDAsync(userId);
                     if (list is not null)
                     {
                         list2 = list.Where(p => p.Type == "نظام غذائي").Select(s => s.ServicesId).ToList();
                     }
                     foreach (var item in MealPlans2)
                     {
-                        if (list2.Contains(item.Id))
-                            item.IsFavorite = 2;
-                        else if (!list2.Contains(item.Id))
-                            item.IsFavorite = 1;
+                        item.IsFavorite = list2.Contains(item.Id) ? 2 : 1;
                     }
                 }
                 MealPlans = MealPlans2.AsQueryable();
@@ -198,82 +185,64 @@
                 ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.Title), Parameters.Title.ToString() ?? ""));
 
             }
-            if (Parameters.DietaryType is not null)
-                if (Parameters.DietaryType.Count != 0)
+            if (Parameters.DietaryType is not null && Parameters.DietaryType.Count != 0)
+            {
+                List<MealPlanVM> MealPlan = new();
+                foreach (var item in Parameters.DietaryType.Where(i => i is not null))
                 {
-
-
-                    List<MealPlanVM> MealPlan = new();
-                    foreach (var item in Parameters.DietaryType)
-                    {
-                        if (item is not null)
-                        {
-                            MealPlan.AddRange(collection: MealPlans.Where(p => p.DietaryType != null && p.DietaryType.ToLower().Contains(item)));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.DietaryType), item.ToString() ?? ""));
-                        }
-                    }
-                    MealPlans = MealPlan.AsQueryable();
+                    var term = item!.ToLower().Trim();
+                    MealPlan.AddRange(MealPlans.Where(p => p.DietaryType != null && p.DietaryType.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.DietaryType), item));
                 }
+                MealPlans = MealPlan.DistinctBy(p => p.Id).AsQueryable();
+            }
 
-            if (Parameters.MealType is not null)
-                if (Parameters.MealType.Count != 0)
+            if (Parameters.MealType is not null && Parameters.MealType.Count != 0)
+            {
+                List<MealPlanVM> MealPlan = new();
+                foreach (var item in Parameters.MealType.Where(i => i is not null))
                 {
-
-
-                    List<MealPlanVM> MealPlan = new();
-                    foreach (var item in Parameters.MealType)
-                    {
-                        if (item is not null)
-                        {
-                            MealPlan.AddRange(collection: MealPlans.Where(p => p.MealType != null && p.MealType.ToLower().Contains(item)));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.MealType), item.ToString() ?? ""));
-                        }
-                    }
-                    MealPlans = MealPlan.AsQueryable();
+                    var term = item!.ToLower().Trim();
+                    MealPlan.AddRange(MealPlans.Where(p => p.MealType != null && p.MealType.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.MealType), item));
                 }
+                MealPlans = MealPlan.DistinctBy(p => p.Id).AsQueryable();
+            }
+
+            if (Parameters.Length is not null && Parameters.Length.Count != 0)
+            {
+                List<MealPlanVM> MealPlan = new();
+                foreach (var item in Parameters.Length.Where(i => i is not null))
+                {
+                    var term = item!.ToLower().Trim();
+                    MealPlan.AddRange(MealPlans.Where(p => p.Length != null && p.Length.ToString()!.ToLower().Trim() == term));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(Parameters.Length), item));
+                }
+                MealPlans = MealPlan.DistinctBy(p => p.Id).AsQueryable();
+            }
 
             if (!string.IsNullOrEmpty(Parameters.SortBy))
             {
+                bool isDesc = string.Equals(Parameters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (Parameters.SortBy.Equals(nameof(Service.Title), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderBy(p => p.Title);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderByDescending(p => p.Title);
-
+                    MealPlans = isDesc ? MealPlans.OrderByDescending(p => p.Title) : MealPlans.OrderBy(p => p.Title);
                 }
                 else if (Parameters.SortBy.Equals(nameof(Service.Price), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderBy(p => p.Price);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderByDescending(p => p.Price);
-
+                    MealPlans = isDesc ? MealPlans.OrderByDescending(p => p.Price) : MealPlans.OrderBy(p => p.Price);
                 }
                 else if (Parameters.SortBy.Equals(nameof(Models.MealPlans.MealType), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderBy(p => p.MealType);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderByDescending(p => p.MealType);
+                    MealPlans = isDesc ? MealPlans.OrderByDescending(p => p.MealType) : MealPlans.OrderBy(p => p.MealType);
                 }
                 else if (Parameters.SortBy.Equals(nameof(Models.MealPlans.DietaryType), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderBy(p => p.DietaryType);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderByDescending(p => p.DietaryType);
-
+                    MealPlans = isDesc ? MealPlans.OrderByDescending(p => p.DietaryType) : MealPlans.OrderBy(p => p.DietaryType);
                 }
                 else if (Parameters.SortBy.Equals(nameof(Service.RatePercentage), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderBy(p => p.RatePercentage);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        MealPlans = MealPlans.OrderByDescending(p => p.RatePercentage);
-
+                    MealPlans = isDesc ? MealPlans.OrderByDescending(p => p.RatePercentage) : MealPlans.OrderBy(p => p.RatePercentage);
                 }
             }
 
@@ -313,7 +282,7 @@
                 DietaryTypeCounters = DietaryTypeCounters,
                 MealTypeCounters = MealTypeCounters,
                 ProgramLengthCounters = ProgramLengthCounters,
-                ListOfData = MealPlans,
+                ListOfData = queryPageResult.ListOfData,
                 NextPage = queryPageResult.NextPage,
                 TotalCount = queryPageResult.TotalCount,
                 TotalPages = queryPageResult.TotalPages,
@@ -329,7 +298,11 @@
 
         public async Task<List<MealPlans>> GetbyUserId(string id)
         {
-            return await _context.TblMealPlans.Where(p => p.Services.UserId == id).ToListAsync();
+            return await _context.TblMealPlans
+                .Include(p => p.Services!)
+                .ThenInclude(s => s.Category)
+                .Where(p => p.Services != null && p.Services.UserId == id)
+                .ToListAsync();
         }
 
         public async Task<MealPlans> UpdateEntityAsync(MealPlans Entity)

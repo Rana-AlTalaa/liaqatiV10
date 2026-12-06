@@ -39,19 +39,33 @@ namespace liaqatiV10.Services
 
         public void DeleteFile(string OldFileName)
         {
-            if (File.Exists(_web.WebRootPath + OldFileName))
+            if (string.IsNullOrWhiteSpace(OldFileName))
             {
-                File.Delete(_web.WebRootPath + OldFileName);
+                return;
+            }
+
+            // مسار نسبي داخل wwwroot، مع توحيد الفواصل ليعمل على ويندوز ولينكس
+            var relative = OldFileName.TrimStart('/', '\\')
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.Combine(_web.WebRootPath, relative);
+
+            if (File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
             }
         }
 
         public IFormFile DownLoad(string path)
         {
-            path = _web.WebRootPath + path;
-            string fileName = Path.GetFileName(path);
-            using Stream stream = new FileStream(path, FileMode.Open);
-            IFormFile file = new FormFile(stream, 0, stream.Length, null, fileName);
-            return file;
+            var relative = (path ?? "").TrimStart('/', '\\')
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.Combine(_web.WebRootPath, relative);
+            string fileName = Path.GetFileName(fullPath);
+            byte[] bytes = File.ReadAllBytes(fullPath);
+            MemoryStream stream = new(bytes);
+            return new FormFile(stream, 0, bytes.Length, "file", fileName);
         }
 
         public async Task<string> Upload(IFormFile fm, string BaseFolderName, string Foldername)
@@ -65,13 +79,13 @@ namespace liaqatiV10.Services
                 throw new InvalidOperationException($"ملف غير مسموح برفعه: {fm.FileName}. يُقبل فقط صورًا حتى 10 MB (jpg/png/webp/gif/svg).");
             }
 
-            string Folder = _web.WebRootPath + "\\" + BaseFolderName + "\\" + Foldername;
-            if (!File.Exists(Folder))
-            {
-                Directory.CreateDirectory(Folder);
-            }
-            string filename = Guid.NewGuid().ToString() + Path.GetFileNameWithoutExtension(fm.FileName) + Path.GetExtension(fm.FileName);
-            string pathAll = Folder + "/" + filename;
+            // Path.Combine بدل دمج الفواصل يدوياً حتى يعمل المسار على ويندوز ولينكس
+            string folder = Path.Combine(_web.WebRootPath, BaseFolderName, Foldername);
+            Directory.CreateDirectory(folder);
+
+            string safeName = SanitizeFileName(Path.GetFileNameWithoutExtension(fm.FileName));
+            string filename = Guid.NewGuid().ToString("N") + "-" + safeName + Path.GetExtension(fm.FileName).ToLowerInvariant();
+            string pathAll = Path.Combine(folder, filename);
 
             // الصور القابلة لإعادة الترميز تُضغط أثناء الرفع؛ البقية (GIF متحرك، SVG، ملفات أخرى) تُحفظ كما هي
             if (IsCompressibleImage(fm))
@@ -80,13 +94,28 @@ namespace liaqatiV10.Services
             }
             else
             {
-                FileStream fs = new(pathAll, FileMode.Create);
+                await using FileStream fs = new(pathAll, FileMode.Create);
                 await fm.CopyToAsync(fs);
                 await fs.FlushAsync();
-                fs.Close();
             }
 
             return $"/{BaseFolderName}/{Foldername}/{filename}";
+        }
+
+        /// <summary>
+        /// يمنع محارف المسار الخطرة في اسم الملف القادم من المتصفح (منع path traversal).
+        /// </summary>
+        private static string SanitizeFileName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return "image";
+            }
+
+            var invalid = Path.GetInvalidFileNameChars();
+            var cleaned = new string(name.Where(c => !invalid.Contains(c) && c != '\\' && c != '/').ToArray());
+
+            return string.IsNullOrWhiteSpace(cleaned) ? "image" : cleaned;
         }
 
         private static bool IsCompressibleImage(IFormFile fm)
@@ -107,7 +136,8 @@ namespace liaqatiV10.Services
         {
             try
             {
-                using Image image = await Image.LoadAsync(fm.OpenReadStream());
+                await using Stream readStream = fm.OpenReadStream();
+                using Image image = await Image.LoadAsync(readStream);
 
                 // تصغير فقط إن كانت الصورة أكبر من الحد (لا نُكبّر أبدًا)
                 if (image.Width > MaxImageDimension || image.Height > MaxImageDimension)
@@ -122,6 +152,8 @@ namespace liaqatiV10.Services
 
                 string ext = Path.GetExtension(pathAll).ToLowerInvariant();
                 IImageEncoder encoder;
+                string targetPath = pathAll;
+                string targetFilename = originalFilename;
 
                 if (ext is ".png")
                 {
@@ -137,26 +169,25 @@ namespace liaqatiV10.Services
                     // صيغ صور أخرى قابلة للترميز (bmp, tiff, webp قديم...) نحوّلها JPEG
                     // مع تغيير الامتداد المحفوظ والمُرجَع حتى يتطابق الملف مع رابطه
                     encoder = new JpegEncoder { Quality = JpegQuality };
-                    pathAll = Path.ChangeExtension(pathAll, ".jpg");
-                    originalFilename = Path.ChangeExtension(originalFilename, ".jpg");
+                    targetPath = Path.ChangeExtension(pathAll, ".jpg");
+                    targetFilename = Path.ChangeExtension(originalFilename, ".jpg");
                 }
 
-                await image.SaveAsync(pathAll, encoder);
-                return originalFilename;
+                await image.SaveAsync(targetPath, encoder);
+                return targetFilename;
             }
             catch (Exception)
             {
                 // صورة تالفة أو غير مدعومة: نحفظها كما هي بدل رفض الرفع كليًا
-                Stream src = fm.OpenReadStream();
+                await using Stream src = fm.OpenReadStream();
                 if (src.CanSeek)
                 {
                     src.Position = 0;
                 }
 
-                FileStream fs = new(pathAll, FileMode.Create);
+                await using FileStream fs = new(pathAll, FileMode.Create);
                 await fm.CopyToAsync(fs);
                 await fs.FlushAsync();
-                fs.Close();
                 return originalFilename;
             }
         }

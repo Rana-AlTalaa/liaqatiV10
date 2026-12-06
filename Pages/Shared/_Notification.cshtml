@@ -1,74 +1,70 @@
-@model VMListNotification 
+@model VMListNotification
 
 @{
-    // صورة محلية ثابتة بدل رابط Flickr الخارجي (كان قد يفشل في التحميل)
-    const string notifImage = "~/Images/Notification .png";
+    var notifImage = Url.Content("~/Images/Notification .png");
+    var hasAny = Model.Today.Count > 0 || Model.yesterday.Count > 0 || Model.Other.Count > 0;
 }
 
-<div>
-    <h6 class="pb-3">اليوم</h6>
-
-    @foreach (var item in Model.Today)
+@if (!hasAny)
+{
+    <div class="text-center py-5 text-secondary">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2" style="color: var(--brand-400);"></i>
+        <p class="mb-0 fw-bold">لا توجد إشعارات حالياً</p>
+    </div>
+}
+else
+{
+    @if (Model.Today.Count > 0)
     {
-        <div class="sec p-4 pb-5" style="margin-bottom:-2rem">
-
-            <div><i class='bx bxs-circle float-end ms-2 mt-3' style="color: @(item.IsRead ? "#a7a7a7" : "#f8ce40") ; font-size:small"></i></div>
-            <div>
-                <img style="width:50px;height:50px" class="profile" src="@notifImage">
-            </div>
-            <div class="txt">  @item.Text </div>
-            <div class="txt sub"> @item.Title    </div>
-
+        <div class="mb-4">
+            <h6 class="pb-2 fw-bold" style="color: var(--brand-800);">اليوم</h6>
+            @foreach (var item in Model.Today)
+            {
+                <div class="d-flex align-items-start gap-3 p-3 rounded-3 mb-2 @(item.IsRead ? "bg-white border" : "bg-light border")" style="@(item.IsRead ? "" : "border-color: var(--brand-200) !important;")">
+                    <i class="bx bxs-circle mt-2" style="color: @(item.IsRead ? "var(--gray-300)" : "var(--brand-600)"); font-size: 10px;"></i>
+                    <img style="width:48px;height:48px;object-fit:cover;" class="rounded-circle flex-shrink-0" src="@notifImage" alt="إشعار" />
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark">@item.Title</div>
+                        <div class="text-secondary small mt-1">@item.Text</div>
+                    </div>
+                </div>
+            }
         </div>
-
     }
 
-</div>
-
-<div>
-    <h6 class="pb-3">الأمس</h6>
-
-    @foreach (var item in Model.yesterday)
+    @if (Model.yesterday.Count > 0)
     {
-
-        <div class="sec p-4 pb-5" style="margin-bottom:-2rem">
-
-            <div><i class='bx bxs-circle float-end ms-2 mt-3' style="color: @(item.IsRead ? "#a7a7a7" : "#f8ce40") ; font-size:small"></i></div>
-            <div>
-                <img style="width:50px;height:50px" class="profile" src="@notifImage">
-            </div>
-            <div class="txt">  @item.Text </div>
-            <div class="txt sub"> @item.Title    </div>
-
+        <div class="mb-4">
+            <h6 class="pb-2 fw-bold" style="color: var(--brand-800);">الأمس</h6>
+            @foreach (var item in Model.yesterday)
+            {
+                <div class="d-flex align-items-start gap-3 p-3 rounded-3 mb-2 @(item.IsRead ? "bg-white border" : "bg-light border")" style="@(item.IsRead ? "" : "border-color: var(--brand-200) !important;")">
+                    <i class="bx bxs-circle mt-2" style="color: @(item.IsRead ? "var(--gray-300)" : "var(--brand-600)"); font-size: 10px;"></i>
+                    <img style="width:48px;height:48px;object-fit:cover;" class="rounded-circle flex-shrink-0" src="@notifImage" alt="إشعار" />
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark">@item.Title</div>
+                        <div class="text-secondary small mt-1">@item.Text</div>
+                    </div>
+                </div>
+            }
         </div>
-
-
     }
 
-
-</div>
-
-
-<div>
-    <h6 class="pb-3"> باقي الاشعارات </h6>
-
-    @foreach (var item in Model.Other)
+    @if (Model.Other.Count > 0)
     {
-
-
-        <div class="sec p-4 pb-5" style="margin-bottom:-2rem">
-
-            <div><i class='bx bxs-circle float-end ms-2 mt-3' style="color: @(item.IsRead ? "#a7a7a7" : "#f8ce40") ; font-size:small"></i></div>
-            <div>
-                <img style="width:50px;height:50px" class="profile" src="@notifImage">
-            </div>
-            <div class="txt">  @item.Text </div>
-            <div class="txt sub"> @item.Title    </div>
-
+        <div class="mb-2">
+            <h6 class="pb-2 fw-bold" style="color: var(--brand-800);">إشعارات سابقة</h6>
+            @foreach (var item in Model.Other)
+            {
+                <div class="d-flex align-items-start gap-3 p-3 rounded-3 mb-2 @(item.IsRead ? "bg-white border" : "bg-light border")" style="@(item.IsRead ? "" : "border-color: var(--brand-200) !important;")">
+                    <i class="bx bxs-circle mt-2" style="color: @(item.IsRead ? "var(--gray-300)" : "var(--brand-600)"); font-size: 10px;"></i>
+                    <img style="width:48px;height:48px;object-fit:cover;" class="rounded-circle flex-shrink-0" src="@notifImage" alt="إشعار" />
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark">@item.Title</div>
+                        <div class="text-secondary small mt-1">@item.Text</div>
+                    </div>
+                </div>
+            }
         </div>
-
-
     }
-
-
-</div>
+}

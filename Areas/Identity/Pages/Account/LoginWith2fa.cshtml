@@ -1,0 +1,37 @@
+@page
+@model liaqatiV10.Areas.Identity.Pages.Account.LoginWith2faModel
+@{
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "التحقق بخطوتين";
+}
+
+<div class="auth-head">
+    <h1 class="auth-title">التحقق بخطوتين</h1>
+    <p class="auth-subtitle">أدخل الرمز الظاهر في تطبيق المصادقة، أو أحد رموز الاسترداد.</p>
+</div>
+
+<form method="post" class="auth-form" asp-route-rememberMe="@Model.RememberMe" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="Input.TwoFactorCode"></label>
+        <div class="auth-control">
+            <span class="auth-control__icon"><i class="bi bi-shield-lock"></i></span>
+            <input class="form-control" asp-for="Input.TwoFactorCode" type="text" dir="ltr"
+                   inputmode="numeric" autocomplete="one-time-code" placeholder="123456" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="Input.TwoFactorCode"></span>
+    </div>
+
+    <label class="form-check auth-check">
+        <input class="form-check-input" asp-for="Input.RememberMachine" />
+        <span>تذكر هذا الجهاز</span>
+    </label>
+
+    <button type="submit" class="auth-submit">تحقق ودخول</button>
+</form>
+
+<div class="auth-meta">
+    <span class="text-muted">تريد استخدام كلمة المرور فقط؟</span>
+    <a class="auth-link" asp-page="/Account/Login">العودة لتسجيل الدخول</a>
+</div>

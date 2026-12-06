@@ -38,7 +38,7 @@
 
     }
     BtnDelete.addEventListener('click', (e) => {
-        const modalConfirmation = new bootstrap.Modal(document.getElementById('modalConfirmation'), options)
+        const modalConfirmation = new bootstrap.Modal(document.getElementById('modalConfirmation'), {});
         modalConfirmation.toggle();
         confirmMsg.innerHTML = `أنت على وشك حذف ${BtnDelete.getAttribute('data-noOfSelected')} ${BtnDelete.getAttribute('data-name')} . هل أنت واثق؟`;
         CheckBoxChecks();
@@ -89,11 +89,12 @@
 
     imgBoxes.forEach((img) => {
         img.addEventListener('click', (e) => {
-            if (e.target.nodeName.toLocaleLowerCase() == "img")
+            if (e.target.nodeName.toLocaleLowerCase() == "img") {
                 image__viewer.classList.remove('d-none');
-            image__viewer.classList.add('d-flex');
-            image__viewer.querySelector('.img__box2 img').src = e.target.src;
-            image__viewer.querySelector('.title').innerHTML = e.target.alt;
+                image__viewer.classList.add('d-flex');
+                image__viewer.querySelector('.img__box2 img').src = e.target.src;
+                image__viewer.querySelector('.title').innerHTML = e.target.alt;
+            }
         });
     })
 </script>

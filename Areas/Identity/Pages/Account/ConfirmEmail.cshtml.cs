@@ -1,6 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this File to you under the MIT license.
-#nullable disable
+﻿#nullable disable
 
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
@@ -19,11 +17,15 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
 
         [TempData]
         public string StatusMessage { get; set; }
+
+        public bool Succeeded { get; set; }
+
         public async Task<IActionResult> OnGetAsync(string userId, string code)
         {
-            if (userId == null || code == null)
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code))
             {
-                return RedirectToPage("/Index");
+                StatusMessage = "رابط التأكيد غير مكتمل، اطلب رابطاً جديداً.";
+                return Page();
             }
 
             var user = await _userManager.FindByIdAsync(userId);
@@ -34,9 +36,28 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+            if (await _userManager.IsEmailConfirmedAsync(user))
+            {
+                Succeeded = true;
+                StatusMessage = "بريدك الإلكتروني مؤكد بالفعل، يمكنك تسجيل الدخول.";
+                return Page();
+            }
+
+            try
+            {
+                code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+            }
+            catch (FormatException)
+            {
+                StatusMessage = "رابط التأكيد غير صالح.";
+                return Page();
+            }
+
             var result = await _userManager.ConfirmEmailAsync(user, code);
-            StatusMessage = result.Succeeded ? "شكرًا لك، تم تأكيد بريدك الإلكتروني بنجاح." : "حدث خطأ أثناء تأكيد بريدك الإلكتروني.";
+            Succeeded = result.Succeeded;
+            StatusMessage = result.Succeeded
+                ? "شكراً لك، تم تأكيد بريدك الإلكتروني بنجاح."
+                : "حدث خطأ أثناء تأكيد بريدك الإلكتروني، اطلب رابطاً جديداً.";
             return Page();
         }
     }

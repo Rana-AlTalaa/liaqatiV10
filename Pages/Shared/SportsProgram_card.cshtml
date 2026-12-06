@@ -24,7 +24,7 @@
             </p>
             <div class="d-flex justify-content-between">
                 <div class="d-flex">
-                    @for (int i = 0; i <= Model.Services?.RatePercentage / 20; i++)
+                    @for (int i = 0; i < (Model.Services?.RatePercentage ?? 0) / 20; i++)
                     {
                         <img class="m-0 p-0" width="20" height="20" src="~/user/images/exercises/star-svgrepo-com.png" />
                     }

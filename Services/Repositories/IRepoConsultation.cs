@@ -63,11 +63,6 @@
             return await _context.TblReplyconsultation.Where(r => r.consId == Id).Include(r => r.User).OrderBy(r => r.CreatedDate).ToListAsync();
         }
 
-        public async Task<Consultation?> GetByIDWithUserAsync(string EntityId)
-        {
-            return await _context.TblConsultation.Include(c => c.User).Include(c => c.Category).FirstOrDefaultAsync(a => a.Id == EntityId);
-        }
-
         public async Task<Replyconsultation> AddReplyAsync(Replyconsultation reply)
         {
             await _context.TblReplyconsultation.AddAsync(reply);
@@ -118,37 +113,34 @@
         {
             IQueryable<Consultation> con = (await GetAllAsync()).AsQueryable();
 
-            if (Parameters.CategoryId != null)
+            if (!string.IsNullOrWhiteSpace(Parameters.CategoryId))
             {
                 con = con.Where(p => p.CategoryId == Parameters.CategoryId);
             }
 
-            if (!string.IsNullOrEmpty(Parameters.SearchTearm))
+            if (!string.IsNullOrWhiteSpace(Parameters.SearchTearm))
             {
-                con = con.Where(p => p.Title != null &&
-                    p.Title.ToLower().Contains(Parameters.SearchTearm.ToLower())
-                 );
+                var term = Parameters.SearchTearm.Trim();
+                con = con.Where(p =>
+                    (p.Title != null && p.Title.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                    (p.Description != null && p.Description.Contains(term, StringComparison.OrdinalIgnoreCase))
+                );
             }
 
-            if (!string.IsNullOrEmpty(Parameters.Tilte))
+            if (!string.IsNullOrWhiteSpace(Parameters.Tilte))
             {
-                con = con.Where(p => p.Title != null && p.Title.ToLower() == Parameters.Tilte.ToLower());
+                var exactTitle = Parameters.Tilte.Trim();
+                con = con.Where(p => p.Title != null && p.Title.Equals(exactTitle, StringComparison.OrdinalIgnoreCase));
             }
 
-
-            if (!string.IsNullOrEmpty(Parameters.SortBy))
+            if (string.Equals(Parameters.SortBy, "oldest", StringComparison.OrdinalIgnoreCase))
             {
-
-                if (Parameters.SortBy.Equals("newst", StringComparison.OrdinalIgnoreCase))
-                {
-                    con = con.OrderBy(p => p.CreatedDate);
-
-                }
-                else if (Parameters.SortBy.Equals("oldest", StringComparison.OrdinalIgnoreCase))
-                {
-                    con = con.OrderByDescending(p => p.CreatedDate);
-
-                }
+                con = con.OrderBy(p => p.CreatedDate);
+            }
+            else
+            {
+                // الافتراضي و"newst": الأحدث أولاً
+                con = con.OrderByDescending(p => p.CreatedDate);
             }
 
             QueryPageResult<Consultation> queryPageResult = CommonMethods.GetPageResult(con, Parameters);

@@ -2,7 +2,7 @@
 @model liaqatiV10.Areas.Admin.Articles.IndexModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
-    ViewData["Title"] = "قائمة الأصناف";
+    ViewData["Title"] = "قائمة المقالات";
     ViewData["LinkName"] = "Categories";
 
     var parms = new Dictionary<string, string>
@@ -15,11 +15,6 @@
         {nameof( Model.ArticlesQueryParamters.Size), Model.ArticlesQueryParamters.Size.ToString()},
 
     };
-
-    if (Model.ArticlesQueryParamters.SortOrder == "asc")
-        parms["SortOrder"] = "desc";
-    else
-        parms["SortOrder"] = "asc";
 }
 @section Styles{
     <link rel="stylesheet" type="text/css" href="~/assets/css/Tables.css" asp-append-version="true">
@@ -27,7 +22,7 @@
     <link href="~/lib/select2/css/select2.min.css" rel="stylesheet" />
     <link href="~/lib/select2-bootstrap-5-theme/select2-bootstrap-5-theme.rtl.min.css" rel="stylesheet" />
 }
-<form method="get" class="">
+<form method="get" id="filterForm"></form>
     <div class="offcanvas offcanvas-end" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title" id="staticBackdropLabel">تصفية</h5>
@@ -37,16 +32,16 @@
             <div class="d-flex flex-column gap-3">
 
                 <div class="d-flex  py-2">
-                    <input class="form-control " asp-for="@Model.ArticlesQueryParamters.SearchTearm" id="SearchTearm" name="SearchTearm" type="search" placeholder="بحث" aria-label="Search">
+                    <input form="filterForm" class="form-control " asp-for="@Model.ArticlesQueryParamters.SearchTearm" id="SearchTearm" name="SearchTearm" type="search" placeholder="بحث" aria-label="Search">
                 </div>
                 <div class="d-flex ">
-                    <select name="Title" class="form-select" asp-items="@Model.Titles" asp-for="@Model.ArticlesQueryParamters.Title" id="single-select-field" data-placeholder="من فضلك حدد اسم الصنف" onchange="submit()">
+                    <select form="filterForm" name="Title" class="form-select" asp-items="@Model.Titles" asp-for="@Model.ArticlesQueryParamters.Title" id="single-select-field" data-placeholder="من فضلك حدد اسم الصنف" onchange="this.form.submit()">
                         <option value=""> حدد عنوان المقالة</option>
                     </select>
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button class="btn btn-outline-primary me-1" type="submit">إظهار النتائج</button>
+                    <button form="filterForm" class="btn btn-outline-primary me-1" type="submit">إظهار النتائج</button>
                     <button type="button" class="btn btn-primary-gradien" id="single-select-field-clear">إلغاء جميع الفلاتر</button>
                 </div>
 
@@ -54,7 +49,7 @@
         </div>
     </div>
 
-    <input type="hidden" name="CurPage" asp-for="@Model.ArticlesQueryParamters.CurPage" />
+    <input form="filterForm" type="hidden" name="CurPage" asp-for="@Model.ArticlesQueryParamters.CurPage" />
     <div class="container-lg ">
         <div class=" ">
             <div class="row ">
@@ -85,8 +80,8 @@
                             <div class=" d-flex justify-content-end align-items-center gap-2">
                                 <p class="m-0 h5"> ترتيب حسب :</p>
                                 <div class="d-flex justify-content-center  align-items-center  gap-2">
-                                    <select name="SortBy" onchange="submit();" class="form-select " style="min-width:200px" asp-items="@Model.SortList" asp-for="@Model.ArticlesQueryParamters.SortBy"></select>
-                                    <select name="SortOrder" onchange="submit();" class="form-select" asp-for="@Model.ArticlesQueryParamters.SortOrder">
+                                    <select form="filterForm" name="SortBy" onchange="this.form.submit();" class="form-select " style="min-width:200px" asp-items="@Model.SortList" asp-for="@Model.ArticlesQueryParamters.SortBy"></select>
+                                    <select form="filterForm" name="SortOrder" onchange="this.form.submit();" class="form-select" asp-for="@Model.ArticlesQueryParamters.SortOrder">
                                         <option value="asc">أ-ي</option>
                                         <option value="desc">ي-أ</option>
                                     </select>
@@ -125,7 +120,7 @@
                                         <th scope="col" width="180">تاريخ النشر</th>
                                         <th scope="col" width="200">عدد المشاهدات</th>
                                         <th scope="col" width="130">عدد الإعجابات</th>
-                                        <th scope="col" width="130">عدد الإعجابات</th>
+                                        <th scope="col" width="130">الصنف</th>
                                         <th scope="col" width="150">العملية</th>
                                     </tr>
                                 </thead>
@@ -144,7 +139,7 @@
                                                     <td class="">
                                                         <div class="img__box position-relative m-0  ">
                                                             <img alt="Mark" class="position-absolute "
-                                                                 src="@item.Image" />
+                                                                 src="@CommonMethods.SafeImage(item.Image)" />
                                                         </div>
                                                     </td>
                                                     <td>@item.Title</td>
@@ -198,7 +193,7 @@
                                             <div class="d-flex justify-content-between align-items-center flex-wrap">
                                                 <div>
                                                     <span class="d-inline-block me-3 text-sm">
-                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إالى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
+                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إلى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
                                                     </span>
                                                 </div>
                                                 @{
@@ -214,7 +209,7 @@
 
                                                     <div class="d-flex justify-content-center gap-2 align-items-center">
                                                         <label asp-for="@Model.ArticlesQueryParamters.Size" class="text-sm m-0">عدد الصفوف لكل صفحة</label>
-                                                        <select name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.ArticlesQueryParamters.Size" onchange="submit()">
+                                                        <select form="filterForm" name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.ArticlesQueryParamters.Size" onchange="this.form.submit()">
                                                         </select>
                                                     </div>
                                                     <nav aria-label="Page navigation example ">
@@ -262,19 +257,20 @@
         <partial name="_ConfirmDeleteModel" />
         <partial name="_ImageViewer" />
     </div>
-
-
-</form>
 @section Scripts{
-    <script src="~/javascript/table.js" asp-append-version="true"></script>
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-    <script src="~/javascript/script.js" asp-append-version="true"></script>
     <script src="~/lib/select2/js/select2.full.min.js"></script>
     <script>
-        $('#single-select-field').select2({
+        var $artSelect = $('#single-select-field');
+        $artSelect.select2({
             theme: "bootstrap-5",
-            width: $(this).data('width') ? $(this).data('width') : $(this).hasClass('w-100') ? '100%' : 'style',
-            placeholder: $(this).data('placeholder'),
+            width: $artSelect.data('width') || ($artSelect.hasClass('w-100') ? '100%' : 'style'),
+            placeholder: $artSelect.data('placeholder'),
+        });
+        $("#single-select-field-clear").on("click", function () {
+            $artSelect.val(null).trigger("change");
+            $("#SearchTearm").val("");
+            $('#filterForm').trigger("submit");
         });
     </script>
   }

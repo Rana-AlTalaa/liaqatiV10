@@ -2,12 +2,10 @@
 {
     public class IndexModel : PageModel
     {
-        private readonly UserManager<User> _userManager;
         private readonly IRepoUser _repoUser;
 
-        public IndexModel(UserManager<User> userManager, IRepoUser repoUser)
+        public IndexModel(IRepoUser repoUser)
         {
-            _userManager = userManager;
             _repoUser = repoUser;
         }
         [BindProperty(SupportsGet = true)]

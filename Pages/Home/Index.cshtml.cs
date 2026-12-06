@@ -2,85 +2,53 @@ namespace liaqatiV10.Pages.Home
 {
     public class IndexModel : PageModel
     {
-        readonly IRepoArticles _repoArticles;
-        readonly IRepoUser _repoUser;
-        readonly IRepoMealPlans _repoMealPlans;
-        readonly IRepoProducts _repoProducts;
-        readonly IRepoHealthyRecipe _repoHealthyRecipe;
-        readonly IRepoProgram _repoProgram;
+        private readonly IRepoArticles _repoArticles;
         private readonly UserManager<User> _userManager;
-        public IndexModel(
-                        IRepoArticles repoArticles, IRepoUser repoUser,
-                        IRepoMealPlans repoMealPlans, IRepoProducts repoProducts,
-                        IRepoHealthyRecipe repoHealthyRecipe, IRepoProgram repoProgram,
-                         UserManager<User> userManager
-                         )
+
+        public IndexModel(IRepoArticles repoArticles, UserManager<User> userManager)
         {
             _repoArticles = repoArticles;
-            _repoUser = repoUser;
-            _repoMealPlans = repoMealPlans;
-            _repoProducts = repoProducts;
-            _repoHealthyRecipe = repoHealthyRecipe;
-            _repoProgram = repoProgram;
             _userManager = userManager;
-
-
         }
 
-
-        public List<Article> articles { get; set; }
-
-
-        public List<User> Users { get; set; }
-        public List<User> Customers { get; set; }
-
-        public List<MealPlans> MealPlans { get; set; }
-
-        public List<Product> products { get; set; }
-
-        public List<HealthyRecipe> HealthyRecipes { get; set; }
-
-        public List<SportsProgram> Programs { get; set; }
-
-
-
-
+        public List<Article> articles { get; set; } = new();
+        public List<User> Users { get; set; } = new();
 
         public async Task<IActionResult> OnGet()
         {
-
-
-            // استعلام محدود من القاعدة مباشرة بدل تحميل الجداول كاملة
+            // أحدث 3 مقالات مع تصنيفها
             articles = await _repoArticles.GetTopAsync(3);
 
-
-
-
-
-            Users = await _repoUser.GetTopAsync(3);
-
-
-            /*.Except(await _userManager.GetUsersInRoleAsync("Admin"))*/
-            Customers = await _repoUser.GetTopInRoleAsync("Customer", 3);      /*.Except(await _userManager.GetUsersInRoleAsync("Admin"))*/
-
-
-
-            //products =(List<Product>) await _repoProducts.GetAllAsync();
-
-            // HealthyRecipes = (List<HealthyRecipe>) await _repoHealthyRecipe.GetAllAsync();
-            // MealPlans =(List<MealPlans>) await _repoMealPlans.GetAllAsync();
-            // Programs = (List<SportsProgram>) await _repoProgram.GetAllProgram();
-
-
-
-
-
+            // قسم «مدربو لياقتي» يعرض الخبراء النشطين فقط
+            Users = (await _userManager.GetUsersForClaimAsync(new Claim(Database.Expert, "true")))
+                .Where(u => u.Active != false)
+                .Take(3)
+                .ToList();
 
             return Page();
+        }
 
+        /// <summary>
+        /// يحوّل رابط التواصل إلى رابط http/https آمن فقط قبل وضعه في الوسم.
+        /// </summary>
+        public static string? SafeSocialUrl(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return null;
+            }
 
+            url = url.Trim();
+            if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                url = "https://" + url;
+            }
 
-
+            return Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                   (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                ? uri.ToString()
+                : null;
         }
     }
 }

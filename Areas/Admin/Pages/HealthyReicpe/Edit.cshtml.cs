@@ -23,10 +23,10 @@ namespace liaqatiV10.Pages.HealthyReicpe
 
         [BindProperty(SupportsGet = true)]
         public HealthyRecipe HealthyRecipes { get; set; }
-        [BindProperty, Required(ErrorMessage = "أضف صورة واحدة على الأقل"), Display(Name = "أصف صور المنتج")]
+        [BindProperty, Display(Name = "أضف صور الوصفة")]
         [AllowedExtensionsMulti(new string[] { ".png", ".jpg" }, ErrorMessage = " نوع الملف يجب أن يكون jpg , png  ")]
         [FilesMaxSizeMulti(maxFileSize: 1024 * 1024 * 2, "حجم الملف يزيد عن 2 ميغا بايت")]
-        public IFormFileCollection Images { get; set; }
+        public IFormFileCollection? Images { get; set; }
         public List<string?>? paths { get; set; }
         public async Task<IActionResult> OnGetAsync(string? id)
         {
@@ -43,6 +43,10 @@ namespace liaqatiV10.Pages.HealthyReicpe
             if (healthyRecipes == null)
             {
                 return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, healthyRecipes.UserId))
+            {
+                return Forbid();
             }
 
             paths = (await _RepoFiles.GetAllAsync()).Where(file => file.HealthyId == healthyRecipes.Id).Select(fil => fil.Path).ToList();
@@ -75,38 +79,47 @@ namespace liaqatiV10.Pages.HealthyReicpe
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPost()
         {
+            if (string.IsNullOrEmpty(HealthyRecipes?.Id))
+            {
+                return NotFound();
+            }
 
+            var item = await _repoHealthyRecipe.GetByIDAsync(HealthyRecipes.Id);
+            if (item == null)
+            {
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, item.UserId))
+            {
+                return Forbid();
+            }
 
             if (!ModelState.IsValid)
             {
                 DietaryTypeStatusList = Database.GetListOfDietaryType();
                 MealTypeTypeStatusList = Database.GetListOfMealType();
+                paths = (await _RepoFiles.GetAllAsync()).Where(file => file.HealthyId == item.Id).Select(fil => fil.Path).ToList();
                 return Page();
             }
-            if (HealthyRecipes.Id is null)
-            {
-                return NotFound();
-            }
-            if (!DietaryTypeStatusList.Where(ch => ch.Selected).Any())
+            if (!DietaryTypeStatusList.Any(ch => ch.Selected))
             {
                 ModelState.AddModelError("HealthyRecipes.DietaryType", "حدد نوعا غذائيا واحدا على الأقل");
                 DietaryTypeStatusList = Database.GetListOfDietaryType();
                 MealTypeTypeStatusList = Database.GetListOfMealType();
+                paths = (await _RepoFiles.GetAllAsync()).Where(file => file.HealthyId == item.Id).Select(fil => fil.Path).ToList();
                 return Page();
             }
-            if (!MealTypeTypeStatusList.Where(ch => ch.Selected).Any())
+            if (!MealTypeTypeStatusList.Any(ch => ch.Selected))
             {
                 ModelState.AddModelError("HealthyRecipes.MealType", " حدد نوعا  واحدا على الأقل للوجبة");
                 DietaryTypeStatusList = Database.GetListOfDietaryType();
                 MealTypeTypeStatusList = Database.GetListOfMealType();
+                paths = (await _RepoFiles.GetAllAsync()).Where(file => file.HealthyId == item.Id).Select(fil => fil.Path).ToList();
                 return Page();
             }
-            var item = await _repoHealthyRecipe.GetByIDAsync(HealthyRecipes.Id);
-            item!.Title = HealthyRecipes.Title;
+            item.Title = HealthyRecipes.Title;
             item.Price = HealthyRecipes.Price;
             item.Description = HealthyRecipes.Description;
             item.ShortDescription = HealthyRecipes.ShortDescription;
@@ -124,7 +137,7 @@ namespace liaqatiV10.Pages.HealthyReicpe
                 List<Files> ImagesPaths = new();
                 foreach (var formFile in Images)
                 {
-                    ImagesPaths.Add(new Files() { Id = CommonMethods.Id_Guid(), HealthyId = HealthyRecipes.Id, Path = await _IFormFileMang.Upload(formFile, "images", "products") });
+                    ImagesPaths.Add(new Files() { Id = CommonMethods.Id_Guid(), HealthyId = item.Id, Path = await _IFormFileMang.Upload(formFile, "images", "HealthyRecipes") });
                 }
                 List<Files> images = (await _RepoFiles.GetAllAsync()).Where(file => file.HealthyId == item.Id).ToList();
                 foreach (var image in images)

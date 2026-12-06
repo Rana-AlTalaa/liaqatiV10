@@ -4,17 +4,17 @@ namespace liaqatiV10.Data
 {
     public static class Database
     {
-        public static string AdminPolicy => "AdminPolicy";
-        public static string ExpertPolicy => "ExpertPolicy";
-        public static string UserPolicy => "UserPolicy";
-        public static string ManagerPolicy => "ManagerPolicy";
-        public static string Admin => "Admin";
-        public static string Expert => "Expert";
-        public static string Disabled => "Disabled";
-        public static string User => "User";
+        public const string AdminPolicy = "AdminPolicy";
+        public const string ExpertPolicy = "ExpertPolicy";
+        public const string UserPolicy = "UserPolicy";
+        public const string ManagerPolicy = "ManagerPolicy";
+        public const string Admin = "Admin";
+        public const string Expert = "Expert";
+        public const string Disabled = "Disabled";
+        public const string User = "User";
 
-        public static string PerventDisabledPolicy => "PerventDisabledPolicy";
-        public static string LoggedInPolicy => "LoggedInPolicy";
+        public const string PerventDisabledPolicy = "PerventDisabledPolicy";
+        public const string LoggedInPolicy = "LoggedInPolicy";
 
         public static List<string> AppClaimTypes = new()
         {
@@ -34,19 +34,16 @@ namespace liaqatiV10.Data
             { nameof(Consultation), "استشارات" },
         };
 
-        public static List<SelectListItem> GetListOfProgramLength() => new() {
+        private static List<SelectListItem> GetWeekLengthOptions() => new() {
             new SelectListItem { Text = "1", Value = "1" },
             new SelectListItem { Text = "2", Value = "2" },
             new SelectListItem { Text = "4", Value = "4" },
             new SelectListItem { Text = "8", Value = "8" },
         };
 
-        public static List<SelectListItem> GetListOfMealPlanLength() => new() {
-            new SelectListItem { Text = "1", Value = "1" },
-            new SelectListItem { Text = "2", Value = "2" },
-            new SelectListItem { Text = "4", Value = "4" },
-            new SelectListItem { Text = "8", Value = "8" },
-        };
+        public static List<SelectListItem> GetListOfProgramLength() => GetWeekLengthOptions();
+
+        public static List<SelectListItem> GetListOfMealPlanLength() => GetWeekLengthOptions();
 
         public static List<SelectListItem> GetListOfMealType() => new() {
             new SelectListItem { Value = "وجبة الإفطار", Text = "وجبة الإفطار" },
@@ -63,7 +60,7 @@ namespace liaqatiV10.Data
         };
 
         public static List<SelectListItem> GetListOfBodyFocus() => new() {
-            new SelectListItem { Text = "الجسم السفلي من الجسم", Value = " الجسم السفلي من الجسم" },
+            new SelectListItem { Text = "الجسم السفلي من الجسم", Value = "الجسم السفلي من الجسم" },
             new SelectListItem { Text = "الجزء العلوي من الجسم", Value = "الجزء العلوي من الجسم" },
             new SelectListItem { Text = "جوهر", Value = "جوهر" },
             new SelectListItem { Text = "الجسم بالكامل", Value = "الجسم بالكامل" },

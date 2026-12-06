@@ -2,36 +2,32 @@
 
 
 async function AddFavoritesToArticles(id) {
-
-    let result;
     try {
-        const response = await fetch(`/api/ArticlesApi/AddFavoritesToArticles/${id}`, {
+        const response = await fetch(`/api/ArticlesApi/AddFavoritesToArticles/${encodeURIComponent(id)}`, {
             method: "GET",
+            credentials: "same-origin"
         });
-        if (response.status === 200) {
-            result = await response.json();
+        if (response.ok) {
+            return await response.json();
         }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
+        console.error("Failed to toggle article favorite:", response.status);
     } catch (err) {
         console.error(err);
     }
-
-    return result;
+    return null;
 }
 
 async function AddFavoriteArticles(id, tag) {
-    var IsAdd = await AddFavoritesToArticles(id);
-    if (IsAdd === true || IsAdd === "true") {
-        tag.firstElementChild.innerHTML = `<i class="bx bxs-heart h4 m-0 text-danger "></i>`
-    }
-    else if (IsAdd === false || IsAdd === "false") {
-        tag.firstElementChild.innerHTML = `<i class="bx bxs-heart  text-dark h4 m-0"></i>`
-    }
-    else {
-        // null: المستخدم غير مسجّل — نطلب منه تسجيل الدخول بدل تبديل الأيقونة بحالتها
+    const isAdded = await AddFavoritesToArticles(id);
+    if (isAdded === true || isAdded === "true") {
+        const target = tag.querySelector(".btn-add-to-favorite") || tag;
+        target.innerHTML = `<i class="bi bi-heart-fill fs-5 text-danger" aria-hidden="true"></i>`;
+        tag.setAttribute("title", "إزالة من المفضلة");
+    } else if (isAdded === false || isAdded === "false") {
+        const target = tag.querySelector(".btn-add-to-favorite") || tag;
+        target.innerHTML = `<i class="bi bi-heart-fill fs-5 text-secondary" aria-hidden="true"></i>`;
+        tag.setAttribute("title", "أضف إلى المفضلة");
+    } else {
         if (typeof ShowNotLoginAlert === "function") {
             ShowNotLoginAlert();
         } else {

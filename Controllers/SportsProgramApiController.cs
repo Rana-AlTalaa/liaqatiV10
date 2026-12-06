@@ -1,219 +1,212 @@
-﻿namespace liaqatiV10.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
+namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class SportsProgramApiController : ControllerBase
     {
-        readonly LiaqatiDBContext _context;
-        readonly IRepoProgram _repoprogram;
-        readonly IRepoFavorite _IRepoFavorite;
-        readonly IHttpContextAccessor _HttpContextAccessor;
-        readonly IRepoTraking _repoTraking;
-        public SportsProgramApiController(LiaqatiDBContext context, IRepoProgram repoprogram, IRepoFavorite IRepoFavorite, IHttpContextAccessor HttpContextAccessor, IRepoTraking repoTraking)
+        private readonly LiaqatiDBContext _context;
+        private readonly IRepoProgram _repoprogram;
+        private readonly IRepoFavorite _IRepoFavorite;
+        private readonly IRepoTraking _repoTraking;
+
+        public SportsProgramApiController(
+            LiaqatiDBContext context,
+            IRepoProgram repoprogram,
+            IRepoFavorite IRepoFavorite,
+            IRepoTraking repoTraking)
         {
             _context = context;
             _repoprogram = repoprogram;
-            _HttpContextAccessor = HttpContextAccessor;
             _IRepoFavorite = IRepoFavorite;
             _repoTraking = repoTraking;
         }
 
         [HttpGet("AllSportsProgram")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<SportsProgram>>> GetAllSportsProgram()
         {
-
-            return Ok(await _context.TblSportsProgram.ToArrayAsync());
+            return Ok(await _context.TblSportsProgram.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetSportsProgramById/{id}")]
-
-        public async Task<ActionResult<List<SportsProgram>>> GetSportsProgramById(int id)
+        [AllowAnonymous]
+        public async Task<ActionResult<SportsProgram>> GetSportsProgramById(string id)
         {
-
-            return Ok(await _context.TblSportsProgram.FindAsync(id));
+            var program = await _context.TblSportsProgram.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+            if (program == null) return NotFound();
+            return Ok(program);
         }
-
 
         [HttpGet("LatesSportsProgram")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<SportsProgram>>> LatesSportsProgram()
         {
-
-            return Ok(await _context.TblSportsProgram.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblSportsProgram.AsNoTracking().OrderByDescending(x => x.Id).ToListAsync());
         }
 
-        ///
         [HttpPost("AddSportsProgram")]
         public async Task<ActionResult<SportsProgram>> AddSportsProgram([FromForm] SportsProgram SportsProgram)
         {
+            SportsProgram.Id = string.IsNullOrWhiteSpace(SportsProgram.Id) ? CommonMethods.Id_Guid() : SportsProgram.Id;
             await _context.TblSportsProgram.AddAsync(SportsProgram);
 
             try
             {
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ البرنامج الرياضي." });
             }
-
 
             return Ok(SportsProgram);
-
         }
 
         [HttpDelete("DeleteSportsProgram/{id}")]
-
-        public async Task<ActionResult<SportsProgram>> DeleteSportsProgram(int id)
+        public async Task<ActionResult<SportsProgram>> DeleteSportsProgram(string id)
         {
-            SportsProgram? item = _context.TblSportsProgram.Find(id);
-            item.Services.IsFeatured = !item.Services.IsFeatured;
-
+            SportsProgram? item = await _context.TblSportsProgram.Include(s => s.Services).FirstOrDefaultAsync(s => s.Id == id);
             if (item == null)
             {
                 return NotFound();
             }
+            if (!AdminAccess.CanManage(User, item.Services?.UserId))
+            {
+                return Forbid();
+            }
+
             try
             {
                 _context.TblSportsProgram.Remove(item);
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف البرنامج الرياضي." });
             }
 
-            return Ok();
-
+            return Ok(item);
         }
 
-        [HttpDelete("{DeleteToList}")]
-
-
-        public async Task<ActionResult<List<SportsProgram>>> DeleteMultiSportsProgram([FromForm] int[] ids)
+        [HttpDelete("DeleteToList")]
+        public async Task<ActionResult<List<SportsProgram>>> DeleteMultiSportsProgram([FromForm] string[] ids)
         {
             var plist = new List<SportsProgram>();
-
-            foreach (int id in ids)
+            foreach (string id in ids)
             {
-                var SportsProgram = _context.TblSportsProgram.Find(id);
-
-                if (SportsProgram == null)
+                var program = await _context.TblSportsProgram.Include(s => s.Services).FirstOrDefaultAsync(s => s.Id == id);
+                if (program == null)
                 {
                     return NotFound();
                 }
-                else
+                if (!AdminAccess.CanManage(User, program.Services?.UserId))
                 {
-                    plist.Add(SportsProgram);
-
+                    return Forbid();
                 }
-
+                plist.Add(program);
             }
+
             try
             {
                 _context.TblSportsProgram.RemoveRange(plist);
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
-
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف البرامج الرياضية المحددة." });
             }
 
             return Ok(plist);
-
         }
 
-
         [HttpPut("EditSportsProgram/{id}")]
-
-        public async Task<ActionResult<SportsProgram>> EditSportsProgram(int id, SportsProgram SportsProgram)
+        public async Task<ActionResult<SportsProgram>> EditSportsProgram(string id, SportsProgram SportsProgram)
         {
-            if (_context.TblSportsProgram.Find(id) == null)
+            var existing = await _context.TblSportsProgram.AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => new { p.Id, OwnerId = p.Services != null ? p.Services.UserId : null })
+                .FirstOrDefaultAsync();
+            if (existing == null)
             {
-                return BadRequest();
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, existing.OwnerId))
+            {
+                return Forbid();
             }
 
-
-            //  _context.Product.Update(product);
+            SportsProgram.Id = id;
             _context.Entry(SportsProgram).State = EntityState.Modified;
 
             try
             {
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر تعديل البرنامج الرياضي." });
             }
 
-            return Ok();
-
+            return Ok(SportsProgram);
         }
-
 
         [HttpPost]
         [Route("SearchForSportsProgram")]
+        [AllowAnonymous]
         public async Task<ActionResult> SearchForSportsProgram([FromBody] SportProgramQueryParamters exqParameters)
         {
             return Ok(await _repoprogram.SearchSportsProgram(exqParameters));
         }
 
-
-
         [HttpGet("AddFavoritesSportsProgram/{id}")]
+        [Authorize]
         public async Task<ActionResult<string>> AddFavorites(string id)
         {
-            string IsAdd = "";
-            List<Favorite> Favorites = new();
             var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userid is not null && id is not null)
+            if (string.IsNullOrEmpty(userid) || string.IsNullOrWhiteSpace(id))
             {
-                var listOFfVA = await _IRepoFavorite.GetByUserIDAsync(userid);
-                if (listOFfVA is not null)
-                {
-                    Favorites = listOFfVA.Where(p => p.ServicesId == id).ToList();
-                }
-                if (!Favorites.Any())
-                {
-                    Favorite favorite = new()
-                    {
-                        ServicesId = id,
-                        Type = "نظام رياضي",
-                        Id = CommonMethods.Id_Guid(),
-                        UserId = userid
-                    };
-                    await _IRepoFavorite.AddEntityAsync(favorite);
-                    IsAdd = "true";
-                }
-                else
-                {
-                    await _IRepoFavorite.DeleteBySerIdAsync(id);
-                    IsAdd = "false";
-                }
+                return Unauthorized();
             }
-            else
-            {
-                IsAdd = "null";
-            }
-            return Ok(IsAdd);
+
+            string state = await _IRepoFavorite.ToggleUserFavoriteAsync(
+                userid,
+                id,
+                "نظام رياضي",
+                f => f.ServicesId == id,
+                f => f.ServicesId = id);
+
+            return Ok(state);
         }
 
-
-
         [HttpGet("UpdateTraking/{id}")]
+        [Authorize]
         public async Task<ActionResult<bool>> UpdateTraking(string id)
         {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Unauthorized();
+            }
+
             Tracking? tracking = await _repoTraking.GetByIDAsync(id);
             if (tracking is null)
             {
                 return NotFound();
             }
+
+            var ownerId = tracking.Order_Details?.Order?.UserId;
+            bool isAdminOrExpert = User.HasClaim(c => c.Type == Database.Admin && c.Value == "true")
+                || User.HasClaim(c => c.Type == Database.Expert && c.Value == "true");
+
+            if (ownerId != currentUserId && !isAdminOrExpert)
+            {
+                return Forbid();
+            }
+
             tracking.Iscomplete = !tracking.Iscomplete;
             await _repoTraking.UpdateEntityAsync(tracking);
             return Ok(tracking.Iscomplete);

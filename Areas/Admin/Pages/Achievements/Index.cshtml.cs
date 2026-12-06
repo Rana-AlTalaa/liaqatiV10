@@ -1,4 +1,6 @@
-﻿namespace liaqatiV10.Areas.Admin.Pages.Achievements
+﻿using liaqatiV10.Services;
+
+namespace liaqatiV10.Areas.Admin.Pages.Achievements
 {
     public class IndexModel : PageModel
     {
@@ -8,7 +10,8 @@
         {
             _repoAchievement = repoAchievement;
         }
-        public IList<Achievement> Achievements { get; set; } = default!;
+
+        public IList<Achievement> Achievements { get; set; } = new List<Achievement>();
 
         public async Task OnGetAsync()
         {
@@ -17,22 +20,26 @@
                 Achievements = (await _repoAchievement.GetAllAsync()).ToList();
             }
         }
+
         public async Task<IActionResult> OnPostAsync(string? Id)
         {
-            if (Id == null || _repoAchievement == null)
+            if (string.IsNullOrWhiteSpace(Id) || _repoAchievement == null)
             {
                 return NotFound();
             }
-            var articles = await _repoAchievement.GetByIDAsync(Id);
 
-            if (articles != null)
+            var achievement = await _repoAchievement.GetByIDAsync(Id);
+            if (achievement == null)
             {
-                await _repoAchievement.DeleteEntityAsync(articles);
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, achievement.UserId))
+            {
+                return Forbid();
             }
 
+            await _repoAchievement.DeleteEntityAsync(achievement);
             return RedirectToPage("./Index");
         }
-
-
     }
 }

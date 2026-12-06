@@ -5,8 +5,9 @@ namespace liaqatiV10.Areas.Admin.Pages
 {
     public class IndexModel : PageModel
     {
-        public void OnGet()
+        public IActionResult OnGet()
         {
+            return RedirectToPage("/Dashboard/Index", new { area = "Admin" });
         }
     }
 }

@@ -1,0 +1,23 @@
+@page
+@model liaqatiV10.Areas.Identity.Pages.Account.Manage.ConfirmEmailChangeModel
+@{
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "تأكيد تغيير البريد";
+    var success = Model.Succeeded;
+}
+
+<div class="auth-head">
+    <div class="auth-icon-badge">
+        <i class="bi @(success ? "bi-check2-circle" : "bi-exclamation-triangle")"></i>
+    </div>
+    <h1 class="auth-title">@(success ? "تم تحديث البريد الإلكتروني" : "تعذّر تأكيد التغيير")</h1>
+    <p class="auth-subtitle">@Model.StatusMessage</p>
+</div>
+
+<div class="manage-actions justify-content-center">
+    @if (success)
+    {
+        <a class="auth-btn-ghost" asp-page="/Account/Manage/Email">إدارة البريد الإلكتروني</a>
+    }
+    <a class="auth-btn-ghost" asp-area="" asp-page="/Home/Index">الانتقال للرئيسية</a>
+</div>

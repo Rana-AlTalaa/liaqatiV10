@@ -1,16 +1,21 @@
 ﻿@page
 @model liaqatiV10.Areas.Admin.Pages.Exercises.ExerciesDetailsModel
 @{
+    ViewData["Title"] = Model.Exercise?.Title ?? "تفاصيل التمرين";
 }
 
-@{
-    Layout = "_Layout1";
-}
 <div class="container m-5">
-    <div>
-        <video class=" " style="height:300px; width:100%" controls>
-            <source src="@Model.Exercise.Video" type="video/mp4">
-            <source src="@Model.Exercise.Video" type="video/ogg">Your browser does not support HTML video.
-        </video>
-    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Exercise?.Video))
+    {
+        <div>
+            <video style="height:300px; width:100%" controls>
+                <source src="@Model.Exercise.Video" type="video/mp4">
+                <source src="@Model.Exercise.Video" type="video/ogg">Your browser does not support HTML video.
+            </video>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">لا يوجد فيديو متاح لهذا التمرين.</p>
+    }
 </div>

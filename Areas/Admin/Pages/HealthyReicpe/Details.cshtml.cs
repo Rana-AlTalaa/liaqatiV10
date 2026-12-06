@@ -12,23 +12,56 @@ namespace liaqatiV10.Areas.Admin.Pages.HealthyReicpe
         public List<Ingredient> Ingredients { get; set; } = new List<Ingredient>();
         public string[]? PreparationMethod { get; set; }
         public HealthyRecipe? HealthyRecipe { get; set; }
-        public async Task OnGet(string? id)
+
+        public async Task<IActionResult> OnGetAsync(string? id)
         {
-            if (id != null)
+            if (string.IsNullOrEmpty(id))
             {
-                HealthyRecipe = await _repoHealthyRecipe.GetByIDAsync(id);
-                PreparationMethod = HealthyRecipe?.PreparationMethod?.Split(',');
-                string[]? IngredientsAsStrings = HealthyRecipe?.Ingredients?.Trim().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-
-                for (int i = 0; i < IngredientsAsStrings?.Length; i++)
-                {
-                    string[] IngredientItem = IngredientsAsStrings[i].Split(',');
-                    Ingredients.Add(new Ingredient() { Name = IngredientItem[0], Quantity = int.Parse(IngredientItem[1]), Unit = IngredientItem[2] });
-                }
-
+                return NotFound();
             }
 
+            HealthyRecipe = await _repoHealthyRecipe.GetByIDAsync(id);
+            if (HealthyRecipe == null)
+            {
+                return NotFound();
+            }
 
+            if (!AdminAccess.CanManage(User, HealthyRecipe.UserId))
+            {
+                return Forbid();
+            }
+
+            PreparationMethod = HealthyRecipe.PreparationMethod?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string[]? IngredientsAsStrings = HealthyRecipe.Ingredients?.Trim().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+            if (IngredientsAsStrings != null)
+            {
+                foreach (var line in IngredientsAsStrings)
+                {
+                    string[] IngredientItem = line.Split(',');
+                    if (IngredientItem.Length >= 3)
+                    {
+                        int.TryParse(IngredientItem[1].Trim(), out int qty);
+                        Ingredients.Add(new Ingredient
+                        {
+                            Name = IngredientItem[0].Trim(),
+                            Quantity = qty,
+                            Unit = IngredientItem[2].Trim()
+                        });
+                    }
+                    else if (IngredientItem.Length > 0)
+                    {
+                        Ingredients.Add(new Ingredient
+                        {
+                            Name = IngredientItem[0].Trim(),
+                            Quantity = 0,
+                            Unit = IngredientItem.Length > 1 ? IngredientItem[1].Trim() : string.Empty
+                        });
+                    }
+                }
+            }
+
+            return Page();
         }
 
         public class Ingredient
@@ -36,8 +69,6 @@ namespace liaqatiV10.Areas.Admin.Pages.HealthyReicpe
             public string? Name { get; set; }
             public int Quantity { get; set; }
             public string? Unit { get; set; }
-
-
         }
     }
 }

@@ -1,21 +1,18 @@
 ﻿@model List<Consultation>
 <div>
-    <div class="d-flex justify-content-between align-items-center px-3">
+    <div class="d-flex justify-content-between align-items-center px-2 mb-2">
         <div class="d-flex align-items-center">
-            <div style="width:5px;background-color:var(--primary-footer);height:40px;"></div>
-            <h4 class="fw-bold m-0 m-2 ">الأكثر مشاهدة</h4>
+            <div class="rounded-pill" style="width:5px;background-color:var(--brand-600);height:32px;"></div>
+            <h5 class="fw-bold m-0 ms-2">الأكثر مشاهدة</h5>
         </div>
         <div>
-            <i class="bi bi-arrow-left h4"></i>
+            <i class="bi bi-arrow-left h5 text-muted mb-0"></i>
         </div>
     </div>
-    <div class="row  row-cols-1 flex-column p-0 g-0">
-
-
+    <div class="row row-cols-1 flex-column p-0 g-0">
         @foreach (var item in Model)
         {
             <partial name="_ConsultationCard" model="item" />
         }
     </div>
-
 </div>

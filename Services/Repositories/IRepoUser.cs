@@ -69,7 +69,7 @@
             IQueryable<User> Users = (await GetAllAsync()).AsQueryable();
             if (!string.IsNullOrEmpty(userqParameters.Role))
             {
-                if (userqParameters.Role == "Traniers")
+                if (userqParameters.Role == "Traniers" || string.Equals(userqParameters.Role, "Trainers", StringComparison.OrdinalIgnoreCase))
                 {
                     Users = (await GetAllTrainerAsync()).AsQueryable();
 
@@ -77,9 +77,10 @@
             }
             if (!string.IsNullOrEmpty(userqParameters.Name))
             {
+                var term = userqParameters.Name.ToLower();
                 Users = Users.Where(p =>
-                    p.Fname!.ToLower().Contains(userqParameters.Name.ToLower()) ||
-                    p.Lname!.ToLower().Contains(userqParameters.Name.ToLower())
+                    (p.Fname != null && p.Fname.ToLower().Contains(term)) ||
+                    (p.Lname != null && p.Lname.ToLower().Contains(term))
                 );
             }
             if (!string.IsNullOrEmpty(userqParameters.Specialization))
@@ -87,63 +88,28 @@
                 Users = Users.Where(p => p.Specialization != null && p.Specialization.ToLower().Trim().Contains(userqParameters.Specialization.ToLower().Trim()));
             }
 
-            //if (!string.IsNullOrEmpty(userqParameters.Specialization))
-            //{
-            //    List<User> Userss = new();
-            //    foreach (var item in Users)
-            //    {
-            //        if (item.Specialization is not null)
-            //            if (item.Specialization.ToLower().Trim().Contains(userqParameters.Specialization.ToLower().Trim()))
-            //            {
-            //                Userss.Add(item);
-            //            }
-            //    }
-            //    Users = Userss.AsQueryable();
-
-
-            //}
-
             if (!string.IsNullOrEmpty(userqParameters.SortBy))
             {
+                bool isDesc = string.Equals(userqParameters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (userqParameters.SortBy.Equals(nameof(Models.User.Fname), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (userqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderBy(p => p.Fname);
-                    else if (userqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderByDescending(p => p.Fname);
-
+                    Users = isDesc ? Users.OrderByDescending(p => p.Fname) : Users.OrderBy(p => p.Fname);
                 }
                 else if (userqParameters.SortBy.Equals(nameof(Models.User.Lname), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (userqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderBy(p => p.Lname);
-                    else if (userqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderByDescending(p => p.Lname);
-
+                    Users = isDesc ? Users.OrderByDescending(p => p.Lname) : Users.OrderBy(p => p.Lname);
                 }
                 else if (userqParameters.SortBy.Equals(nameof(Models.User.DateOfBirth), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (userqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderBy(p => p.DateOfBirth);
-                    else if (userqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderByDescending(p => p.DateOfBirth);
+                    Users = isDesc ? Users.OrderByDescending(p => p.DateOfBirth) : Users.OrderBy(p => p.DateOfBirth);
                 }
                 else if (userqParameters.SortBy.Equals(nameof(Models.User.Email), StringComparison.OrdinalIgnoreCase))
                 {
-
-                    if (userqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderBy(p => p.Email);
-                    else if (userqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderByDescending(p => p.Email);
-
+                    Users = isDesc ? Users.OrderByDescending(p => p.Email) : Users.OrderBy(p => p.Email);
                 }
                 else if (userqParameters.SortBy.Equals(nameof(Models.User.Exp_Years), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (userqParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderBy(p => p.Exp_Years);
-                    else if (userqParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        Users = Users.OrderByDescending(p => p.Exp_Years);
-
+                    Users = isDesc ? Users.OrderByDescending(p => p.Exp_Years) : Users.OrderBy(p => p.Exp_Years);
                 }
             }
             QueryPageResult<User> qpres = CommonMethods.GetPageResult(Users, userqParameters);
@@ -153,7 +119,7 @@
 
         public async Task<QueryPageResult<ExpertsViewModel>> SearchExperts(ExpertQueryParamters userqParameters)
         {
-            IQueryable<ExpertsViewModel> Users = (await _userManager.GetUsersForClaimAsync(new System.Security.Claims.Claim(Database.Expert, "true"))).Select(user => new ExpertsViewModel() {Id=user.Id, FullName = string.Concat(user.Fname, " ", user.Lname), Instagram = user.Instagram, WhatsApp = user.WhatsApp, Photo = user.Photo, Specialization = user.Specialization, Twitter = user.Twitter }).AsQueryable(); ;
+            IQueryable<ExpertsViewModel> Users = (await _userManager.GetUsersForClaimAsync(new System.Security.Claims.Claim(Database.Expert, "true"))).Where(user => user.Active != false).Select(user => new ExpertsViewModel() {Id=user.Id, FullName = string.Concat(user.Fname, " ", user.Lname), Instagram = user.Instagram, WhatsApp = user.WhatsApp, Photo = user.Photo, Specialization = user.Specialization, Twitter = user.Twitter }).AsQueryable(); ;
 
             if (!string.IsNullOrEmpty(userqParameters.Name))
             {
@@ -181,11 +147,25 @@
             User? user = await _context.Users.FirstOrDefaultAsync(a => a.Id == Entity.Id);
             if (user != null)
             {
+                if (!ReferenceEquals(user, Entity))
+                {
+                    user.Fname = Entity.Fname;
+                    user.Lname = Entity.Lname;
+                    user.Active = Entity.Active;
+                    user.Exp_Years = Entity.Exp_Years;
+                    user.Wieght = Entity.Wieght;
+                    user.Height = Entity.Height;
+                    user.Gender = Entity.Gender;
+                    user.Specialization = Entity.Specialization;
+                    user.Photo = Entity.Photo;
+                    user.WhatsApp = Entity.WhatsApp;
+                    user.Twitter = Entity.Twitter;
+                    user.Instagram = Entity.Instagram;
+                    user.DateOfBirth = Entity.DateOfBirth;
+                    user.Address = Entity.Address;
+                }
                 await _userManager.UpdateAsync(user);
-                //_context.Users.Update(Entity);
-                //await SaveAsync();
-                return Entity;
-
+                return user;
             }
             else
             {

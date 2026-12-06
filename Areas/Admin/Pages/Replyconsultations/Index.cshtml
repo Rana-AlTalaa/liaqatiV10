@@ -1,98 +1,112 @@
 ﻿@page
+@using liaqatiV10.Services
 @model liaqatiV10.Areas.Admin.Pages.Replyconsultations.IndexModel
 @{
+    ViewData["Title"] = "الردود على الاستشارة";
 }
 <style>
-    /* Styles for text box with more button */
     .limited {
         max-height: 100px;
         overflow: hidden;
         position: relative;
     }
-    /* Add your sizes for text box */
+
     .read-more-checker:checked ~ .limited {
         max-height: none;
     }
 
-        .read-more-checker:checked ~ .limited .bottom {
-            transition: .3s;
-        }
-
     .read-more-checker ~ .read-more-button:before {
-        content: 'عرض المزيد.. »';
-        color: #a566c8;
+        content: 'عرض المزيد..';
+        color: var(--brand-600);
+        cursor: pointer;
     }
 
     .read-more-checker:checked ~ .read-more-button:before {
-        content: 'اقل >>';
-        color: #a566c8;
+        content: 'عرض أقل';
+        color: var(--brand-600);
+        cursor: pointer;
     }
 </style>
 
-<div class=" container-90 mt-5">
+<div class="container-lg my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="m-0">@ViewData["Title"]</h4>
+        <div class="d-flex gap-2">
+            @if (Model.Consultation != null)
+            {
+                <a class="btn btn-primary" asp-page="./Create" asp-route-Id="@Model.Consultation.Id">إضافة رد <i class="bi bi-reply-fill ms-1"></i></a>
+            }
+            <a class="btn btn-outline-primary" asp-page="/Consultations/Index">العودة للاستشارات</a>
+        </div>
+    </div>
 
-    <div class=" row justify-content-evenly">
+    <div class="row justify-content-evenly">
         <div class="col">
-            <div class=" justify-content-center bglight p-2">
-                <div class="card my-2">
-                    <div class="card-body">
-                        <div class="d-flex">
-                            <p>الاسم: @Model.Consultation?.User?.Fname</p>
-                            <p class="mx-2">العمر: @(DateOnly.FromDateTime(DateTime.Now).Year - Model.Consultation?.User?.DateOfBirth?.Year)</p>
-                            <p>@Model.Consultation?.CreatedDate</p>
-                        </div>
-                        <h5 class="card-title">@Html.Raw(Model.Consultation?.Title)</h5>
-                        <hr />
-                        <p>@Html.Raw(Model.Consultation?.Description)</p>
-                    </div>
-                </div>
-                @if (Model.ListOfReplyconsultation is not null)
+            <div class="justify-content-center bglight p-2">
+                @if (Model.Consultation != null)
                 {
-                    @if (Model.ListOfReplyconsultation.Any())
-                    {
+                    <div class="card my-2">
+                        <div class="card-body">
+                            <div class="d-flex gap-3 text-muted small mb-2">
+                                <span>الاسم: @Model.Consultation.User?.Fname @Model.Consultation.User?.Lname</span>
+                                @if (Model.Consultation.User?.DateOfBirth != null)
+                                {
+                                    <span>العمر: @(DateOnly.FromDateTime(DateTime.Now).Year - Model.Consultation.User.DateOfBirth.Value.Year)</span>
+                                }
+                                <span>@CommonMethods.GetArabicDateTime(Model.Consultation.CreatedDate)</span>
+                            </div>
+                            <h5 class="card-title">@Model.Consultation.Title</h5>
+                            <hr />
+                            <p class="mb-0">@Model.Consultation.Description</p>
+                        </div>
+                    </div>
 
+                    @if (Model.ListOfReplyconsultation != null && Model.ListOfReplyconsultation.Any())
+                    {
                         @foreach (var item in Model.ListOfReplyconsultation)
                         {
-
+                            var toggleId = $"read-more-{item.Id}";
                             <div class="card my-2">
                                 <div class="card-body">
-                                    <div class="d-flex">
-                                        <div class="mx-3 colorbg"
-                                             style="height: 40px; width: 6px;"></div>
-                                        <h5 class="col-auto">الاجابة عن الاستشارة</h5>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <div class="mx-2 colorbg" style="height: 32px; width: 6px;"></div>
+                                            <h5 class="m-0">الإجابة عن الاستشارة</h5>
+                                        </div>
+                                        @if (AdminAccess.CanManage(User, item.UserId))
+                                        {
+                                            <div class="d-flex gap-2">
+                                                <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-square btn-edit btn-sm">تعديل <i class="bi bi-pencil-square"></i></a>
+                                                <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-square btn-delete btn-sm">حذف <i class="bi bi-trash"></i></a>
+                                            </div>
+                                        }
                                     </div>
 
-                                    <div class="d-flex my-2">
-
-                                        <img width="50" class="rounded-circle m-2" src="@item.User?.Photo" />
-
-                                        <div class="">
-                                            <p class="card-title txtcolor">@item.User?.Fname </p>
-                                            <p class="card-title text-black ">@item.User?.Specialization</p>
+                                    <div class="d-flex align-items-center my-2">
+                                        <img width="50" height="50" class="rounded-circle m-2 object-fit-cover" src="@CommonMethods.SafeImage(item.User?.Photo, "/Images/user.jpg")" alt="" />
+                                        <div>
+                                            <p class="card-title txtcolor mb-0 fw-bold">@item.User?.Fname @item.User?.Lname</p>
+                                            <p class="card-title text-muted small mb-0">@item.User?.Specialization</p>
                                         </div>
-
                                     </div>
                                     <div>
-                                        <input type="checkbox" class="read-more-checker" hidden id="read-more-checker" />
+                                        <input type="checkbox" class="read-more-checker" hidden id="@toggleId" />
                                         <div class="limited l-200">
-                                            <p>@Html.Raw(item.Reply)</p>
+                                            <div>@Html.Raw(item.Reply)</div>
                                         </div>
-                                        <label for="read-more-checker" class="read-more-button"></label>
+                                        <label for="@toggleId" class="read-more-button mt-1"></label>
                                     </div>
-
-
                                 </div>
                             </div>
                         }
                     }
                     else
                     {
-                        <div class="card shadow-sm my-5 border">
-                            <div class="card-body ">
-                                <div class="d-flex justify-content-center align-items-center flex-column">
-                                    <i class="bx bx-error-circle text-main"
-                                       style="font-size: 100px"></i>
-                                    <h2 class="mb-4 text-main">لا يوجد نتائج</h2>
+                        <div class="card shadow-sm my-4 border">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-center align-items-center flex-column py-3">
+                                    <i class="bx bx-error-circle text-main" style="font-size: 72px"></i>
+                                    <h5 class="mt-2 text-main">لا توجد ردود بعد على هذه الاستشارة</h5>
                                 </div>
                             </div>
                         </div>
@@ -100,21 +114,16 @@
                 }
                 else
                 {
-                    <div class="card shadow-sm my-5 border">
-                        <div class="card-body ">
-                            <div class="d-flex justify-content-center align-items-center flex-column">
-                                <i class="bx bx-error-circle text-main"
-                                   style="font-size: 100px"></i>
-                                <h2 class="mb-4 text-main">لا يوجد نتائج</h2>
+                    <div class="card shadow-sm my-4 border">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-center align-items-center flex-column py-3">
+                                <i class="bx bx-error-circle text-main" style="font-size: 72px"></i>
+                                <h5 class="mt-2 text-main">الاستشارة غير موجودة</h5>
                             </div>
                         </div>
                     </div>
                 }
             </div>
-
-
         </div>
-
-
     </div>
 </div>

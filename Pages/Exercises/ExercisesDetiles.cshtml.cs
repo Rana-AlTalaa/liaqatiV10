@@ -22,27 +22,28 @@ namespace liaqatiV10.Pages.Exercises
             _context = context;
         }
 
-        public async Task OnGetAsync(string id)
+        public async Task<IActionResult> OnGetAsync(string id)
         {
-            if (id != null)
+            if (string.IsNullOrEmpty(id))
             {
-                exercise = await _repoExercise.GetByIDAsync(id);
-
-                if (exercise == null)
-                {
-                    Message = "NotFound";
-                }
-                else
-                {
-                    // تقييمات هذا التمرين فقط
-                    exerciseRates = await _context.TblRate
-                        .Where(r => r.ExerciseId == id)
-                        .OrderByDescending(r => r.review_date)
-                        .ToListAsync();
-
-                    CanRate = User.Identity?.IsAuthenticated == true;
-                }
+                return NotFound();
             }
+
+            exercise = await _repoExercise.GetByIDAsync(id);
+            if (exercise == null)
+            {
+                Message = "NotFound";
+                return NotFound();
+            }
+
+            // تقييمات هذا التمرين فقط
+            exerciseRates = await _context.TblRate
+                .Where(r => r.ExerciseId == id)
+                .OrderByDescending(r => r.review_date)
+                .ToListAsync();
+
+            CanRate = User.Identity?.IsAuthenticated == true;
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAddRateAsync(string id)

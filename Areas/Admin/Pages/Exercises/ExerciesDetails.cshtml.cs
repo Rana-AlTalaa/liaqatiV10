@@ -12,17 +12,25 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
         [BindProperty(SupportsGet = true)]
         public Exercise Exercise { set; get; }
 
-
-        public async Task<IActionResult> OnGet()
+        public async Task<IActionResult> OnGetAsync(string? id)
         {
-            string id = "5aa7b21d-8112-41fe-8607-80b255b45bce";
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
+
             var exercise = await _repoExercise.GetByIDAsync(id);
             if (exercise == null)
             {
                 return NotFound();
             }
-            Exercise = exercise;
 
+            if (!AdminAccess.CanManage(User, exercise.UserId))
+            {
+                return Forbid();
+            }
+
+            Exercise = exercise;
             return Page();
         }
     }

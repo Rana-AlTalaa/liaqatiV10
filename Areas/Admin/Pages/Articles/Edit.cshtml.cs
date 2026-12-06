@@ -26,10 +26,17 @@ namespace liaqatiV10.Areas.Admin.Pages.Articles
         public SelectList CategoriesSelect { get; set; }
 
 
+        private async Task<SelectList> LoadCategoriesAsync()
+        {
+            var arabicTarget = Database.GetListOfTargets()[nameof(Article)];
+            return new SelectList(
+                (await _repoCategory.GetAllAsync()).Where(c => c.Target == arabicTarget || c.Target == nameof(Article)),
+                nameof(Category.Id), nameof(Category.Name));
+        }
+
         public async Task<IActionResult> OnGetAsync(string? id)
         {
-            CategoriesSelect = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Article)]), nameof(Category.Id), nameof(Category.Name));
-
+            CategoriesSelect = await LoadCategoriesAsync();
 
             if (id == null || _repoArticles == null)
             {
@@ -37,50 +44,52 @@ namespace liaqatiV10.Areas.Admin.Pages.Articles
             }
 
             var articles = await _repoArticles.GetByIDAsync(id);
-
             if (articles == null)
             {
                 return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, articles.UserId))
+            {
+                return Forbid();
             }
             Articles = articles;
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPostAsync()
         {
-            CategoriesSelect = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(Article)]), nameof(Category.Id), nameof(Category.Name));
+            CategoriesSelect = await LoadCategoriesAsync();
             if (!ModelState.IsValid)
             {
                 return Page();
             }
-            if (Articles is not null)
+            if (Articles is null || string.IsNullOrEmpty(Articles.Id))
             {
-                if (Articles.Id is not null)
-                {
-                    var articles = await _repoArticles.GetByIDAsync(Articles.Id);
-                    if (articles is null)
-                    { return NotFound(); }
-                    articles.Id = Articles.Id;
-                    articles.Introduction = Articles.Introduction;
-                    articles.Description = Articles.Description;
-                    articles.Title = Articles.Title;
-                    articles.CategoryId = Articles.CategoryId;
-                    articles.avgReading = Articles.avgReading;
-
-                    if (Image != null)
-                    {
-                        articles.Image = await _formFileMang.Upload(Image, "Images", "Articles");
-                    }
-
-                    await _repoArticles.UpdateEntityAsync(articles);
-                }
+                return NotFound();
             }
-            else
+
+            var articles = await _repoArticles.GetByIDAsync(Articles.Id);
+            if (articles is null)
             {
-                return Page();
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, articles.UserId))
+            {
+                return Forbid();
+            }
+
+            articles.Introduction = Articles.Introduction;
+            articles.Description = Articles.Description;
+            articles.Title = Articles.Title;
+            articles.CategoryId = Articles.CategoryId;
+            articles.avgReading = Articles.avgReading;
+
+            if (Image != null)
+            {
+                articles.Image = await _formFileMang.Upload(Image, "Images", "Articles");
+            }
+
+            await _repoArticles.UpdateEntityAsync(articles);
             return RedirectToPage("./Index");
         }
 

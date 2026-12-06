@@ -3,16 +3,18 @@
 @{
 }
 
-<link href="~/user/css/drinks.css" rel="stylesheet" />
+@section Styles{
+    <link href="~/user/css/drinks.css" rel="stylesheet" asp-append-version="true" />
+}
 
-
+@if (Model.HealthyRecipe != null)
+{
 <div class="container-fluid imgHeader position-relative">
     <div class="row bgcolor">
         <div>
-            <h1 class="text-white fw-bolder text-center" style="padding:155px;">@Model.HealthyRecipe.MealType </h1>
+            <h1 class="text-white fw-bolder text-center" style="padding:155px 16px;">@Model.HealthyRecipe.MealType</h1>
         </div>
     </div>
-
 </div>
 
 <div class="container mt-3" style="font-size:13px;">
@@ -28,68 +30,81 @@
             <img src="~/user/images/ic_expand_more_24px.png" />
             @Model.HealthyRecipe.Title
         </p>
-        <div class="col-lg-7  align-self-center">
+        <div class="col-lg-7 align-self-center">
             <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel">
-                <div class="carousel-indicators">
-                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
-                </div>
+                @{
+                    var recipeFiles = Model.Files ?? new List<Files>();
+                }
+                @if (recipeFiles.Count > 1)
+                {
+                    <div class="carousel-indicators">
+                        @for (int i = 0; i < recipeFiles.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i + 1)"></button>
+                        }
+                    </div>
+                }
                 <div class="carousel-inner">
-                    @for (int i = 0; i < Model.Files.Count; i++)
+                    @if (recipeFiles.Count > 0)
                     {
-                        var ac = "";
-                        if (i == 1) ac = "active";
-                        <div class="carousel-item   @ac">
-                            <img src="@Model.Files[i].Path" class="d-block carouselImages" alt="...">
-
+                        @for (int i = 0; i < recipeFiles.Count; i++)
+                        {
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img src="@recipeFiles[i].Path" class="d-block carouselImages" alt="@Model.HealthyRecipe.Title">
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="carousel-item active">
+                            <img src="@(string.IsNullOrWhiteSpace(Model.HealthyRecipe.Image) ? "/images/default.png" : Model.HealthyRecipe.Image)" class="d-block carouselImages" alt="@Model.HealthyRecipe.Title">
                         </div>
                     }
                 </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                </button>
+                @if (recipeFiles.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">السابق</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">التالي</span>
+                    </button>
+                }
             </div>
-
         </div>
 
-
-        <div class="col-lg-5 justify-content-center align-items-center shadow">
+        <div class="col-lg-5 justify-content-center align-items-center shadow rounded-3 bg-white">
             <div class="p-3">
                 <div class="d-flex justify-content-between">
                     <h3>@Model.HealthyRecipe.Title</h3>
-                    @*<div>
-                    <img width="25" src="/Images/Articles/Path 1698.png" />
-                    <img width="25" src="/Images/Articles/Group 1740.png" />
-                    </div>*@
                 </div>
                 <hr />
-                <div class="d-flex">
-                    <div class="d-flex ms-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="d-flex ms-2">
                         <img height="15" class="mt-1 ms-1" src="/Images/Articles/timer-svgrepo-com.png" />
-                        <p class="textPurple">
-
+                        <p class="textPurple mb-0">
                             تاريخ النشر :
-                            <span class="fw-bold">@Model.HealthyRecipe.CreatedDate</span>
+                            <span class="fw-bold">@Model.HealthyRecipe.CreatedDate?.ToString("yyyy/MM/dd")</span>
                         </p>
                     </div>
-                    <div class="d-flex mx-3">
-                        <p class="textPurple">الصنف:</p>
-                        <p>@Model.HealthyRecipe.MealType</p>
+                    <div class="d-flex mx-2">
+                        <p class="textPurple mb-0 ms-1">الصنف:</p>
+                        <p class="mb-0">@Model.HealthyRecipe.MealType</p>
                     </div>
-
-
-                    <p class="textPurple">التقييم:</p>
-                    @for (int i = 0; i <= Model.HealthyRecipe.RatePercentage; i++)
-                    {
-                        <img height="15" width="15" src="~/user/images/star-svgrepo-com.png" />
+                    @{
+                        int filledStars = Math.Clamp((int)Math.Round((Model.HealthyRecipe.RatePercentage ?? 0) / 20.0), 0, 5);
                     }
-                    <p>(80)</p>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="textPurple">التقييم:</span>
+                        <span class="rate-row">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="bi bi-star-fill @(s <= filledStars ? "rate-full" : "rate-empty")"></i>
+                            }
+                        </span>
+                    </div>
                 </div>
                 <hr />
                 <div>
@@ -101,7 +116,7 @@
                 <div class="d-flex ps-md-5 justify-content-between">
                     <div class="d-flex">
                         <img height="20" class="ms-2" src="/Images/Articles/timer-svgrepo.png" />
-                        <p class="fw-bold"> @Model.HealthyRecipe.PrepTime  دقيقة </p>
+                        <p class="fw-bold">@Model.HealthyRecipe.PrepTime دقيقة</p>
                     </div>
                     <div class="d-flex">
                         <img height="20" class="ms-2" src="/Images/Articles/cooking-pot-thin-svgrepo-com.png" />
@@ -109,31 +124,29 @@
                     </div>
                     <div class="d-flex">
                         <img height="20" class="ms-2" src="/Images/Articles/calories-svgrepo-com.png" />
-                        <p class="fw-bold">
+                        <p class="fw-bold tnums">
                             @{
-                                var x = double.Parse(Model.HealthyRecipe.Total_Carbohydrate.ToString()) + double.Parse(Model.HealthyRecipe.Protein.ToString()) + double.Parse(Model.HealthyRecipe.Calories.ToString());
+                                var totalNutrition = Model.HealthyRecipe.Total_Carbohydrate + Model.HealthyRecipe.Protein + Model.HealthyRecipe.Calories;
                             }
-                            @x
+                            @totalNutrition
                             سعرة حرارية
                         </p>
                     </div>
-
                 </div>
-                <div class="d-flex">
-                    <h5>القيمة الغذائية لكامل الوجبة </h5>
-                    <div class="d-flex mt-3 p-2 w-50 justify-content-evenly me-md-3" style="background-color: #F0EFF8;">
+                <div class="d-flex align-items-center flex-wrap">
+                    <h5 class="mb-0">القيمة الغذائية لكامل الوجبة</h5>
+                    <div class="d-flex mt-3 p-2 w-50 justify-content-evenly me-md-3 rounded-3" style="background-color: var(--brand-50, #F6F1FC);">
                         <div>
-                            <p>كالوري</p>
-                            <p>@Model.HealthyRecipe.Calories</p>
-                        </div>
-
-                        <div>
-                            <p>كارب</p>
-                            <p>g @Model.HealthyRecipe.Total_Carbohydrate </p>
+                            <p class="mb-1 text-secondary">كالوري</p>
+                            <p class="fw-bold tnums mb-0">@Model.HealthyRecipe.Calories</p>
                         </div>
                         <div>
-                            <p>بروتين</p>
-                            <p>g @Model.HealthyRecipe.Protein</p>
+                            <p class="mb-1 text-secondary">كارب</p>
+                            <p class="fw-bold tnums mb-0">@Model.HealthyRecipe.Total_Carbohydrate g</p>
+                        </div>
+                        <div>
+                            <p class="mb-1 text-secondary">بروتين</p>
+                            <p class="fw-bold tnums mb-0">@Model.HealthyRecipe.Protein g</p>
                         </div>
                     </div>
                 </div>
@@ -153,46 +166,26 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col"> الاسم</th>
-                        <th scope="col"> الكمية</th>
-
+                        <th scope="col">الاسم</th>
+                        <th scope="col">الكمية</th>
                     </tr>
                 </thead>
                 <tbody>
-
                     @if (Model.Ingredent is not null)
                     {
-
-
-                        @for (int i = 0; i < Model.Ingredent.Length - 1; i++)
+                        foreach (var rawLine in Model.Ingredent.Where(s => !string.IsNullOrWhiteSpace(s)))
                         {
-
+                            var spolites = rawLine.Split(',');
+                            var ingName = spolites.Length > 0 ? spolites[0].Trim() : string.Empty;
+                            var ingQty = spolites.Length > 1 ? string.Join(" ", spolites.Skip(1).Select(x => x.Trim())) : string.Empty;
                             <tr>
-                                @{
-                                    string[] spolites = Model.Ingredent[i].Split(',');
-                                }
-                                <td scope="row"> @spolites[0] </td>
-                                <td scope="row"> @spolites[1]  @spolites[2] </td>
-
-
-
+                                <td scope="row">@ingName</td>
+                                <td scope="row">@ingQty</td>
                             </tr>
                         }
                     }
-
                 </tbody>
             </table>
-
-
-            @*@for(int i=0; i < Model.Ingredent.Length-1; i++)
-            {
-            <p>   @Html.Raw(Model.Ingredent[i].Trim())</p>
-
-            }
-            *@
-
-
-
         </div>
         <div class="col-md-8">
             <div class="d-flex">
@@ -201,15 +194,13 @@
             </div>
             @if (Model.PreparationMethod is not null)
             {
-
-                @for (int i = 0; i < Model.PreparationMethod.Length - 1; i++)
+                var stepNum = 1;
+                foreach (var step in Model.PreparationMethod.Where(s => !string.IsNullOrWhiteSpace(s)))
                 {
-                    var ii = i + 1;
-                    <p>  @ii -  @Html.Raw(Model.PreparationMethod[i].Trim())</p>
-
+                    <p>@stepNum - @step.Trim()</p>
+                    stepNum++;
                 }
             }
-
         </div>
     </div>
 </div>
@@ -325,7 +316,7 @@
                     }
                 </div>
                 <div class="text-danger small my-1">@TempData["RateError"]</div>
-                <button type="submit" class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4">
+                <button type="submit" class="btn-brand">
                     إرسال التقييم
                 </button>
             </form>
@@ -356,23 +347,22 @@
     else
     {
         <div class="text-center my-4">
-            <a class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4"
-               asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
+            <a class="btn-brand" asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
         </div>
     }
 </div>
-        <div class="col-md-4 m-4" style="background-image: url('/user/images/HealthyRecipesDetiles/pexels-oleksandr-pidvalnyi-2837005.png'); padding:4%;">
 
-            <div class="bgcolor fw-bolder text-center" style="padding:18% 8%; width:100%;height:100%;">
-                <p class="text-white">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5 my-4 rounded-3 overflow-hidden" style="background-image: url('/Images/food.png'); background-size: cover; padding:4%;">
+            <div class="fw-bolder text-center rounded-3 p-4" style="background: rgba(63, 19, 89, 0.72);">
+                <p class="text-white mb-3">
                     اشترك معنا لمعرفة آخر الوصفات الصحية في لياقتي
-
                 </p>
                 <div class="mb-3">
-                    <label for="exampleInputEmail1" class="form-label"></label>
-                    <input placeholder="البريد الالكتروني" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
+                    <input placeholder="البريد الالكتروني" type="email" class="form-control" id="exampleInputEmail1" aria-label="البريد الإلكتروني">
                 </div>
-                <button type="submit" class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-4 mb-3">
+                <button type="button" class="btn-brand btn-brand--sm">
                     اشترك
                 </button>
             </div>
@@ -385,6 +375,7 @@
         @await Component.InvokeAsync("MostViewedHealthyRecipes")
     </div>
 </div>
+}
 @*<section class="container-fluid p-5  text-center mt-5 mb-5" style="background-image: url('~/user/images/BgInput.png');">
 
     <div class="row justify-content-center  ">

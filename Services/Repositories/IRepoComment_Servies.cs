@@ -91,6 +91,50 @@
             return Entity;
         }
 
+        /// <summary>
+        /// يتحقق من هوية المستخدم والبيانات ثم يضيف تعليق وتقييم الخدمة ويعيد حساب المتوسط
+        /// </summary>
+        public async Task<(bool Succeeded, bool Unauthenticated, string? ErrorMessage)> AddUserCommentAsync(
+            System.Security.Claims.ClaimsPrincipal principal,
+            UserManager<User> userManager,
+            string? serviceId,
+            string? commentText,
+            int stars,
+            string commentFor)
+        {
+            if (principal.Identity?.IsAuthenticated != true)
+            {
+                return (false, true, null);
+            }
+
+            var user = await userManager.GetUserAsync(principal);
+            if (user == null || string.IsNullOrEmpty(serviceId))
+            {
+                return (false, true, null);
+            }
+
+            if (string.IsNullOrWhiteSpace(commentText) || stars < 1 || stars > 5)
+            {
+                return (false, false, "اكتب تعليقك واختر تقييمًا من نجمة إلى خمس نجوم.");
+            }
+
+            var comment = new Comment_Servies
+            {
+                Id = Guid.NewGuid().ToString(),
+                Date = DateTime.Now,
+                Comment = commentText.Trim(),
+                commentFor = commentFor,
+                repliedFor = "",
+                Image = user.Photo ?? "",
+                Name = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s))),
+                RatePercentage = stars * 20,
+                ServicesId = serviceId
+            };
+
+            await AddCommentAndRecalcRateAsync(comment);
+            return (true, false, null);
+        }
+
         public async Task<Comment_Servies?> GetByIDAsync(string EntityId)
         {
             return await _context.TblCommentServies.FirstOrDefaultAsync(a => a.Id == EntityId);

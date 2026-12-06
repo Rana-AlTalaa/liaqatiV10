@@ -16,20 +16,25 @@ var navbarToggler = document.getElementById("navbarToggler");
 var navbarCollapse = document.getElementById("navbarCollapse");
 var blurDiv = document.querySelector(".blur-div");
 var closeBtn = document.querySelector(".close");
-navbarToggler.onclick = () => {
-    navbarCollapse.classList.add("showNav");
-    document.body.classList.add("disable-scroll");
-    blurDiv.classList.add("blur");
-};
-closeBtn.onclick = () => {
-    Rest();
-};
+
+if (navbarToggler && navbarCollapse) {
+    navbarToggler.onclick = () => {
+        navbarCollapse.classList.add("showNav");
+        document.body.classList.add("disable-scroll");
+        if (blurDiv) blurDiv.classList.add("blur");
+    };
+}
+if (closeBtn) {
+    closeBtn.onclick = () => {
+        Rest();
+    };
+}
 
 function Rest() {
-    navbarCollapse.classList.remove("showNav");
+    if (navbarCollapse) navbarCollapse.classList.remove("showNav");
     document.body.classList.remove("disable-scroll");
-    blurDiv.classList.remove("blur");
+    if (blurDiv) blurDiv.classList.remove("blur");
 }
-window.onresize = () => {
+window.addEventListener("resize", () => {
     Rest();
-};
+});

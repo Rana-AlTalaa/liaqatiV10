@@ -53,7 +53,7 @@
 
         public async Task<Achievement?> GetByIDAsync(string EntityId)
         {
-            return await _context.TblAchievements.FirstOrDefaultAsync(a => a.Id == EntityId);
+            return await _context.TblAchievements.Include(a => a.User).FirstOrDefaultAsync(a => a.Id == EntityId);
         }
 
         public async Task SaveAsync()

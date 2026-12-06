@@ -1,52 +1,64 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap');
-
-/* الخط Cairo محصور بمكوّنات الفلتر فقط بدل إجبار الموقع كله */
+/* مكوّنات الفلترة تتبع الخط والهوية الموحدة من brand.css */
 .content-filter,
 .filter,
 .filter-container,
 .filter-header,
 .filter-close {
-    font-family: 'Cairo', sans-serif !important;
+    font-family: var(--font, "Tajawal", "Cairo", sans-serif);
+}
+
+.filter .form-check-input:checked {
+    background-color: var(--brand-600, #8E3AB8);
+    border-color: var(--brand-600, #8E3AB8);
+}
+
+.filter .form-check-input:focus {
+    box-shadow: var(--shadow-focus, 0 0 0 3px rgba(165, 102, 200, 0.24));
+    border-color: var(--brand-500, #A566C8);
 }
 
 @media screen and (max-width: 992px) {
     .content-filter {
         position: fixed !important;
         top: 0;
+        inset-inline-start: 0;
         height: 100vh;
         width: 100%;
-        z-index: 100;
-        background-color: rgba(66,150,203,0.88);
+        z-index: 1050;
+        background-color: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
     }
 
     .filter {
-        width: 300px;
+        width: 310px;
+        max-width: 88vw;
         position: fixed;
         top: 0;
+        inset-inline-start: 0;
         height: 100%;
-        z-index: 112;
-        background: white;
+        z-index: 1060;
+        background: var(--surface-card, #FFFFFF);
+        box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(99, 33, 137, 0.14));
     }
 
     .filter-container {
         height: 90% !important;
-        overflow-y: scroll;
+        overflow-y: auto;
     }
 
         .filter-container::-webkit-scrollbar {
-            background-color: rgba(204, 201, 201, 0.341);
+            background-color: var(--gray-100, #F3F4F6);
             border-radius: 10px;
-            width: 10px;
+            width: 8px;
         }
 
         .filter-container::-webkit-scrollbar-thumb {
             border-radius: 10px;
-            background: #808080;
+            background: var(--brand-300, #B9AFF5);
         }
 
         .filter-container > div {
-            border-bottom: 1px solid #e3ebee;
+            border-bottom: 1px solid var(--gray-200, #E5E7EB);
         }
 
     .filter-header {
@@ -57,41 +69,50 @@
 @media screen and (min-width: 992px) {
     .filter-container {
         height: 300px !important;
+        border-top: 1px solid var(--gray-200, #E5E7EB);
+        border-bottom: 1px solid var(--gray-200, #E5E7EB);
     }
 
         .filter-container > div {
             width: 25%;
             height: 100% !important;
+            border-inline-end: 1px solid var(--gray-100, #F3F4F6);
+        }
+
+        .filter-container > div:last-child {
+            border-inline-end: 0;
         }
 
     .scroll {
-        overflow-y: scroll;
+        overflow-y: auto;
     }
 
     .filter-container div::-webkit-scrollbar {
-        background-color: #dddddd;
+        background-color: var(--gray-100, #F3F4F6);
         border-radius: 10px;
-        width: 10px;
+        width: 8px;
     }
 
     .filter-container div::-webkit-scrollbar-thumb {
         border-radius: 10px;
-        background: #808080;
+        background: var(--brand-300, #B9AFF5);
     }
 }
 
 .filter-close {
     cursor: pointer;
+    color: var(--gray-700, #374151);
+}
+
+.filter-header strong {
+    color: var(--brand-800, #632189);
 }
 
 .filter-header i {
     transition: 0.2s;
+    color: var(--brand-600, #8E3AB8);
 }
 
 .filter-header.open i {
     transform: rotate(180deg);
 }
-/* .backdrop{
-        background-color: rgba(98, 0, 255, 0.5) !important;
-        backdrop-filter: blur(0.5) !important;
-      } */

@@ -1,16 +1,16 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this File to you under the MIT license.
-#nullable disable
+﻿#nullable disable
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
-using System.Text.Encodings.Web;
 
 namespace liaqatiV10.Areas.Identity.Pages.Account
 {
     [AllowAnonymous]
+    // 6 طلبات في كل 5 دقائق لكل IP — يمنع إغراق البريد
+    [EnableRateLimiting("auth-sensitive")]
     public class ForgotPasswordModel : PageModel
     {
         private readonly UserManager<User> _userManager;
@@ -25,44 +25,40 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
         [BindProperty]
         public InputModel Input { get; set; }
 
-
         public class InputModel
         {
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "البريد الإلكتروني مطلوب")]
+            [EmailAddress(ErrorMessage = "أدخل بريداً إلكترونياً صحيحاً")]
+            [Display(Name = "البريد الإلكتروني")]
             public string Email { get; set; }
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
-                {
-                    // Don't reveal that the user does not exist or is not confirmed
-                    return RedirectToPage("./ForgotPasswordConfirmation");
-                }
+                return Page();
+            }
 
-                // For more information on how to enable account confirmation and password reset please
-                // visit https://go.microsoft.com/fwlink/?LinkID=532713
-                var code = await _userManager.GeneratePasswordResetTokenAsync(user);
-                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                var callbackUrl = Url.Page(
-                    "/Account/ResetPassword",
-                    pageHandler: null,
-                    values: new { area = "Identity", code , user.Email },
-                    protocol: Request.Scheme);
+            var user = await _userManager.FindByEmailAsync(Input.Email);
 
-                await _emailSender.SendEmailAsync(
-                    Input.Email,
-                    "Reset Password",
-                    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
+            // لا نكشف وجود الحساب: نفس النتيجة سواء وُجد المستخدم أم لا
+            if (user == null)
+            {
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }
 
-            return Page();
+            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var callbackUrl = Url.Page("/Account/ResetPassword", pageHandler: null,
+                values: new { area = "Identity", code, Email = user.Email }, protocol: Request.Scheme);
+
+            await _emailSender.SendEmailAsync(Input.Email, "استعادة كلمة المرور — لياقتي",
+                EmailContent.Build("استعادة كلمة المرور",
+                    "وصلنا طلب لإعادة تعيين كلمة المرور لحسابك. اضغط على الزر أدناه لتعيين كلمة مرور جديدة.",
+                    "تعيين كلمة مرور جديدة", callbackUrl!));
+
+            return RedirectToPage("./ForgotPasswordConfirmation");
         }
     }
 }

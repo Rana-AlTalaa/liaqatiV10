@@ -106,6 +106,7 @@ namespace liaqatiV10.Services
                 .Where(n => n.UserId == userId)
                 .OrderByDescending(n => n.DATE)
                 .ThenByDescending(n => n.Time)
+                .Take(count)
                 .ToListAsync();
         }
 

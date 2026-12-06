@@ -28,7 +28,7 @@ namespace liaqatiV10.Pages.Articles
         }
 
         [BindProperty(SupportsGet = true)]
-        public Article item { get; set; }
+        public Article? item { get; set; }
 
 
         [BindProperty(SupportsGet = true)]
@@ -51,21 +51,17 @@ namespace liaqatiV10.Pages.Articles
 
         public async Task<IActionResult> OnGet(string id)
         {
-
-            Articles = ((await _repoArticles.GetAllAsync()).Skip(0).Take(5)).ToList();
-            Exercises = ((await _repoExercise.GetAllAsync()).Skip(0).Take(3)).ToList();
-
-
-
-            if (id is null)
+            if (string.IsNullOrWhiteSpace(id))
                 return NotFound();
 
-             item = await _repoArticles.GetByIDAsync(id);
-
-            if(item == null)
+            item = await _repoArticles.GetByIDAsync(id);
+            if (item == null)
                 return NotFound();
 
-            if (_signInManager.IsSignedIn(User))
+            Articles = (await _repoArticles.GetTopAsync(5)).Where(a => a.Id != id).Take(4).ToList();
+            Exercises = (await _repoExercise.GetAllAsync()).Take(3).ToList();
+
+            if (User.Identity?.IsAuthenticated == true)
             {
                 Favorites = await _IRepoFavorite.GetByUserIDAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
             }

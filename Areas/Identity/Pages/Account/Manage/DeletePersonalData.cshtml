@@ -1,0 +1,47 @@
+@page
+@model DeletePersonalDataModel
+@{
+    ViewData["Title"] = "حذف الحساب";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h2>حذف الحساب</h2>
+
+<div class="manage-danger">
+    <p class="manage-hint mb-0">
+        <strong>لا يمكن التراجع عن هذه الخطوة.</strong>
+        سيُعطَّل الحساب نهائياً وتُمسح بياناتك الشخصية، ويُستبدل بريدك بمعرّف مجهول
+        حتى لا يستطيع أحد الدخول إلى الحساب مرة أخرى.
+    </p>
+</div>
+
+<form method="post" class="auth-form mt-3">
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="Input.Password"></label>
+        <div class="auth-control">
+            <button type="button" class="auth-eye" data-toggle-password="Input_Password"
+                    aria-label="إظهار كلمة المرور" aria-pressed="false">
+                <i class="bi bi-eye"></i>
+            </button>
+            <input class="form-control" asp-for="Input.Password" type="password"
+                   placeholder="أدخل كلمة المرور الحالية" autocomplete="current-password" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="Input.Password"></span>
+    </div>
+
+    <label class="form-check auth-check">
+        <input class="form-check-input" asp-for="Input.Confirm" />
+        <span>أفهم أن حذف الحساب نهائي ولا يمكن استعادته.</span>
+    </label>
+    <span class="auth-error" asp-validation-for="Input.Confirm"></span>
+
+    <div class="manage-actions mt-3">
+        <button type="submit" class="btn-brand btn-brand--danger">
+            <i class="bi bi-trash3"></i>
+            حذف الحساب نهائياً
+        </button>
+        <a class="btn-brand-outline" asp-page="./PersonalData">إلغاء</a>
+    </div>
+</form>

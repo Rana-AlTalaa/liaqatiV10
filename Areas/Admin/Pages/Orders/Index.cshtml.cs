@@ -20,16 +20,8 @@
         };
         public List<(string, string)>? ListOfSelectedFilters { get; set; }
 
-        public IList<Order> Orders { get; set; }
-
         public async Task<IActionResult> OnGetAsync()
         {
-            //if (_repoOrder == null)
-            //{
-            //    return NotFound();
-            //}
-            Orders = (await _repoOrder.GetAllAsync()).ToList();
-
             if (_repoOrder != null)
             {
                 QueryPageResult = await _repoOrder.SearchOrder(OrdersQueryParamters);

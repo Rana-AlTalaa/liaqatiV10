@@ -40,10 +40,10 @@
                     {
                         Id = Guid.NewGuid().ToString(),
                         CreatedDate = DateTime.Now,
-                        Email = ContactUsVMs.Email,
-                        Phone = String.Concat(ContactUsVMs.PhoneIntro, ContactUsVMs.Phone),
-                        MessageContent = ContactUsVMs.MessageContent,
-                        FullName = ContactUsVMs.FullName
+                        Email = ContactUsVMs.Email?.Trim(),
+                        Phone = string.Concat(ContactUsVMs.PhoneIntro, ContactUsVMs.Phone?.Trim()),
+                        MessageContent = ContactUsVMs.MessageContent?.Trim(),
+                        FullName = ContactUsVMs.FullName?.Trim()
 
                     };
                     await _repoContactUs.AddEntityAsync(contactUs);

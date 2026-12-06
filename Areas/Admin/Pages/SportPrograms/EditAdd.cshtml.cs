@@ -1,3 +1,5 @@
+using liaqatiV10.Services;
+
 namespace liaqatiV10.Areas.Admin.Pages.Programs
 {
     public class EditAddModel : PageModel
@@ -12,14 +14,10 @@ namespace liaqatiV10.Areas.Admin.Pages.Programs
             _context = context;
             _IRepoExercise = IRepoExercise;
             _IRepoProgram = iRepoProgram;
-
         }
-
 
         [BindProperty(SupportsGet = true)]
         public SportsProgram SportsPrograms { get; set; }
-
-
 
         [BindProperty(SupportsGet = true)]
         public Exercies_program Exercies_program { get; set; }
@@ -27,49 +25,61 @@ namespace liaqatiV10.Areas.Admin.Pages.Programs
         [BindProperty(SupportsGet = true)]
         public List<string> list { get; set; }
 
-
-        public void OnGet()
+        public IActionResult OnGet(string? id)
         {
-
-
-
+            return RedirectToPage("./Index");
         }
 
         public async Task<IActionResult> OnPostAddSystemAsync()
         {
+            if (string.IsNullOrWhiteSpace(SportsPrograms?.Id))
+            {
+                return NotFound();
+            }
 
             SportsProgram? old = await _IRepoProgram.GetProgram(SportsPrograms.Id);
             if (old is null)
             {
-                return Page();
-
+                return NotFound();
             }
-            for (int y = 0; y < list.Count; y++)
+            if (!AdminAccess.CanManage(User, old.Services?.UserId))
             {
-                var Eid = (await _IRepoExercise.GetAllAsync()).Where(p => p.Title == list[y]).ToList();
-
-                old.Exercies_Programs!.Add(new Exercies_program()
-                {
-                    Id = CommonMethods.Id_Guid(),
-                    SportsProgramId = SportsPrograms.Id,
-                    Day = int.Parse(Exercies_program.Day.ToString()),
-                    Week = int.Parse(Exercies_program.Week.ToString()),
-                    ExerciseId = Eid[0].Id
-                });
+                return Forbid();
             }
-            old.Services!.Title = SportsPrograms.Services!.Title;
-            old.Services.Price = SportsPrograms.Services.Price;
-            old.Services.Description = SportsPrograms.Services.Description;
+
+            old.Exercies_Programs ??= new List<Exercies_program>();
+            if (list != null && list.Count > 0)
+            {
+                var allExercises = (await _IRepoExercise.GetAllAsync()).ToList();
+                foreach (var title in list)
+                {
+                    var matched = allExercises.FirstOrDefault(p => p.Title == title);
+                    if (matched == null) continue;
+
+                    old.Exercies_Programs.Add(new Exercies_program()
+                    {
+                        Id = CommonMethods.Id_Guid(),
+                        SportsProgramId = SportsPrograms.Id,
+                        Day = Exercies_program?.Day ?? 1,
+                        Week = Exercies_program?.Week ?? 1,
+                        ExerciseId = matched.Id
+                    });
+                }
+            }
+
+            if (old.Services != null && SportsPrograms.Services != null)
+            {
+                old.Services.Title = SportsPrograms.Services.Title;
+                old.Services.Price = SportsPrograms.Services.Price;
+                old.Services.Description = SportsPrograms.Services.Description;
+            }
             old.Length = SportsPrograms.Length;
             old.BodyFocus = SportsPrograms.BodyFocus;
             old.Difficulty = SportsPrograms.Difficulty;
             old.Equipment = SportsPrograms.Equipment;
             old.TrainingType = SportsPrograms.TrainingType;
             await _IRepoProgram.UpdateProgram(old);
-            return Page();
+            return RedirectToPage("./Edit", new { id = old.Id });
         }
-
-
-
     }
 }

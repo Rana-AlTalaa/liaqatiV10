@@ -1,404 +1,224 @@
 ﻿@page
 @model liaqatiV10.Pages.Articles.IndexModel
 @{
+    ViewData["Title"] = "مقالات لياقتي";
+    var heroModel = new CatalogHeroVM
+    {
+        Eyebrow = "مكتبة الصحة واللياقة",
+        Title = "مقالات لياقتي",
+        Subtitle = "مقالات ونصائح علمية في التغذية، التمارين، وأسلوب الحياة الصحي",
+        BackgroundImage = "/images/articles bg.png",
+        SearchPlaceholder = "ابحث عن مقال أو موضوع...",
+        SearchInputName = "SearchTearm"
+    };
+    var sliderArticles = Model.articlesList.Take(3).ToList();
+    var sideArticles = Model.articlesList.Skip(3).Take(3).ToList();
 }
-<link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
 
-<style>
-    body {
-        background-color: #F7F7F7;
-    }
+@section Styles {
+    <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: var(--gray-50);
+        }
 
-    .sideArticlesImages {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+        .sideArticlesImages {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-    .carouselImages {
-        height: 500px;
-        width: 100%;
-        opacity: 0.9;
-        object-fit: cover;
-    }
+        .carouselImages {
+            height: 460px;
+            width: 100%;
+            object-fit: cover;
+        }
 
-    .overlay {
-        background-color: #8F8F8F50;
-        opacity: 1;
-        transition: .5s;
-        z-index: 2;
-    }
+        .overlay {
+            background: linear-gradient(to top, rgba(45, 17, 74, 0.55), transparent 55%);
+            pointer-events: none;
+            z-index: 2;
+        }
+    </style>
+}
 
-    .carousel:hover .overlay {
-        opacity: 0;
-        display: none;
-    }
+<partial name="_CatalogHero" model="heroModel" />
 
-</style>
-
-
-<div class="position-relative w-100  overflow-hidden" style="height: 70vh;background-image: linear-gradient(#00000060, #00000060),url('/images/articles bg.png');background-size:cover;">
-    <div class="h-100">
-        <div class="container-fluid h-100 p-0 position-absolute start-0 top-0 bg ">
-            <div class="container-xl h-100  d-flex flex-column justify-content-center align-items-center">
-                <div class="w-100">
-                    <h1 class="text-white text-center py-5 fw-bold">
-                        مقالات لياقتي
-                    </h1>
-                    <div class="p-0 g-0 row col-lg-10 justify-content-center mx-auto form-search">
-                        <div class="col-12 my-2 my-lg-0 col-lg-6">
-                            <input type="text" name="SearchTearm" class="form-control rounded-end-0" placeholder="الخدمة" />
-                        </div>
-                        <div class="col-12 my-2 my-lg-0 col-lg-3">
-                            <input placeholder="بحث" type="submit" value="بحث" class="form-control rounded-start-0 text-center" style="background-color: var(--primary-light)" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<div class="container-lg mt-3" style="font-size:13px;">
-    <div class="row">
-        <p class="fs-6 p-4">
-            الرئيسية
-            <img src="~/images/atricles/ic_expand_more_24px.png" />
-            مقالات
+<div class="container-lg mt-4" style="font-size:14px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <p class="fs-6 mb-0">
+            <a class="text-decoration-none text-muted" asp-page="/Home/Index">الرئيسية</a>
+            <img src="~/images/atricles/ic_expand_more_24px.png" asp-append-version="true" alt="" />
+            <span class="fw-bold" style="color: var(--brand-600);">المقالات</span>
         </p>
-    </div>
-    <div class="row">
+    </nav>
 
-        <div class="col-lg-6 h-100 align-self-center">
-            <div id="carouselExampleCaptions" class="carousel h-100 slide carousel-fade" data-bs-ride="carousel">
-
-                <div class="carousel-inner h-100">
-                    <div class="h-100 w-100 position-absolute top-0 start-0 overlay"></div>
-                    @for (int i = 0; i < 3; i++)
-                    {
-                        var active = @i == 0 ? "active" : "";
-                        string[] Links = new string[] { "221796.png", "224347.png", "224664.png" };
-                        <div class='carousel-item  h-100 @active'>
-                            <img src="@Model.articlesList[i].Image" class="d-block carouselImages" alt="...">
-                            <div class="carousel-caption w-100 start-0 m-0 p-3 bottom-0   text-start d-none d-md-block" style="background-color:rgba(255,255,255,0.6);">
-                                <p class="text-black-50 fw-bold">رشاقة وتغذية</p>
-                                <h6 class="text-dark">@Model.articlesList[i].Title      .</h6>
+    @if (sliderArticles.Count > 0)
+    {
+        <div class="row g-3 align-items-stretch">
+            <div class="col-lg-6">
+                <div id="carouselExampleCaptions" class="carousel h-100 slide carousel-fade rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel">
+                    <div class="carousel-inner h-100">
+                        <div class="h-100 w-100 position-absolute top-0 start-0 overlay"></div>
+                        @for (int i = 0; i < sliderArticles.Count; i++)
+                        {
+                            var art = sliderArticles[i];
+                            var active = i == 0 ? "active" : "";
+                            <div class="carousel-item h-100 @active">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@art.Id" class="d-block h-100">
+                                    <img src="@art.Image" class="d-block carouselImages" alt="@art.Title" />
+                                </a>
+                                <div class="carousel-caption w-100 start-0 m-0 p-3 bottom-0 text-start d-none d-md-block" style="background-color:rgba(255,255,255,0.88);">
+                                    <span class="badge-brand mb-1">@(art.CategoryName ?? "رشاقة وتغذية")</span>
+                                    <h6 class="text-dark fw-bold mb-0">
+                                        <a asp-page="/Articles/ArticleDetail" asp-route-id="@art.Id" class="text-decoration-none text-dark">@art.Title</a>
+                                    </h6>
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">السابق</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">التالي</span>
+                    </button>
                 </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                </button>
             </div>
 
-        </div>
-
-        <div class="col-lg-6 d-flex gap-2 flex-column justify-content-center align-items-center">
-            @for (int i = 0; i < 3; i++)
-            {
-                string[] Links = new string[] { "article1.png", "224058.png", "224756.png" };
-                <div class="row w-100 mx-1 bg-white">
-                    <div class="col-4 g-0 ">
-                        <a asp-page="/articles/ArticleDetail" asp-route-id="@Model.articlesList[i+3].Id">
-                            <img src="@Model.articlesList[i+3].Image" class="sideArticlesImages" />
-                        </a>
-
-                    </div>
-                    <div class="col">
-                        <div class="pt-2">
-                            <p class="fw-bold"> @CommonMethods.GetArabicDateTime(Model.articlesList[i+3].CreatedDate)   </p>
-                            <p class="text-black-50">رشاقة وتغذية</p>
-                            <p style="font-weight:bold;">  @Model.articlesList[i+3].Title </p>
-                        </div>
-                        <div class="d-flex justify-content-between ">
-
-                            <div>
-                                <p>وقت القراءة  @Model.articlesList[i+3].avgReading  دقائق</p>
-                            </div>
-                            <div class="my-1 d-flex">
-                                <a href="javascript:void(0)" class="share-article text-decoration-none me-2" title="مشاركة المقال"
-                                   data-url="@Url.Page("/Articles/ArticleDetail", new { id = Model.articlesList[i + 3].Id })"
-                                   data-title="@Model.articlesList[i + 3].Title">
-                                    <img width="20" src="~/images/atricles/share-button-svgrepo-com.png" />
+            <div class="col-lg-6 d-flex gap-3 flex-column justify-content-between">
+                @foreach (var art in sideArticles)
+                {
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="row g-0 align-items-stretch">
+                            <div class="col-4" style="min-height: 140px;">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@art.Id" class="d-block h-100">
+                                    <img src="@art.Image" class="sideArticlesImages" alt="@art.Title" />
                                 </a>
-
-                                @if (@Model.articlesList[i + 3].IsFavorite == 0)
-                                {
-                                    <a onclick="ShowNotLoginAlert()" class="text-decoration-none">
-                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                            <i class="bx bxs-heart h4 m-0 "></i>
-                                        </div>
-                                    </a>
-                                }
-                                else if (@Model.articlesList[i + 3].IsFavorite == 2)
-                                {
-                                    <a class="text-decoration-none btn-favorite" onclick="AddFavoriteArticles(@Model.articlesList[i+3].Id,this)">
-                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                            <i class="bx bxs-heart h4 m-0 text-danger"></i>
-                                        </div>
-                                    </a>
-                                }
-                                else if (@Model.articlesList[i + 3].IsFavorite == 1)
-                                {
-                                    <a class="text-decoration-none btn-favorite" onclick="AddFavoriteArticles(@Model.articlesList[i+3].Id,this)">
-                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                            <i class="bx bxs-heart h4 m-0 text-dark"></i>
-                                        </div>
-                                    </a>
-
-                                }
-
-
-
-
-
-
-
-
-
                             </div>
-
-
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            }
-        </div>
-
-    </div>
-
-</div>
-@await Component.InvokeAsync("MostViewedArticles")
-
-
-<h3 class="mx-5 mt-4 mb-0">جميع المقالات </h3>
-<div class="container-lg">
-    <div class="row  " id="rowData">
-        @* @for (int i = 0; i < 4; i++)
-        {
-        string[] Links = new string[] { "224664.png", "221474.png", "224347.png", "223603.png" };
-
-
-        }*@
-
-
-        @foreach (var item in Model.AllArticles)
-        {
-
-            <div class="col-12 col-md-6  p-2">
-                <div class="row bg-white w-100">
-                    <div class="col-4 g-0">
-                        <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id">
-                            <img style="height:150px" src="@item.Image" class="sideArticlesImages" />
-                        </a>
-                    </div>
-                    <div class="col p-2 m-0">
-                        <div class="d-flex justify-content-between ">
-
-                            <div>
-                                <p class="fw-bold"> رشاقة وتغذية  </p>
-                            </div>
-                            <div class="my-1 d-flex">
-                                <a href="javascript:void(0)" class="share-article text-decoration-none me-2" title="مشاركة المقال"
-                                   data-url="@Url.Page("/Articles/ArticleDetail", new { id = item.Id })"
-                                   data-title="@item.Title">
-                                    <img width="20" src="~/images/atricles/share-button-svgrepo-com.png" />
-                                </a>
-
-                                @{
-                                    if (Model.Favorites is null)
-                                    {
-                                        <a asp-area="identity" asp-page="/account/login" style="width: 50px; height: 50px; top: 10px; right: 10px"
-                                       class="rounded-pill btn-favourite   text-secondary btn  border bg-white shadow-sm rounded d-flex fw-bold justify-content-center align-items-center align-middle">
-                                            <i class="bi bi-heart-fill h3 d-block m-0 mt-1"></i>
-
+                            <div class="col p-3 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="badge-brand">@(art.CategoryName ?? "رشاقة وتغذية")</span>
+                                        <small class="text-muted">@CommonMethods.GetArabicDateTime(art.CreatedDate)</small>
+                                    </div>
+                                    <h6 class="fw-bold mb-1">
+                                        <a asp-page="/Articles/ArticleDetail" asp-route-id="@art.Id" class="text-decoration-none text-dark">@art.Title</a>
+                                    </h6>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-2">
+                                    <small class="text-muted"><i class="bi bi-clock me-1"></i>وقت القراءة @art.avgReading دقائق</small>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="javascript:void(0)" class="share-article text-muted text-decoration-none" title="مشاركة المقال"
+                                           data-url="@Url.Page("/Articles/ArticleDetail", new { id = art.Id })"
+                                           data-title="@art.Title">
+                                            <i class="bi bi-share fs-5"></i>
                                         </a>
-
-                                    }
-
-                                    else
-                                    {
-                                        List<Favorite> list = Model.Favorites.Where(p => p.ArticleId == item.Id).ToList();                                        if (list.Count == 0)
+                                        @if (art.IsFavorite == 0)
                                         {
-                                            <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                               onclick="AddFavoriteArticles('@item.Id', this)" title="أضف إلى المفضلة">
+                                            <a href="javascript:void(0)" onclick="ShowNotLoginAlert()" class="text-decoration-none" title="سجّل الدخول للإضافة إلى المفضلة">
                                                 <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                                    <i class="bx bxs-heart h4 m-0 text-dark"></i>
+                                                    <i class="bi bi-heart-fill fs-5 text-secondary"></i>
                                                 </div>
                                             </a>
                                         }
                                         else
                                         {
                                             <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                               onclick="AddFavoriteArticles('@item.Id', this)" title="إزالة من المفضلة">
+                                               onclick="AddFavoriteArticles('@art.Id', this)"
+                                               title="@(art.IsFavorite == 2 ? "إزالة من المفضلة" : "أضف إلى المفضلة")">
                                                 <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                                    <i class="bx bxs-heart h4 m-0 text-danger"></i>
+                                                    <i class="bi bi-heart-fill fs-5 @(art.IsFavorite == 2 ? "text-danger" : "text-secondary")"></i>
                                                 </div>
                                             </a>
                                         }
-
-
-                                    }
-
-
-
-
-
-
-                                }
+                                    </div>
+                                </div>
                             </div>
-
-
-
-
                         </div>
-                        <p> @CommonMethods.GetArabicDateTime(@item.CreatedDate)     </p>
-                        <p style="font-weight:bold;">
-                            <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">
-                                @item.Title
-                            </a>
-                        </p>
-
-
-
                     </div>
+                }
+            </div>
+        </div>
+    }
+</div>
 
+@await Component.InvokeAsync("MostViewedArticles")
+
+<div class="container-lg my-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center">
+            <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+            <h3 class="fw-bold mb-0 ms-2">جميع المقالات</h3>
+        </div>
+        <a asp-page="AllArticles" class="btn-brand fw-bold px-4 py-2 rounded-3 text-decoration-none">
+            عرض المزيد
+        </a>
+    </div>
+
+    <div class="row g-3" id="rowData">
+        @foreach (var item in Model.AllArticles)
+        {
+            var isFav = Model.Favorites != null && Model.Favorites.Any(p => p.ArticleId == item.Id);
+            <div class="col-12 col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="row g-0 h-100">
+                        <div class="col-4" style="min-height: 150px;">
+                            <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="d-block h-100">
+                                <img src="@item.Image" class="sideArticlesImages" alt="@item.Title" />
+                            </a>
+                        </div>
+                        <div class="col p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <span class="badge-brand">@(item.Category?.Name ?? "رشاقة وتغذية")</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="javascript:void(0)" class="share-article text-muted text-decoration-none" title="مشاركة المقال"
+                                           data-url="@Url.Page("/Articles/ArticleDetail", new { id = item.Id })"
+                                           data-title="@item.Title">
+                                            <i class="bi bi-share fs-5"></i>
+                                        </a>
+                                        @if (Model.Favorites is null)
+                                        {
+                                            <a asp-area="Identity" asp-page="/Account/Login" class="text-decoration-none btn-favorite" title="سجّل الدخول لإضافة المقال إلى المفضلة">
+                                                <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                                    <i class="bi bi-heart-fill fs-5 text-secondary"></i>
+                                                </div>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
+                                               onclick="AddFavoriteArticles('@item.Id', this)"
+                                               title="@(isFav ? "إزالة من المفضلة" : "أضف إلى المفضلة")">
+                                                <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                                    <i class="bi bi-heart-fill fs-5 @(isFav ? "text-danger" : "text-secondary")"></i>
+                                                </div>
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mb-1">@CommonMethods.GetArabicDateTime(item.CreatedDate)</small>
+                                <h6 class="fw-bold mb-0">
+                                    <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                                </h6>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-
         }
-
-
-
-
-
-
     </div>
-
-    <div class="row g-0 p-0 my-3">
-        <div class="col d-flex justify-content-end ">
-            @* onclick="fetchData();"*@
-            <a asp-page="AllArticles" class="btn btn-main">
-                <span class="spinner-grow  spinner-grow-sm d-none" role="status" aria-hidden="true"></span>
-                عرض المزيد
-            </a>
-        </div>
-    </div>
-
 </div>
-@*
 
-<img src="~/images/atricles/221474.png" class="sideArticlesImages" />
-
-<img src="~/images/atricles/224347.png" class="sideArticlesImages" />
-
-
-<img src="~/images/atricles/223603.png" class="sideArticlesImages" />
-*@
-
-
-@section Scripts{
-
-
+@section Scripts {
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
     <script src="~/jsapi/Articles/ArticlesModel.js" asp-append-version="true"></script>
-
+    <script>
+        function ShowNotLoginAlert() {
+            LiaqatiCatalog.showNotLoginAlert("يرجى منك تسجيل الدخول لإضافة المقال إلى المفضلة");
+        }
+    </script>
 }
-
-<script>
-    //let page = 1;
-    //let rowOfdata = document.getElementById('rowData');
-    //fetchData();
-    //function fetchData() {
-    //    fetch("/api/ArticlesApi/GetArticlesWithLoadMore?page=" + page + "&size=4").then(response => response.json()).then(data => { console.log(data); data.forEach(art => RenderArticles(art)) });
-    //    page++;
-    //}
-
-
-    //function RenderArticles(article) {
-    //    let col = document.createElement('div');
-    //    col.className = "col-md-6 p-2"
-    //    col.innerHTML = `<div class=""><div class="row g-0 bg-white"><div class="col-4 g-0"><img src="/images/atricles/224664" class="sideArticlesImages" /></div><div class="col p-2 m-0"><div class="d-flex justify-content-between "><div><p class="fw-bold">رشاقة وتغذية</p></div><div><img width="20" src="/images/atricles/share-button-svgrepo-com.png" /><img width="20" src="/images/atricles/heart-svgrepo-com (1).png" /></div></div><p>فبراير 18 2023</p><p style="font-weight:bold;">فوائد المغنيسيوم للتنحيف ولصحة الجسم كافة لا تُثمّن</p></div> </div>`
-    //    rowOfdata.appendChild(col);
-    //}
-
-
-    function ShowNotLoginAlert() {
-
-
-        Swal.fire({
-            text: "يرجى منك تسجيل الدحول",
-            //icon: 'warning  ',
-            showCancelButton: true,
-            confirmButtonColor: '#a566c8',
-            cancelButtonColor: '#ff7273',
-            confirmButtonText: 'تسجيل',
-            cancelButtonText: 'إلغاء'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location = "/Identity/Account/Login"
-            }
-        })
-    }
-
-    // زر المشاركة: مشاركة أصلية على الجوال، ونسخ الرابط مع تنبيه على الحاسوب
-    function showCopiedToast() {
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                text: 'تم نسخ رابط المقال',
-                icon: 'success',
-                confirmButtonColor: '#a566c8',
-                timer: 1800,
-                showConfirmButton: false
-            });
-        } else {
-            alert('تم نسخ رابط المقال');
-        }
-    }
-
-    function copyArticleLink(fullUrl) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(fullUrl).then(showCopiedToast, function () { copyViaExec(fullUrl); });
-        } else {
-            copyViaExec(fullUrl);
-        }
-    }
-
-    function copyViaExec(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (err) { console.error(err); }
-        ta.remove();
-        showCopiedToast();
-    }
-
-    document.addEventListener('click', function (e) {
-        const shareBtn = e.target.closest('.share-article');
-        if (!shareBtn) return;
-        e.preventDefault();
-        const fullUrl = new URL(shareBtn.dataset.url, window.location.origin).href;
-        const title = shareBtn.dataset.title || '';
-        if (navigator.share) {
-            navigator.share({ title: title, text: title, url: fullUrl }).catch(function () { });
-        } else {
-            copyArticleLink(fullUrl);
-        }
-    });
-</script>
-<script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-

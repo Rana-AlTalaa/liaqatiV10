@@ -25,10 +25,11 @@ namespace liaqatiV10.Pages.HealthyReicpe
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, healthyRecipe.UserId))
             {
-                HealthyRecipe = healthyRecipe;
+                return Forbid();
             }
+            HealthyRecipe = healthyRecipe;
             return Page();
         }
 
@@ -40,15 +41,17 @@ namespace liaqatiV10.Pages.HealthyReicpe
             }
 
             var healthyRecipe = await _repoHealthyRecipe.GetByIDAsync(id);
-
-            if (healthyRecipe != null)
+            if (healthyRecipe == null)
             {
-                HealthyRecipe = healthyRecipe;
-
-                await _repoHealthyRecipe.DeleteEntityAsync(healthyRecipe);
-
-
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, healthyRecipe.UserId))
+            {
+                return Forbid();
+            }
+
+            HealthyRecipe = healthyRecipe;
+            await _repoHealthyRecipe.DeleteEntityAsync(healthyRecipe);
 
             return RedirectToPage("./Index");
         }

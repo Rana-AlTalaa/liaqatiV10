@@ -1,102 +1,85 @@
 ﻿@page
 @model liaqatiV10.Pages.Orders.IndexModel
 @{
+    ViewData["Title"] = "طلباتي";
 }
 
 @section Styles{
-    <link rel="stylesheet" type="text/css" href="~/assets/css/Tables.css" asp-append-version="true">
-    <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="~/user/css/styleicart.css" rel="stylesheet" asp-append-version="true" />
 }
 
+<section class="catalog-hero" style="min-height: 240px; background-image: url('/user/images/BGCart.png');">
+    <div class="container-xl catalog-hero__inner px-3">
+        <span class="catalog-hero__eyebrow">سجل المشتريات</span>
+        <h1 class="catalog-hero__title">طلباتي</h1>
+        <p class="catalog-hero__subtitle mb-0">متابعة جميع الطلبات التي قمت بإنشائها وحالتها الحالية.</p>
+    </div>
+</section>
 
-<div style="margin-top:200px" class="table-responsive table-hover">
-    <table class="table  table-borderless" id="Tbl">
-        <thead>
-            <tr>
-                <th scope="col" width="50">
-                    <input class="form-check-input " type="checkbox" id="chk-all" value="">
-                </th>
-                <th scope="col" width="180">تاريخ الطلبية</th>
-                <th scope="col" width="180">السعر الكلي</th>
-                <th scope="col" width="180">كود الخصم</th>
-                <th scope="col" width="180">حالة الطلب</th>
-                <th scope="col" width="180"> </th>
+<div class="container-xl py-4">
+    <nav class="breadcrumb-nav py-2 mb-3" aria-label="breadcrumb">
+        <ol class="breadcrumb d-flex align-items-center mb-0">
+            <li class="breadcrumb-item">
+                <a asp-page="/Home/Index" class="text-secondary text-decoration-none">الرئيسية</a>
+            </li>
+            <li class="d-flex justify-content-center align-items-center">
+                <i class="bx bxs-chevron-left mx-1 text-secondary"></i>
+            </li>
+            <li class="breadcrumb-item active fw-bold" style="color: var(--brand-700);" aria-current="page">طلباتي</li>
+        </ol>
+    </nav>
 
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.Orders !=null)
-            {
-                @foreach (var item in Model.Orders)
-                {
-
-                    <tr>
-                        <td scope="row">
-                            <label class="d-block">
-                                <input class="checkbox_animated" type="checkbox">
-                            </label>
-                        </td>
-                        <td>@item.OrderDate</td>
-                        <td>@item.TotalPrice?.ToString("c")</td>
-                        <td>@item.DiscountCode</td>
-
-                    
-
-                        <td>
-                            <div style="max-width:150px text-center">
+    @if (Model.Orders != null && Model.Orders.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-borderless cart-table">
+                <thead>
+                    <tr class="text-center">
+                        <th>تاريخ الطلبية</th>
+                        <th>السعر الكلي</th>
+                        <th>كود الخصم</th>
+                        <th>حالة الطلب</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Orders)
+                    {
+                        <tr class="text-center bg-white">
+                            <td class="tnums">@item.OrderDate?.ToString("yyyy/MM/dd HH:mm")</td>
+                            <td class="fw-bold tnums" style="color: var(--brand-800);">@item.TotalPrice?.ToString("c")</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.DiscountCode) || item.DiscountCode == "0" ? "—" : item.DiscountCode)</td>
+                            <td>
                                 @switch (item.OrderStatus)
                                 {
                                     case 0:
-                                        <div> Completed</div>
-@*                                        <partial name="OrderStatusCases/Completed" />
-*@     
-                                                break;
+                                        <span class="badge rounded-pill px-3 py-2" style="background: var(--success-soft); color: var(--success-text);">مكتمل</span>
+                                        break;
                                     case 1:
-@*                                        <partial name="OrderStatusCases/Returned" />
-
-                        *@             <div> Returned</div>
-                                           break;
+                                        <span class="badge rounded-pill px-3 py-2" style="background: var(--danger-soft); color: var(--danger-text);">مُرجع</span>
+                                        break;
                                     case 2:
-@*                                        <partial name="OrderStatusCases/Waited" />
-*@
-                                        <div> Waited</div>
-break;
+                                        <span class="badge rounded-pill px-3 py-2" style="background: var(--warning-soft); color: var(--warning-text);">قيد الانتظار</span>
+                                        break;
+                                    default:
+                                        <span class="badge-brand">قيد المتابعة</span>
+                                        break;
                                 }
-                            </div>
-                        </td>
-
-                     
-                    </tr>
-
-                }
-
-
-            }
-            
-                else
-                {
-                    <tr>
-                        <td colspan="7">
-                            <div class="d-flex justify-content-center align-items-center flex-column">
-                                <i class="bi bi-database-fill-slash text-secondary" style="font-size:120px"></i>
-                                <p>لا يوجد بيانات</p>
-                            </div>
-                        </td>
-                    </tr>
-                }
-         
-
-        </tbody>
-      
-    </table>
-
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="card border shadow-sm mx-auto my-5 text-center p-5 bg-white" style="max-width: 520px; border-radius: var(--radius-lg, 18px);">
+            <i class="bi bi-bag-x display-3 mb-3" style="color: var(--brand-400);"></i>
+            <h4 class="fw-bold mb-2" style="color: var(--brand-800);">لا توجد طلبات حتى الآن</h4>
+            <p class="text-secondary mb-4">عند إتمام أي طلب من السلة سيظهر تفاصيله هنا مباشرة.</p>
+            <div>
+                <a asp-page="/Products/Index" class="btn-brand">تسوق الآن</a>
+            </div>
+        </div>
+    }
 </div>
-
-@section Scripts{
-    <script src="~/javascript/script.js"></script>
-    @*<script src="~/javascript/Table.js"></script>*@
-    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-
-
-}
-

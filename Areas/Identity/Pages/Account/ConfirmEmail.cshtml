@@ -1,11 +1,32 @@
 @page
 @model ConfirmEmailModel
 @{
-    ViewData["Title"] = "تأكيد البريد الإلكتروني";
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "تأكيد البريد الإلكتروني";
+    var success = Model.Succeeded;
 }
 
-<h1>@ViewData["Title"]</h1>
-@if (!string.IsNullOrEmpty(Model.StatusMessage))
+<div class="auth-head">
+    <div class="auth-icon-badge">
+        <i class="bi @(success ? "bi-check2-circle" : "bi-exclamation-triangle")"></i>
+    </div>
+    <h1 class="auth-title">@(success ? "تم تأكيد بريدك" : "تعذّر تأكيد البريد")</h1>
+    <p class="auth-subtitle">@Model.StatusMessage</p>
+</div>
+
+@if (success)
 {
-    <div class="alert alert-info" role="alert">@Model.StatusMessage</div>
+    <div class="manage-actions justify-content-center">
+        <a class="auth-submit auth-submit--inline d-inline-flex align-items-center justify-content-center text-decoration-none" asp-page="/Account/Login">تسجيل الدخول</a>
+    </div>
+    <p class="auth-footer">
+        <a class="auth-link" asp-area="" asp-page="/Home/Index">الانتقال للرئيسية</a>
+    </p>
+}
+else
+{
+    <div class="manage-actions justify-content-center">
+        <a class="auth-btn-ghost" asp-page="/Account/ResendEmailConfirmation">إرسال رابط جديد</a>
+        <a class="auth-btn-ghost" asp-page="/Account/Login">تسجيل الدخول</a>
+    </div>
 }

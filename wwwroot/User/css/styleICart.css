@@ -1,5 +1,8 @@
-﻿thead {
-    background-color: #F0EFF8;
+﻿/* تنسيق سلة المشتريات والمفضلة وفق توكنز brand.css */
+
+thead {
+    background-color: var(--brand-100, #EDE3FA);
+    color: var(--brand-900, #3F1359);
 }
 
 td {
@@ -7,97 +10,91 @@ td {
 }
 
 .cartDiv {
-    background-color: #F0EFF8;
-    border-radius: 15px;
+    background-color: var(--brand-50, #F6F1FC);
+    border: 1px solid var(--brand-200, #DAC6F5);
+    border-radius: var(--radius-md, 12px);
+}
+
+.btn-increase-quantity,
+.btn-decrease-quantity {
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-increase-quantity {
-    background-color: #CBC6EC;
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    -ms-border-radius: 50%;
-    -o-border-radius: 50%;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    display: block;
+    background-color: var(--brand-600, #8E3AB8);
+    color: #fff;
 }
 
-.btn-complete-pay {
-    background-color: #CBC6EC;
-    -o-border-radius: 10px;
-    -webkit-border-radius: 10px;
-    -moz-border-radius: 10px;
-    -ms-border-radius: 10px;
-    border-radius: 10px;
+.btn-increase-quantity:hover {
+    background-color: var(--brand-700, #7E2FA5);
 }
 
 .btn-decrease-quantity {
-    background-color: #F0EFF8;
-    -o-border-radius: 50%;
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    -ms-border-radius: 50%;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    display: block;
+    background-color: var(--brand-100, #EDE3FA);
+    color: var(--brand-800, #632189);
 }
 
-* {
-    font-family: Almarai;
+.btn-decrease-quantity:hover {
+    background-color: var(--brand-200, #DAC6F5);
+}
+
+.btn-complete-pay {
+    background-color: var(--brand-600, #8E3AB8);
+    color: #fff;
+    border-radius: var(--radius-pill, 999px);
+    box-shadow: var(--shadow-btn, 0 4px 14px rgba(142, 58, 184, 0.28));
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-complete-pay:hover {
+    background-color: var(--brand-700, #7E2FA5);
+    transform: translateY(-1px);
 }
 
 .imgHeader {
-    background-image: url('/user/images/BGCart.png');
+    background-image: linear-gradient(135deg, rgba(63, 19, 89, 0.78), rgba(17, 24, 39, 0.6)), url('/user/images/BGCart.png');
     background-repeat: no-repeat;
     background-size: cover;
     width: 100%;
-    height: 100%;
     background-attachment: scroll;
     background-position: center;
 }
 
 table.cart-table {
     border-collapse: separate;
-    border-spacing: 0 15px;
+    border-spacing: 0 12px;
 }
 
 .cart-table th,
 .cart-table td {
-    border-top: 2px solid #f3f3f3 !important;
-    border-bottom: 2px solid #f3f3f3 !important;
-    width: 150px;
+    border-top: 1px solid var(--gray-200, #E5E7EB) !important;
+    border-bottom: 1px solid var(--gray-200, #E5E7EB) !important;
     text-align: center;
-    padding: 5px;
-}
-
-.cart-table th {
-    padding: 10px;
+    padding: 12px 10px;
 }
 
 .cart-table td:first-child {
-    border-right: 2px solid #f3f3f3 !important;
-    border-top-right-radius: 10px !important;
-    border-bottom-right-radius: 10px !important;
+    border-inline-start: 1px solid var(--gray-200, #E5E7EB) !important;
+    border-start-start-radius: var(--radius-md, 12px) !important;
+    border-end-start-radius: var(--radius-md, 12px) !important;
 }
 
 .cart-table td:last-child {
-    border-left: 2px solid #f3f3f3 !important;
-    border-top-left-radius: 10px !important;
-    border-bottom-left-radius: 10px !important;
+    border-inline-end: 1px solid var(--gray-200, #E5E7EB) !important;
+    border-start-end-radius: var(--radius-md, 12px) !important;
+    border-end-end-radius: var(--radius-md, 12px) !important;
 }
-
-h2 {
-    color: #4287f5;
-}
-/* .breadcrumb-nav {
-    --bs-breadcrumb-divider: url("");
-  } */
 
 .btn-delete-from-cart {
-    top: 10px;
-    left: 10px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 .text-small {

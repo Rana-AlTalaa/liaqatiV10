@@ -1,32 +1,6 @@
-﻿
-async function countHealthyMeal(id, week, day) {
-
-
-    let result;
-    try {
-        const response = await fetch(`/api/MealPlanApi/CountExersie?id=${id}&week=${week}&day=${day}`, {
-            method: "GET",
-        });
-
-
-        if (response.status === 200) {
-            result = await response.json();
-
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
-    } catch (err) {
-        console.error(err);
-    }
-    // selectElement.innerHTML = "";
-
-    return result;
-
-
-
-
-
-
+﻿async function countHealthyMeal(id, week, day) {
+    return await LiaqatiCatalog.fetchJson(
+        `/api/MealPlanApi/CountExersie?id=${encodeURIComponent(id)}&week=${encodeURIComponent(week)}&day=${encodeURIComponent(day)}`,
+        { method: "GET" }
+    );
 }

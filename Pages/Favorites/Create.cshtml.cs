@@ -1,7 +1,5 @@
-namespace liaqatiV10.Areas.Admin.Pages.Favorites
+namespace liaqatiV10.Pages.Favorites
 {
-
-
     public class CreateModel : PageModel
     {
         readonly IRepoFavorite _repoFavorite;
@@ -9,58 +7,36 @@ namespace liaqatiV10.Areas.Admin.Pages.Favorites
         public CreateModel(IRepoFavorite repoFavorite)
         {
             _repoFavorite = repoFavorite;
-
         }
 
         [BindProperty(SupportsGet = true)]
-        public Favorite favorite { get; set; }
-
-
+        public Favorite favorite { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
-        public string returnUrl { get; set; }
+        public string? returnUrl { get; set; }
 
         public void OnGet()
         {
         }
 
-
         public async Task<IActionResult> OnPost()
         {
-            //if(ModelState.IsValid)
-            //{
-            //    return NotFound();
-            //}
-
-
-
             var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-
-            if (userid is null)
+            if (string.IsNullOrEmpty(userid))
             {
-                RedirectToPage("./identity/account/login"); ;
+                return Challenge();
             }
-
-
 
             favorite.Id = CommonMethods.Id_Guid();
             favorite.UserId = userid;
 
-
-
             await _repoFavorite.AddEntityAsync(favorite);
 
-            returnUrl ??= Url.Content("~/");
-
-
-
-
-
+            if (string.IsNullOrEmpty(returnUrl) || !Url.IsLocalUrl(returnUrl))
+            {
+                returnUrl = Url.Content("~/");
+            }
             return LocalRedirect(returnUrl);
         }
-
-
-
     }
 }

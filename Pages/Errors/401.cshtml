@@ -9,64 +9,52 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>401 - يتطلب تسجيل الدخول | لياقتي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.rtl.min.css" asp-append-version="true" />
-
+    <link rel="stylesheet" href="~/node_modules/bootstrap-icons/font/bootstrap-icons.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
     <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap");
-
-        * {
-            
+        body {
+            background-color: var(--gray-50);
+            font-family: var(--font-sans);
         }
 
-        .cardError403 {
-            background-color: #f3f2f8;
-        }
-
-        .con_image {
-            background-image: url('/Images/Error/401two.png');
-            background-size: cover;
-            background-repeat: no-repeat;
-            height: 600px !important;
+        .error-card {
+            background-color: var(--brand-50);
+            border: 1px solid var(--brand-200);
         }
     </style>
-
 </head>
 <body>
-    <div class="container con_image min-vh-100">
-        <div class="row g-0 position-relative min-vh-100 d-flex p-4 justify-content-start align-items-center">
-            <div class="col-md-6 col-lg-5  position-relative p-5 cardError403 rounded-5">
-                <img src="~/images/error/401.png" style="opacity:.2" class="img-fluid" />
-                <div class="position-absolute top-0 start-0  d-flex flex-column justify-content-start align-items-center">
-                    <h1 class="text-center mt-4 text-danger">!! توقف</h1>
-                    <h3 class="text-center mt-4">أين تذهب, لرؤية هذه لصفحة عليك تسجيل الدخول أولاً</h3>
-                    <a style="background-color: #e5c362;"
-                       class="btn p-2 w-50 text-white fw-bold my-3 mediaBtn"
-                       asp-area="Identity" asp-page="/Account/Login">
-                        تسجيل الدخول
-                    </a>
-
-                    <a style="background-color: var(--primary-footer);"
-                       class="btn w-50 py-2 text-white fw-bold my d-inline-block mediaBtn"
-                       asp-area="Identity" asp-page="/Account/SignUp">
-                        حساب جديد
-
-                    </a>
+    <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+        <div class="row g-4 align-items-center justify-content-center w-100">
+            <div class="col-md-6 col-lg-5">
+                <div class="error-card rounded-4 shadow-sm p-4 p-md-5 text-center position-relative overflow-hidden">
+                    <span class="badge-brand mb-3">رمز الحالة 401</span>
+                    <h1 class="fw-bold text-dark mb-3">يتطلب تسجيل الدخول</h1>
+                    <p class="text-muted mb-4">للوصول إلى هذه الصفحة والاستفادة من خدمات لياقتي، يرجى تسجيل الدخول أولاً أو إنشاء حساب جديد.</p>
+                    <div class="d-grid gap-2 col-sm-9 mx-auto">
+                        <a class="btn-brand fw-bold py-2 rounded-3 text-decoration-none"
+                           asp-area="Identity" asp-page="/Account/Login">
+                            <i class="bi bi-box-arrow-in-left me-1"></i>تسجيل الدخول
+                        </a>
+                        <a class="btn-brand-outline fw-bold py-2 rounded-3 text-decoration-none"
+                           asp-area="Identity" asp-page="/Account/SignUp">
+                            <i class="bi bi-person-plus me-1"></i>إنشاء حساب جديد
+                        </a>
+                        <a class="text-muted small mt-2 text-decoration-none" asp-page="/Home/Index">
+                            العودة إلى الصفحة الرئيسية
+                        </a>
+                    </div>
                 </div>
-
             </div>
-            <div class="col-md-6 d-flex ali justify-content-start">
-                <img class="img-fluid" style="max-height:700px"
-                     src="~/Images/Error/صورة 401.png"
-                     alt=""
-                     srcset="" />
+            <div class="col-md-6 col-lg-5 text-center">
+                <img class="img-fluid" style="max-height:460px" src="~/Images/Error/صورة 401.png" alt="تسجيل الدخول مطلوب" />
             </div>
         </div>
     </div>
-
-
-
-
-
 </body>
 </html>

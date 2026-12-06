@@ -68,108 +68,81 @@
 
 
 
-        public async Task<bool> DeleteByExerIdAsync(string EntityId)
+        private async Task<bool> DeleteMatchingAsync(System.Linq.Expressions.Expression<Func<Favorite, bool>> predicate)
         {
-            if (EntityId != null)
-            {
-                Favorite? favorite = await _context.TblFavorite.FirstOrDefaultAsync(a => a.ExerciseId == EntityId);
-
-                if (favorite != null)
-                {
-                    _context.TblFavorite.Remove(favorite);
-                    await SaveAsync();
-                    return true;
-                }
-
-                return false;
-            }
-            else
+            Favorite? favorite = await _context.TblFavorite.FirstOrDefaultAsync(predicate);
+            if (favorite == null)
             {
                 return false;
             }
-        }
 
-
-        public async Task<bool> DeleteByHealIdAsync(string EntityId)
-        {
-            if (EntityId != null)
-            {
-                Favorite? favorite = await _context.TblFavorite.FirstOrDefaultAsync(a => a.HealthyRecipeId == EntityId);
-
-                if (favorite != null)
-                {
-                    _context.TblFavorite.Remove(favorite);
-                    await SaveAsync();
-                    return true;
-                }
-
-                return false;
-            }
-            else
-            {
-                return false;
-            }
-        }
-       // a57f446b-5ffa-4538-afb1-a8ffe040b081
-        public async Task<bool> DeleteBySerIdAsync(string EntityId)
-        {
-            if (EntityId != null)
-            {
-                Favorite? favorite = await _context.TblFavorite.FirstOrDefaultAsync(a => a.ServicesId == EntityId);
-
-                if (favorite != null)
-                {
-                    _context.TblFavorite.Remove(favorite);
-                    await SaveAsync();
-                    return true;
-                }
-
-                return false;
-
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-        public async Task<bool> DeleteByArticalIdAsync(string EntityId)
-        {
-            if (EntityId != null)
-            {
-                Favorite? favorite = await _context.TblFavorite.FirstOrDefaultAsync(a => a.ArticleId == EntityId);
-
-                if (favorite != null)
-                {
-                    _context.TblFavorite.Remove(favorite);
-                    await SaveAsync();
-                    return true;
-                }
-
-                return false;
-
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-
-
-
-        public async Task<bool> DeleteFavoriteAsync(string id)
-        {
-          
-
-            await   DeleteBySerIdAsync(id);
-            await DeleteByExerIdAsync(id);
-            await DeleteByHealIdAsync(id);
-            await DeleteByArticalIdAsync(id);
-
-
+            _context.TblFavorite.Remove(favorite);
+            await SaveAsync();
             return true;
+        }
 
+        public Task<bool> DeleteByExerIdAsync(string EntityId, string? userId = null)
+        {
+            if (string.IsNullOrEmpty(EntityId)) return Task.FromResult(false);
+            return DeleteMatchingAsync(a => a.ExerciseId == EntityId && (userId == null || a.UserId == userId));
+        }
+
+        public Task<bool> DeleteByHealIdAsync(string EntityId, string? userId = null)
+        {
+            if (string.IsNullOrEmpty(EntityId)) return Task.FromResult(false);
+            return DeleteMatchingAsync(a => a.HealthyRecipeId == EntityId && (userId == null || a.UserId == userId));
+        }
+
+        public Task<bool> DeleteBySerIdAsync(string EntityId, string? userId = null)
+        {
+            if (string.IsNullOrEmpty(EntityId)) return Task.FromResult(false);
+            return DeleteMatchingAsync(a => a.ServicesId == EntityId && (userId == null || a.UserId == userId));
+        }
+
+        public Task<bool> DeleteByArticalIdAsync(string EntityId, string? userId = null)
+        {
+            if (string.IsNullOrEmpty(EntityId)) return Task.FromResult(false);
+            return DeleteMatchingAsync(a => a.ArticleId == EntityId && (userId == null || a.UserId == userId));
+        }
+
+        public async Task<bool> DeleteFavoriteAsync(string id, string? userId = null)
+        {
+            bool deleted = false;
+            deleted |= await DeleteBySerIdAsync(id, userId);
+            deleted |= await DeleteByExerIdAsync(id, userId);
+            deleted |= await DeleteByHealIdAsync(id, userId);
+            deleted |= await DeleteByArticalIdAsync(id, userId);
+            return deleted;
+        }
+
+        public async Task<string> ToggleUserFavoriteAsync(
+            string userId,
+            string entityId,
+            string type,
+            System.Linq.Expressions.Expression<Func<Favorite, bool>> matchByEntity,
+            Action<Favorite> assignForeignKey)
+        {
+            var existing = await _context.TblFavorite
+                .Where(f => f.UserId == userId)
+                .FirstOrDefaultAsync(matchByEntity);
+
+            if (existing != null)
+            {
+                _context.TblFavorite.Remove(existing);
+                await SaveAsync();
+                return "false";
+            }
+
+            var favorite = new Favorite
+            {
+                Id = CommonMethods.Id_Guid(),
+                UserId = userId,
+                Type = type
+            };
+            assignForeignKey(favorite);
+            await _context.TblFavorite.AddAsync(favorite);
+            await SaveAsync();
+            return "true";
         }
 
 

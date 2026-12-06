@@ -1,11 +1,15 @@
-﻿namespace liaqatiV10.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class ProductApiController : ControllerBase
     {
-        readonly LiaqatiDBContext _context;
-        readonly IRepoProducts _repository;
+        private readonly LiaqatiDBContext _context;
+        private readonly IRepoProducts _repository;
+
         public ProductApiController(LiaqatiDBContext context, IRepoProducts repository)
         {
             _context = context;
@@ -13,182 +17,145 @@
         }
 
         [HttpGet("AllProduct")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<Product>>> GetAllProduct()
         {
-
-            return Ok(await _context.TblProducts.ToArrayAsync());
+            return Ok(await _context.TblProducts.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetProductsById/{id}")]
-        public async Task<ActionResult<List<Product>>> GetProductsById(string id)
+        [AllowAnonymous]
+        public async Task<ActionResult<Product>> GetProductsById(string id)
         {
-
-            return Ok(await _context.TblProducts.FindAsync(id));
+            var product = await _context.TblProducts.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+            if (product == null) return NotFound();
+            return Ok(product);
         }
 
         [HttpGet("GetProductsByCatId/{id}")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<Product>>> GetProductsByCatId(string id)
         {
-            List<Product> list = _context.TblProducts.ToList();
-            try
-            {
-                list = list.Where(x => x.Services.CategoryId == id).ToList();
-
-            }
-            catch (Exception ex)
-            {
-                return Ok(new { message = ex.Message });
-            }
+            var list = await _context.TblProducts
+                .Include(p => p.Services)
+                .AsNoTracking()
+                .Where(x => x.Services != null && x.Services.CategoryId == id)
+                .ToListAsync();
             return Ok(list);
         }
 
-
         [HttpGet("LatesProducts")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<Product>>> LatesProducts()
         {
-
-            return Ok(await _context.TblProducts.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblProducts.AsNoTracking().OrderByDescending(x => x.Id).ToListAsync());
         }
 
         [HttpPost]
         public async Task<ActionResult<Product>> AddProducts([FromForm] Product Products)
         {
+            Products.Id = string.IsNullOrWhiteSpace(Products.Id) ? CommonMethods.Id_Guid() : Products.Id;
             await _context.TblProducts.AddAsync(Products);
             try
             {
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ المنتج." });
             }
             return Ok(Products);
-
         }
 
         [HttpDelete("Delete/{id}")]
-        public async Task<ActionResult<Product>> DeleteProducts(int id)
+        public async Task<ActionResult<Product>> DeleteProducts(string id)
         {
-            var item = _context.TblProducts.Find(id);
-
+            var item = await _context.TblProducts.Include(p => p.Services).FirstOrDefaultAsync(p => p.Id == id);
             if (item == null)
             {
                 return NotFound();
             }
+            if (!AdminAccess.CanManage(User, item.Services?.UserId))
+            {
+                return Forbid();
+            }
             try
             {
                 _context.TblProducts.Remove(item);
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف المنتج." });
             }
-            return Ok();
+            return Ok(item);
         }
 
-        [HttpDelete("{DeleteToList}")]
+        [HttpDelete("DeleteToList")]
         public async Task<ActionResult<List<Product>>> DeleteMultiProducts([FromForm] string[] ids)
         {
             var plist = new List<Product>();
             foreach (var id in ids)
             {
-                var Products = _context.TblProducts.Find(id);
-                if (Products == null)
+                var product = await _context.TblProducts.Include(p => p.Services).FirstOrDefaultAsync(p => p.Id == id);
+                if (product == null)
                 {
                     return NotFound();
                 }
-                else
+                if (!AdminAccess.CanManage(User, product.Services?.UserId))
                 {
-                    plist.Add(Products);
+                    return Forbid();
                 }
+                plist.Add(product);
             }
             try
             {
                 _context.TblProducts.RemoveRange(plist);
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف المنتجات المحددة." });
             }
             return Ok(plist);
-
         }
+
         [HttpPut("EditProducts/{id}")]
-        public async Task<ActionResult<Product>> EditProducts(int id, Product Products)
+        public async Task<ActionResult<Product>> EditProducts(string id, Product Products)
         {
-            if (_context.TblProducts.Find(id) == null)
+            var existing = await _context.TblProducts.AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => new { p.Id, OwnerId = p.Services != null ? p.Services.UserId : null })
+                .FirstOrDefaultAsync();
+            if (existing == null)
             {
-                return BadRequest();
+                return NotFound();
             }
-            //  _context.Product.Update(product);
+            if (!AdminAccess.CanManage(User, existing.OwnerId))
+            {
+                return Forbid();
+            }
+
+            Products.Id = id;
             _context.Entry(Products).State = EntityState.Modified;
             try
             {
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر تعديل المنتج." });
             }
-            return Ok();
+            return Ok(Products);
         }
+
         [HttpPost]
         [Route("SearchForProduct")]
+        [AllowAnonymous]
         public async Task<ActionResult> SearchForProduct([FromBody] ProductQueryParamters Parameters)
         {
             QueryPageResult<ProductVM> queryPageResult = await _repository.SearchProductVM(Parameters);
             return Ok(queryPageResult);
-
         }
-        /*   IQueryable<Product> products = _context.TblProducts;
-
-            if (Parameters.CategoryId != null)
-            {
-                products = products.Where(p => p.Services.CategoryId == Parameters.CategoryId);
-            }
-
-            if (Parameters.MinPrice != null)
-            {
-                products = products.Where(p => p.Services.Price >= Parameters.MinPrice);
-            }
-
-            if (Parameters.MaxPrice != null)
-            {
-                products = products.Where(p => p.Services.Price <= Parameters.MaxPrice);
-            }
-
-            if (!string.IsNullOrEmpty(Parameters.SearchTearm))
-            {
-                products = products.Where(p =>
-                    p.Services.LinkName.ToLower().Contains(Parameters.SearchTearm.ToLower())
-                 );
-            }
-
-            if (!string.IsNullOrEmpty(Parameters.Tilte))
-            {
-                products = products.Where(p => p.Services.LinkName.ToLower() == Parameters.Tilte.ToLower());
-            }
-
-            if (!string.IsNullOrEmpty(Parameters.SortBy))
-            {
-                if (Parameters.SortBy.Equals("MinPrice", StringComparison.OrdinalIgnoreCase))
-                {
-                    products = products.OrderBy(p => p.Services.Price);
-
-                }
-                else if (Parameters.SortBy.Equals("MaxPrice", StringComparison.OrdinalIgnoreCase))
-                {
-                    products = products.OrderByDescending(p => p.Services.Price);
-
-                }
-            }
-            QueryPageResult<Product> queryPageResult = CommonMethods.GetPageResult(products, Parameters);
-*/
-
     }
 }

@@ -1,20 +1,20 @@
-﻿<div class="modal fade" id="modalConfirmation" tabindex="-1" aria-labelledby="modalConfirmation" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">تأكيد الجذف</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+﻿<div class="modal fade" id="modalConfirmation" tabindex="-1" aria-labelledby="modalConfirmationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header border-0" style="background-color: var(--brand-50); border-radius: 16px 16px 0 0;">
+                <h1 class="modal-title fs-5 fw-bold" id="modalConfirmationLabel" style="color: var(--brand-800);">تأكيد الحذف</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
             </div>
             <div class="modal-body">
                 <p class="confirm-massage"></p>
                 <div class="mb-3">
-                    <label for="confirmText" class="fw-normal">اكتب <strong>تأكيد</strong> للمضي قدمًا في الطلب:</label>
+                    <label for="confirmText" class="fw-normal mb-2">اكتب <strong>تأكيد</strong> للمضي قدمًا في الطلب:</label>
                     <input type="text" class="form-control" placeholder="تأكيد" id="confirmText">
                 </div>
             </div>
-            <div class="modal-footer d-flex justify-content-between">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
-                <button type="button" class="btn btn-primary" id="BtnConfirmDelete" disabled>حذف</button>
+            <div class="modal-footer border-0 d-flex justify-content-between">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-danger fw-bold" id="BtnConfirmDelete" disabled>حذف</button>
             </div>
         </div>
     </div>

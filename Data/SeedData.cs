@@ -4,478 +4,130 @@
     {
         public static async Task SeedAsync(IApplicationBuilder applicationBuilder)
         {
-
             using var scope = applicationBuilder.ApplicationServices.CreateScope();
-            LiaqatiDBContext liaqatiDBContext = scope.ServiceProvider.GetRequiredService<LiaqatiDBContext>();
-            UserManager<User>? userManager = scope.ServiceProvider?.GetService<UserManager<User>>();
-            //var migrations = liaqatiDBContext.Database.GetPendingMigrations();
-            //if (migrations.Any())
-            // liaqatiDBContext.Database.Migrate();
-            //if (!liaqatiDBContext.TblSportsProgram.Any())
-            //{
-            //    await liaqatiDBContext.TblSportsProgram.AddRangeAsync(Database.GetListOfSportsProgram());
-            //}
+            UserManager<User>? userManager = scope.ServiceProvider.GetService<UserManager<User>>();
+
+            IConfiguration configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            ILogger logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SeedData");
 
             if (userManager != null)
-                await SeedUsers(userManager);
-
-            //if (!await liaqatiDBContext.TblServices.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblServices.AddRangeAsync(Database.GetListOfOServies());
-            //}
-            //if (!await liaqatiDBContext.TblSportsProgram.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblSportsProgram.AddRangeAsync(Database.GetListOfSportsProgram());
-            //} 
-            //if (!await liaqatiDBContext.TblServices.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblServices.AddRangeAsync(Database.GetListOfOServies());
-            //}
-            //if (!await liaqatiDBContext.TblSportsProgram.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblSportsProgram.AddRangeAsync(Database.GetListOfSportsProgram());
-            //}
-            //if (!await liaqatiDBContext.TblProducts.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblProducts.AddRangeAsync(Database.GetListOfProducts());
-            //}
-            //if (!await liaqatiDBContext.TblOrder.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblOrder.AddRangeAsync(Database.GetListOfOrders());
-            //}
-            //if (!await liaqatiDBContext.TblCategory.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblCategory.AddRangeAsync(Database.GetListOfCategories());
-            //}
-            //if (!await liaqatiDBContext.TblMealPlans.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblMealPlans.AddRangeAsync(Database.GetListOfMealPlan());
-            //}
-            //if (!await liaqatiDBContext.TblOrder_Details.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblOrder_Details.AddRangeAsync(Database.GetListOfOrdersDetails());
-            //}
-            //if (!await liaqatiDBContext.TblTracking.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblTracking.AddRangeAsync(Database.GetListOfTracking());
-            //}
-            //if (!await liaqatiDBContext.TblExercises.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblExercises.AddRangeAsync(Database.GetListOfExercise());
-            //}
-            //if (!await liaqatiDBContext.TblExercies_program.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblExercies_program.AddRangeAsync(Database.GetListOfExerciesprogram());
-            //}
-            //if (!await liaqatiDBContext.TblHealthyRecipe.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblHealthyRecipe.AddRangeAsync(Database.GetListHealthyRecipe().Concat(Database.GetListHealthyRecipe2()));
-            //}
-            //if (!await liaqatiDBContext.TblFiles.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblFiles.AddRangeAsync(Database.GetListFiles());
-            //}
-            //if (!await liaqatiDBContext.TblArticles.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblArticles.AddRangeAsync(Database.GetListOfArticle());
-            //}
-            //if (!await liaqatiDBContext.TblNotification.AnyAsync())
-            //{
-            //    await liaqatiDBContext.TblNotification.AddRangeAsync(Database.GetListOfNotifications());
-            //}
-            try
             {
-                await liaqatiDBContext.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-
-                throw;
+                await SeedUsers(userManager, configuration, logger);
             }
         }
-        private static async Task SeedUsers(UserManager<User> userManager)
+
+        private static async Task SeedUsers(UserManager<User> userManager, IConfiguration configuration, ILogger logger)
         {
-            if (await userManager.FindByNameAsync("admin@website.com") == null)
+            // لا كلمات مرور ثابتة في الكود: تُقرأ من Seed:Password / Seed:AdminPassword
+            string? seedPassword = configuration["Seed:Password"];
+            if (string.IsNullOrWhiteSpace(seedPassword))
             {
-                var Admin = new User
-                {
-                    Photo = "/Images/Experts/m7.png",
-                    UserName = "admin@website.com",
-                    Email = "admin@website.com",
-                    Fname = "مدير",
-                    Lname = "لياقتي",
-                    Specialization = "إدارة لياقتي"
-                };
-                var result = await userManager.CreateAsync(Admin, "Admin123@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Admin, "true"),
-                        new Claim("FirstName", Admin.Fname),
-                        new Claim("Image", Admin.Photo),
-                        new Claim("LastName", Admin.Lname),
-                        new Claim("Specialization", Admin.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Admin, claims);
-
-                }
-            }
-            if (await userManager.FindByNameAsync("Expert1") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m2.jpg",
-                    UserName = "mohammed.sal2003@gmail.com",
-                    Email = "mohammed.sal2003@gmail.com",
-                    Fname = "محمد",
-                    Lname = "سلامة",
-                    Specialization = "مدرب لياقة "
-
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert1231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-            if (await userManager.FindByNameAsync("Expert2") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m1.png",
-                    UserName = "expert2@website.com",
-                    Email = "expert2@website.com",
-                    Fname = "خالد",
-                    Lname = "ياسين",
-                    Specialization = "مدرب لياقة "
-
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert2231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-            if (await userManager.FindByNameAsync("Expert3") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m3.jpg",
-                    UserName = "expert3@website.com",
-                    Email = "expert3@website.com",
-                    Fname = "عمر",
-                    Lname = "حمد",
-                    Specialization = "مدرب قوة "
-
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
+                logger.LogWarning("لم تُضبط كلمة مرور البيانات الأولية (Seed:Password) — تم تخطي إنشاء حسابات seed.");
+                return;
             }
 
-            if (await userManager.FindByNameAsync("Expert4") == null)
+            string? adminPassword = configuration["Seed:AdminPassword"];
+            if (string.IsNullOrWhiteSpace(adminPassword))
             {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m4.jpg",
-                    UserName = "expert4@website.com",
-                    Email = "expert4@website.com",
-                    Fname = "ياسر",
-                    Lname = "احمد",
-                    Specialization = "مدرب كارديو "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-                }
+                adminPassword = seedPassword;
             }
 
+            await EnsureSeedUserAsync(userManager, logger,
+                email: "admin@website.com", password: adminPassword,
+                fname: "مدير", lname: "لياقتي", specialization: "إدارة لياقتي",
+                photo: "/Images/Experts/m7.png", roleClaimType: Database.Admin);
 
-            if (await userManager.FindByNameAsync("Expert5") == null)
+            var experts = new (string Email, string Fname, string Lname, string Specialization, string Photo)[]
             {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m5.png",
-                    UserName = "expert5@website.com",
-                    Email = "expert5@website.com",
-                    Fname = "حمزة",
-                    Lname = "ياسر",
-                    Specialization = "مدرب لياقة "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-                }
+                ("mohammed.sal2003@gmail.com", "محمد", "سلامة", "مدرب لياقة", "/Images/Experts/m2.jpg"),
+                ("expert2@website.com", "خالد", "ياسين", "مدرب لياقة", "/Images/Experts/m1.png"),
+                ("expert3@website.com", "عمر", "حمد", "مدرب قوة", "/Images/Experts/m3.jpg"),
+                ("expert4@website.com", "ياسر", "احمد", "مدرب كارديو", "/Images/Experts/m4.jpg"),
+                ("expert5@website.com", "حمزة", "ياسر", "مدرب لياقة", "/Images/Experts/m5.png"),
+                ("expert6@website.com", "ابراهيم", "رامي", "اخصائي تغذية", "/Images/Experts/m6.png"),
+                ("expert7@website.com", "يسرا", "مهدي", "مدرب كارديو", "/Images/Experts/w1.jpg"),
+                ("expert8@website.com", "ملك", "ابو رامي", "مدرب لياقة", "/Images/Experts/w2.jpg"),
+                ("expert9@website.com", "ملك", "الطيبي", "مدرب قوة", "/Images/Experts/w3.png"),
+                ("expert10@website.com", "ريهام", "البردويل", "مدرب كارديو", "/Images/Experts/w4.jpg"),
+                ("expert11@website.com", "فرح", "الحلبي", "اخصائي تغذية", "/Images/Experts/w5.jpg"),
+                ("expert12@website.com", "ندئ", "محسن", "اخصائي تغذية", "/Images/Experts/womanDefault.jfif"),
+                ("expert13@website.com", "عبيدة", "احمد", "مدرب لياقة", "/Images/Experts/ManDefault.jfif"),
+            };
+
+            foreach (var expert in experts)
+            {
+                await EnsureSeedUserAsync(userManager, logger,
+                    email: expert.Email, password: seedPassword,
+                    fname: expert.Fname, lname: expert.Lname,
+                    specialization: expert.Specialization, photo: expert.Photo,
+                    roleClaimType: Database.Expert);
             }
 
-            if (await userManager.FindByNameAsync("Expert6") == null)
+            if (await userManager.FindByEmailAsync("user@example.com") == null)
             {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/m6.png",
-                    UserName = "expert56website.com",
-                    Email = "expert6@website.com",
-                    Fname = "ابراهيم",
-                    Lname = "رامي",
-                    Specialization = " اخصائي تغذية "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert7") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/w1.jpg",
-                    UserName = "expert7@website.com",
-                    Email = "expert7@website.com",
-                    Fname = "يسرا",
-                    Lname = "مهدي",
-                    Specialization = "مدرب كارديو "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert8") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/w2.jpg",
-                    UserName = "expert8@website.com",
-                    Email = "expert8@website.com",
-                    Fname = "ملك",
-                    Lname = "ابو رامي",
-                    Specialization = "مدرب لياقة "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert9") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/w3.png",
-                    UserName = "expert9@website.com",
-                    Email = "expert9@website.com",
-                    Fname = "ملك",
-                    Lname = "الطيبي",
-                    Specialization = "مدرب قوة "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert10") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/w4.jpg",
-                    UserName = "expert10@website.com",
-                    Email = "expert10@website.com",
-                    Fname = "ريهام",
-                    Lname = "البردويل",
-                    Specialization = "مدرب كارديو "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert11") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/w5.jpg",
-                    UserName = "expert11@website.com",
-                    Email = "expert11@website.com",
-                    Fname = "فرح",
-                    Lname = "الحلبي",
-                    Specialization = "  اخصائي تغذية"
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert12") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/womanDefault.jfif",
-                    UserName = "expert12@website.com",
-                    Email = "expert12@website.com",
-                    Fname = "ندئ",
-                    Lname = "محسن",
-                    Specialization = " اخصائي تغذية  "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            if (await userManager.FindByNameAsync("Expert13") == null)
-            {
-                var Expert = new User
-                {
-                    Photo = "/Images/Experts/ManDefault.jfif",
-                    UserName = "expert13@website.com",
-                    Email = "expert13@website.com",
-                    Fname = "عبيدة",
-                    Lname = "احمد",
-                    Specialization = "مدرب لياقة "
-                };
-                var result = await userManager.CreateAsync(Expert, "Expert3231@");
-                if (result.Succeeded)
-                {
-                    List<Claim> claims = new() {
-                                            new Claim(Database.Expert, "true"),
-                        new Claim("FirstName", Expert.Fname),
-                        new Claim("Image", Expert.Photo),
-                        new Claim("LastName", Expert.Lname),
-                        new Claim("Specialization", Expert.Specialization)
-                    };
-                    await userManager.AddClaimsAsync(Expert, claims);
-
-                }
-            }
-
-            // المستخدم التجريبي user@example.com (كان سابقًا داخل HasData في
-            // SeedingDataOnModelCreating — نُقل إلى هنا لأن PasswordHasher يولّد
-            // salt عشوائي يجعل الموديل يتغيّر مع كل بناء ويُسقط PendingModelChangesWarning)
-            if (await userManager.FindByNameAsync("user@example.com") == null)
-            {
-                var DemoUser = new User
+                var demoUser = new User
                 {
                     Fname = "عمر",
                     Lname = "حمد",
                     Email = "user@example.com",
                     UserName = "user@example.com",
-                    PhoneNumber = "+111111111111",
+                    PhoneNumber = "0590000000",
                     EmailConfirmed = true,
                     PhoneNumberConfirmed = true
                 };
-                await userManager.CreateAsync(DemoUser, "secret");
+                var demoResult = await userManager.CreateAsync(demoUser, seedPassword);
+                if (!demoResult.Succeeded)
+                {
+                    logger.LogError("تعذّر إنشاء الحساب التجريبي {Email}: {Errors}",
+                        demoUser.Email, string.Join(", ", demoResult.Errors.Select(e => e.Description)));
+                }
             }
         }
 
+        private static async Task EnsureSeedUserAsync(
+            UserManager<User> userManager,
+            ILogger logger,
+            string email,
+            string password,
+            string fname,
+            string lname,
+            string specialization,
+            string photo,
+            string roleClaimType)
+        {
+            if (await userManager.FindByEmailAsync(email) != null ||
+                await userManager.FindByNameAsync(email) != null)
+            {
+                return;
+            }
 
+            var user = new User
+            {
+                Photo = photo,
+                UserName = email,
+                Email = email,
+                Fname = fname,
+                Lname = lname,
+                Specialization = specialization
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                logger.LogError("تعذّر إنشاء حساب البذر {Email}: {Errors}",
+                    email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                return;
+            }
+
+            List<Claim> claims = new()
+            {
+                new Claim(roleClaimType, "true"),
+                new Claim("FirstName", user.Fname),
+                new Claim("Image", user.Photo),
+                new Claim("LastName", user.Lname),
+                new Claim("Specialization", user.Specialization)
+            };
+            await userManager.AddClaimsAsync(user, claims);
+        }
     }
 }

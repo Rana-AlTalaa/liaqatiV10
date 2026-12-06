@@ -9,59 +9,53 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-          integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ"
-          crossorigin="anonymous" />
+    <title>403 - غير مصرح بالوصول | لياقتي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.rtl.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/node_modules/bootstrap-icons/font/bootstrap-icons.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+    <style>
+        body {
+            background-color: var(--gray-50);
+            font-family: var(--font-sans);
+        }
 
+        .error-card {
+            background-color: var(--brand-50);
+            border: 1px solid var(--brand-200);
+        }
+    </style>
 </head>
 <body>
-    <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap");
-
-        * {
-            
-        }
-
-        .cardError403 {
-            background-color: #f3f2f8;
-        }
-
-    </style>
-
-    <div class="container con_image min-vh-100">
-        <div class="row g-0 position-relative min-vh-100 d-flex  justify-content-center align-items-center">
-            <div class="col-md-7 p-4 cardError403 rounded-5">
-                <img style="margin-top: -120px;  opacity:.2" class="img-fluid px-5" src="~/images/error/403.png" />
-                <div class="d-flex flex-column justify-content-start align-items-center">
-                    <h2 class=" mt-3">عذرا لا يمكن الوصول لهذه الصفحة</h2>
-                    <a style="background-color: #e5c362;"
-                       class="btn p-2 w-50 text-white fw-bold my-3mediaBtn"
-                       href="javascript:history.go(-1)">
-                        الرجوع الى الصفحة السابقة
-
-                    </a>
-                    <a style="background-color: var(--primary-footer); "
-                       class="btn w-50 py-2 text-white fw-bold my-3 d-inline-block mediaBtn"
-                       asp-page="/home/index">
-                        الصفحة الرئيسية
-                    </a>
-                    <a style="color: var(--primary-footer)"
-                       class="w-50 fw-bold my-3 d-inline-block text-center h5"
-                       asp-page="/ContactUs/index">
-                        تواصل مع الدعم الفني
-                    </a>
+    <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+        <div class="row g-4 align-items-center justify-content-center w-100">
+            <div class="col-md-7 col-lg-5">
+                <div class="error-card rounded-4 shadow-sm p-4 p-md-5 text-center">
+                    <span class="badge-brand mb-3">رمز الحالة 403</span>
+                    <h2 class="fw-bold text-dark mb-3">عذرًا، لا تملك صلاحية الوصول لهذه الصفحة</h2>
+                    <p class="text-muted mb-4">إذا كنت تعتقد أن هذا حدث عن طريق الخطأ، يمكنك العودة أو التواصل مع فريق الدعم الفني.</p>
+                    <div class="d-grid gap-2 col-sm-9 mx-auto">
+                        <a class="btn-brand fw-bold py-2 rounded-3 text-decoration-none"
+                           asp-page="/Home/Index">
+                            <i class="bi bi-house-door me-1"></i>الصفحة الرئيسية
+                        </a>
+                        <a class="btn-brand-outline fw-bold py-2 rounded-3 text-decoration-none"
+                           href="javascript:history.go(-1)">
+                            <i class="bi bi-arrow-right me-1"></i>الرجوع إلى الصفحة السابقة
+                        </a>
+                        <a class="fw-bold small mt-2 text-decoration-none" style="color: var(--brand-600);"
+                           asp-page="/ContactUs/Index">
+                            تواصل مع الدعم الفني
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-5   media-div">
-                <img class="img-fluid" style="max-height:700px" src="~/Images/Error/5224519.png" alt="" srcset="" />
+            <div class="col-md-5 text-center">
+                <img class="img-fluid" style="max-height:460px" src="~/Images/Error/5224519.png" alt="صلاحية الوصول مرفوضة" />
             </div>
         </div>
     </div>
-
-
-
-
 </body>
 </html>

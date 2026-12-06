@@ -12,11 +12,13 @@ namespace liaqatiV10.Areas.Admin.Pages.Categories
         }
 
         [BindProperty(SupportsGet = true)]
-        public Category Category { get; set; }
+        public Category Category { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
-        public CategoriesQueryParamters categoriesQueryParamters { get; set; }
-        public QueryPageResult<Category> QueryPageResult { get; set; }
+        public CategoriesQueryParamters categoriesQueryParamters { get; set; } = new();
+
+        public QueryPageResult<Category> QueryPageResult { get; set; } = new();
+
         public IEnumerable<SelectListItem> lstPageSize { get; set; } = new List<SelectListItem>()
         {
             new SelectListItem(){Value="5", Text="5"},
@@ -24,112 +26,89 @@ namespace liaqatiV10.Areas.Admin.Pages.Categories
             new SelectListItem(){Value="20", Text="20"}
         };
 
-        public IEnumerable<SelectListItem> SortList { get; set; } = new List<SelectListItem> {
-            new SelectListItem(){Value=nameof(liaqatiV10.Models.Category.Name),Text="��� �����"},
-            new SelectListItem(){Value=nameof(liaqatiV10.Models.Category.Target),Text="���� ���"},
-
+        public IEnumerable<SelectListItem> SortList { get; set; } = new List<SelectListItem>
+        {
+            new SelectListItem(){Value=nameof(Models.Category.Name), Text="اسم الصنف"},
+            new SelectListItem(){Value=nameof(Models.Category.Target), Text="تابع إلى"}
         };
 
-
-        public IList<Category> LstCategory { get; set; }
-        public List<SelectListItem> LstTargets { get; set; }
-
+        public IList<Category> LstCategory { get; set; } = new List<Category>();
+        public List<SelectListItem> LstTargets { get; set; } = new();
         public ShowModelCat showModel { get; set; } = ShowModelCat.None;
 
+        private async Task LoadTargetsAndResultsAsync()
+        {
+            LstTargets = Database.GetListOfTargets().Values
+                .Select(item => new SelectListItem { Value = item, Text = item })
+                .ToList();
+
+            LstCategory = (await _repoCategory.GetAllAsync()).ToList();
+            QueryPageResult = await _repoCategory.SearchCategory(categoriesQueryParamters);
+        }
 
         public async Task OnGetAsync()
         {
-            LstCategory = (await _repoCategory.GetAllAsync()).ToList();
-            List<SelectListItem> selectListItems = new();
-            foreach (var item in Database.GetListOfTargets().Values)
-            {
-                selectListItems.Add(new SelectListItem() { Value = item, Text = item });
-
-            }
-            LstTargets = selectListItems;
-
-
-
-            if (_repoCategory != null)
-            {
-                QueryPageResult = await _repoCategory.SearchCategory(categoriesQueryParamters);
-            }
+            await LoadTargetsAndResultsAsync();
         }
-
 
         public async Task<IActionResult> OnPostDeleteAsync(string? Id)
         {
-            List<SelectListItem> selectListItems = new();
-            foreach (var item in Database.GetListOfTargets().Values)
-            {
-                selectListItems.Add(new SelectListItem() { Value = item, Text = item });
-
-            }
-            LstTargets = selectListItems;
-            if (Id == null)
+            if (string.IsNullOrEmpty(Id))
             {
                 return NotFound();
             }
 
             var category = await _repoCategory.GetByIDAsync(Id);
-
             if (category != null)
             {
-                Category = category;
                 await _repoCategory.DeleteEntityAsync(category);
             }
-
 
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostAddAsync()
         {
-            List<SelectListItem> selectListItems = new();
-            foreach (var item in Database.GetListOfTargets().Values)
+            if (Category.Target == "-1")
             {
-                selectListItems.Add(new SelectListItem() { Value = item, Text = item });
-
+                ModelState.AddModelError("Category.Target", "يرجى اختيار اسم الجدول");
             }
-            LstTargets = selectListItems;
+
             if (!ModelState.IsValid)
             {
+                await LoadTargetsAndResultsAsync();
                 showModel = ShowModelCat.Add;
                 return Page();
             }
+
             Category.Id = CommonMethods.Id_Guid();
             await _repoCategory.AddEntityAsync(Category);
             return RedirectToPage();
         }
 
-
         public async Task<IActionResult> OnPostEditAsync()
         {
-            List<SelectListItem> selectListItems = new();
-            foreach (var item in Database.GetListOfTargets().Values)
+            if (Category.Target == "-1")
             {
-                selectListItems.Add(new SelectListItem() { Value = item, Text = item });
-
+                ModelState.AddModelError("Category.Target", "يرجى اختيار اسم الجدول");
             }
-            LstTargets = selectListItems;
+
             if (!ModelState.IsValid)
             {
+                await LoadTargetsAndResultsAsync();
                 showModel = ShowModelCat.Edit;
                 return Page();
             }
-            var category = await _repoCategory.GetByIDAsync(Category?.Id);
+
+            var category = await _repoCategory.GetByIDAsync(Category.Id);
             if (category != null)
             {
                 category.Name = Category.Name;
                 category.Description = Category.Description;
                 category.Target = Category.Target;
-                Category = category;
-                await _repoCategory.UpdateEntityAsync(Category);
+                await _repoCategory.UpdateEntityAsync(category);
             }
             return RedirectToPage();
         }
-
-
-
     }
 }

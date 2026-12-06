@@ -1,25 +1,34 @@
-﻿@{
-    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
-    {
-        Layout = parentLayout.ToString();
-    }
-    else
-    {
-        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
-    }
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+    var statusMessage = TempData["StatusMessage"] as string;
+    var isError = statusMessage != null && statusMessage.StartsWith("خطأ");
 }
 
-<h1>Manage your account</h1>
-
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-md-3">
-            <partial name="_ManageNav" />
+<div class="manage-page">
+    <div class="container">
+        <div class="manage-head">
+            <h1>حسابي وبروفايلي</h1>
+            <p>عدّل بيانات بروفايلك وتحكّم في أمان حسابك.</p>
         </div>
-        <div class="col-md-9">
-            @RenderBody()
+
+        <div class="manage-grid">
+            <aside>
+                <partial name="_ManageNav" />
+            </aside>
+
+            <section class="manage-card">
+                @if (!string.IsNullOrEmpty(statusMessage))
+                {
+                    <div class="status-message">
+                        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
+                            @statusMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    </div>
+                }
+
+                @RenderBody()
+            </section>
         </div>
     </div>
 </div>

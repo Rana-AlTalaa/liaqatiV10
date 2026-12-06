@@ -1,5 +1,4 @@
-﻿using liaqatiV10.Services.Repositories;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using liaqatiV10.Services;
 
 namespace liaqatiV10.Areas.Admin.Pages.Achievements
 {
@@ -11,20 +10,24 @@ namespace liaqatiV10.Areas.Admin.Pages.Achievements
         {
             _repoAchievement = repoAchievement;
         }
+
         public IActionResult OnGet()
         {
             return Page();
         }
+
         [BindProperty]
-        public Achievement Achievements { get; set; }
+        public Achievement Achievements { get; set; } = new();
+
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid || _repoAchievement == null)
             {
                 return Page();
             }
+
             Achievements.Id = CommonMethods.Id_Guid();
-            Achievements.UserId = "1";
+            Achievements.UserId = AdminAccess.CurrentUserId(User);
             await _repoAchievement.AddEntityAsync(Achievements);
             return RedirectToPage("./Index");
         }

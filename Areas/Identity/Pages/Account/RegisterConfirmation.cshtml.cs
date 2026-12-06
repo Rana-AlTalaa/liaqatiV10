@@ -1,9 +1,6 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this File to you under the MIT license.
-#nullable disable
+﻿#nullable disable
 
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
@@ -14,12 +11,10 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
     public class RegisterConfirmationModel : PageModel
     {
         private readonly UserManager<User> _userManager;
-        private readonly IEmailSender _sender;
 
-        public RegisterConfirmationModel(UserManager<User> userManager, IEmailSender sender)
+        public RegisterConfirmationModel(UserManager<User> userManager)
         {
             _userManager = userManager;
-            _sender = sender;
         }
 
         public string Email { get; set; }
@@ -30,32 +25,31 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnGetAsync(string email, string returnUrl = null)
         {
-            if (email == null)
+            if (string.IsNullOrEmpty(email))
             {
-                return RedirectToPage("/Index");
+                return RedirectToPage("/Home/Index", new { area = "" });
             }
-            returnUrl = returnUrl ?? Url.Content("~/");
+
+            returnUrl ??= Url.Content("~/");
 
             var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
             {
                 // لا نكشف وجود/عدم وجود المستخدم
-                return RedirectToPage("/Index");
+                return RedirectToPage("/Home/Index", new { area = "" });
             }
 
             Email = email;
-            // Once you add a real email sender, you should remove this code that lets you confirm the account
-            DisplayConfirmAccountLink = false;// true;
+
+            // البريد الحقيقي مضبوط، لذا لا نعرض رابط التأكيد داخل الصفحة
+            DisplayConfirmAccountLink = false;
             if (DisplayConfirmAccountLink)
             {
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                EmailConfirmationUrl = Url.Page(
-                    "/Account/ConfirmEmail",
-                    pageHandler: null,
-                    values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                    protocol: Request.Scheme);
+                EmailConfirmationUrl = Url.Page("/Account/ConfirmEmail", pageHandler: null,
+                    values: new { area = "Identity", userId, code, returnUrl }, protocol: Request.Scheme);
             }
 
             return Page();

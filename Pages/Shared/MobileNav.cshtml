@@ -90,9 +90,12 @@
                     <a class="nav-link" aria-current="page" asp-page="/Experts/index">الخبراء</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" aria-current="page" asp-page="/ContactUs/index">اتصل بنا</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" aria-current="page" asp-page="/aboutus/index">من نحن</a>
                 </li>
-                @if (User.FindFirstValue(Database.Admin) == "true")
+                @if (User.FindFirstValue(Database.Admin) == "true" || User.FindFirstValue(Database.Expert) == "true")
                 {
                     <li class="nav-item ">
                         <a class="nav-link" aria-current="page" asp-area="admin" asp-page="/Dashboard/Index">لوحة التحكم</a>

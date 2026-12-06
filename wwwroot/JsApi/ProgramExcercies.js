@@ -3,91 +3,77 @@ let lstprogramExercies = [];
 var selectElement = document.getElementById("tableBodyApi");
 
 var programid = document.getElementById("IdProg");
-var progid = programid.value ;
+var progid = programid ? programid.value : "";
 
-async function getprogramExercies( progid ) {
-
+async function getprogramExercies(progid) {
     let result = [];
+    if (!progid) return result;
     try {
-        const response = await fetch(`/api/ProgramExercies/AllProgramExercies/${progid}`, {
+        const response = await fetch(`/api/ProgramExercies/AllProgramExercies/${encodeURIComponent(progid)}`, {
             method: "GET",
         });
 
-
-        if (response.status === 200) {
+        if (response.ok) {
             result = await response.json();
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
+        } else {
+            console.error("Failed to fetch program exercises:", response.status);
         }
     } catch (err) {
         console.error(err);
     }
-   // selectElement.innerHTML = "";
 
     return result;
 }
 
-
-
-
-
 async function getdata() {
-
-
-    lstprogramExercies = await getprogramExercies();
-    lstprogramExercies.forEach((p) =>
-        RenderSelect(selectElement));
-
+    lstprogramExercies = await getprogramExercies(progid);
+    if (selectElement) {
+        selectElement.innerHTML = "";
+        RenderSelect(selectElement);
+    }
 }
 
-
-
-
-
 function RenderSelect(selectElement) {
-    for (element of lstprogramExercies) {
+    if (!selectElement) return;
+    for (const element of lstprogramExercies) {
+        const day = element.day ?? element.Day ?? "";
+        const week = element.week ?? element.Week ?? "";
         let tr = document.createElement("tr");
         tr.innerHTML =
             `
-        <td>${element.Day}  اليوم </td>
-        <td>${element.Week}   الاسبوع</td>
+        <td>${day} اليوم </td>
+        <td>${week} الاسبوع</td>
         <td></td>
             `;
         selectElement.appendChild(tr);
     }
-
 }
 
-
 async function addProgExerForm(data) {
-
     try {
+        const response = await fetch("/api/ProgramExercies/AddProgramExercies", {
+            method: "POST",
+            body: data,
+            headers: {
+                'Content-type': 'application/json; charset=UTF-8',
+            }
+        });
 
-        const response = await fetch("/api/ProgramExercies/AddProgramExercies",
-            {
-                method: "POST",
-
-                body: data,
-                headers: {
-                    'Content-type': 'application/json; charset=UTF-8',
-                }
-            });
-
-        if ([200, 201, 202].indexOf(response.status) != -1) {
-            let result = await response.json();
-            return { status: 'ok', data: result };
-        } else {
-            let result = await response.json();
-            return { status: 'error', data: result };
+        let result = null;
+        try {
+            result = await response.json();
+        } catch {
+            result = null;
         }
 
-
+        if ([200, 201, 202].indexOf(response.status) !== -1) {
+            return { status: 'ok', data: result };
+        }
+        return { status: 'error', data: result };
     } catch (err) {
         console.error(err);
+        return { status: 'error', data: null };
     }
-
 }
 
 

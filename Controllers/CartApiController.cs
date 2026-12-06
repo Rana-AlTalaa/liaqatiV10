@@ -1,28 +1,19 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CartApiController : Controller
+    [Authorize]
+    public class CartApiController : ControllerBase
     {
-
-
-        readonly IRepoCart _repoCart;
+        private readonly IRepoCart _repoCart;
 
         public CartApiController(IRepoCart repoCart)
         {
             _repoCart = repoCart;
         }
-
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-
-
 
         [HttpGet("AddToCart/{id}")]
         public async Task<ActionResult<int>> AddToCart(string id)
@@ -33,16 +24,8 @@ namespace liaqatiV10.Controllers
         [HttpGet("CountCart")]
         public async Task<ActionResult<int>> CountCart()
         {
-            int i = await _repoCart.GetCartItemCount();
-            return Ok(i);
+            int count = await _repoCart.GetCartItemCount();
+            return Ok(count);
         }
-
-
-
-        
-
-
-
-
     }
 }

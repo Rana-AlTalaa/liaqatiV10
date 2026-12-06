@@ -47,8 +47,10 @@
 
         public async Task<IEnumerable<Order_Details>> GetAllAsync()
         {
-            //.Include(Category => Category.Category).Include(com => com.comments)
-            return await _context.TblOrder_Details.ToListAsync();
+            return await _context.TblOrder_Details
+                .Include(o => o.Order)
+                .Include(o => o.Service)
+                .ToListAsync();
         }
 
         public async Task<Order_Details?> GetByIDAsync(string EntityId)

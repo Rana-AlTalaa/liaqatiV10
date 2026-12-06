@@ -1,9 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+#nullable disable
+
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace liaqatiV10.Areas.Identity.Pages.Account
 {
-    public class IndexModel : PageModel
+    [AllowAnonymous]
+    public class AccountDeletedModel : PageModel
     {
         public void OnGet()
         {

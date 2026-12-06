@@ -10,51 +10,46 @@ async function getHealthy(Healthy) {
         const response = await fetch("/api/HealthyApi/AllHealthyRecipe", {
             method: "GET",
         });
-        if (response.status === 200) {
+        if (response.ok) {
             result = await response.json();
-            console.log(result);
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
+        } else {
+            console.error("Failed to fetch recipes:", response.status);
         }
     } catch (err) {
         console.error(err);
     }
-    item.innerHTML = "";
-
+    if (item) {
+        item.innerHTML = "";
+    }
     return result;
 }
 
 
 async function getdataHealty(Healthy) {
+    var item = document.getElementById(Healthy);
+    if (!item) return;
     lstHealthy = await getHealthy(Healthy);
-    lstHealthy.forEach((p) =>
-        RenderSelect(Healthy));
-
+    RenderSelect(Healthy);
 }
 
 
 function RenderSelect(Healthy) {
-
     var item = document.getElementById(Healthy);
+    if (!item) return;
     item.innerHTML = "";
 
-    for (element of lstHealthy) {
+    for (const element of lstHealthy) {
         let li = document.createElement("option");
         li.value = element.id;
-
-        li.innerHTML = element.title;
+        li.textContent = element.title ?? "";
         item.appendChild(li);
     }
 
 }
 
-
-
-
-window.onload = function () {
-    getdataHealty("SelectHealthy");
-
-}
+window.addEventListener("DOMContentLoaded", function () {
+    if (document.getElementById("SelectHealthy")) {
+        getdataHealty("SelectHealthy");
+    }
+});
 

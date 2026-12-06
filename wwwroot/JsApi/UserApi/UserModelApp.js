@@ -3,119 +3,159 @@ let ExpertsContainer = document.querySelector("#ExpertsContainer");
 let Paging = document.querySelector("#Paging");
 let CurPage = 1;
 
-var Name;
-var Spec;
+var Name = "";
+var Spec = "";
 
-function SearchExpertFun() {
-    Name = document.getElementById("name").value;
-    Spec = document.getElementById("selectSpecExpert").options[document.getElementById("selectSpecExpert").selectedIndex].value;
-    getdata();
-
+function sanitizeSocialUrl(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : null;
 }
 
+function SearchExpertFun() {
+    const nameInput = document.getElementById("name");
+    const specSelect = document.getElementById("selectSpecExpert");
+    Name = nameInput ? nameInput.value.trim() : "";
+    Spec = specSelect && specSelect.selectedIndex >= 0
+        ? specSelect.options[specSelect.selectedIndex].value
+        : "";
+    CurPage = 1;
+    getdata();
+}
+
+function resetExpertsSearch() {
+    const nameInput = document.getElementById("name");
+    const specSelect = document.getElementById("selectSpecExpert");
+    if (nameInput) nameInput.value = "";
+    if (specSelect) specSelect.selectedIndex = 0;
+    Name = "";
+    Spec = "";
+    CurPage = 1;
+    getdata();
+}
 
 async function getdata() {
+    if (!ExpertsContainer) return;
     RenderSkeletonCards();
-    var parms = {
+    const parms = {
         CurPage: CurPage,
         size: 12,
         name: Name,
-        Specialization: Spec,
+        Specialization: Spec
     };
 
     ExpertsApiResult = await getUsers(parms);
     ExpertsContainer.innerHTML = "";
-    console.log(ExpertsApiResult.listOfData);
-    ExpertsApiResult.listOfData.forEach((p) => RenderCards(p));
-    RenderPagination(ExpertsApiResult);
-    console.log(ExpertsApiResult);
 
+    if (!ExpertsApiResult || !Array.isArray(ExpertsApiResult.listOfData)) {
+        ExpertsContainer.innerHTML = `<div class="col-12">${LiaqatiCatalog.renderOfflineCard()}</div>`;
+        if (Paging) Paging.innerHTML = "";
+        return;
+    }
+
+    if (ExpertsApiResult.listOfData.length === 0) {
+        ExpertsContainer.innerHTML = `<div class="col-12">${LiaqatiCatalog.renderNoResultCard("resetExpertsSearch()")}</div>`;
+    } else {
+        ExpertsApiResult.listOfData.forEach((p) => RenderCards(p));
+    }
+
+    if (typeof RenderPagination === "function") {
+        RenderPagination(ExpertsApiResult);
+    }
 }
-//RenderSkeletonCards();
-getdata();
+
+document.addEventListener("DOMContentLoaded", function () {
+    const nameEl = document.getElementById("name");
+    const specEl = document.getElementById("selectSpecExpert");
+    const formEl = document.getElementById("formExpertsSearch");
+
+    if (formEl) {
+        formEl.addEventListener("submit", function (e) {
+            e.preventDefault();
+            SearchExpertFun();
+        });
+    }
+    if (nameEl) {
+        nameEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                SearchExpertFun();
+            }
+        });
+    }
+    if (specEl) {
+        specEl.addEventListener("change", SearchExpertFun);
+    }
+
+    getdata();
+});
 
 function RenderCards(Expert) {
-    console.log(Expert);
-    let card = document.createElement("div");
+    const esc = LiaqatiCatalog.escapeHtml;
+    const card = document.createElement("div");
     card.className = "col p-3";
 
+    const fullName = esc(Expert.fullName || "مدرب معتمد");
+    const spec = esc(Expert.specialization || "أخصائي لياقة");
+    const photo = esc(Expert.photo || "/Images/user.jpg");
+    const profileUrl = `/Experts/ExpertProfile/${encodeURIComponent(Expert.id || "")}`;
+
     let social = "";
+    const ig = sanitizeSocialUrl(Expert.instagram);
+    const tw = sanitizeSocialUrl(Expert.twitter);
+    const wa = sanitizeSocialUrl(Expert.whatsApp);
 
+    if (ig) {
+        social += `<a title="إنستغرام" target="_blank" rel="noopener noreferrer" class="btn social-media-icon border-0 p-1 text-white" href="${esc(ig)}"><i class="bi bi-instagram fs-6"></i></a>`;
+    }
+    if (tw) {
+        social += `<a title="تويتر" target="_blank" rel="noopener noreferrer" class="btn social-media-icon border-0 p-1 text-white" href="${esc(tw)}"><i class="bi bi-twitter fs-6"></i></a>`;
+    }
+    if (wa) {
+        social += `<a title="واتساب" target="_blank" rel="noopener noreferrer" class="btn social-media-icon border-0 p-1 text-white" href="${esc(wa)}"><i class="bi bi-whatsapp fs-6"></i></a>`;
+    }
 
-    if (Expert.instagram != null) {
-        social += ` <a title="instagram" class="btn social-media-icon border-0 bg-transparentp-0 m-0" href="${Expert.instagram}">
-                        <i class="bi bi-instagram h5 text-white"></i>
-                    </a>`
-    }
-    if (Expert.twitter != null) {
-        social += ` <a title="twitter" class="btn social-media-icon border-0 bg-transparent p-0 m-0" href="${Expert.twitter}">
-                        <i class="bi bi-twitter h5 text-white"></i>
-                    </a>`
-    }
-    if (Expert.whatsApp != null) {
-        social += ` <a title="whatsapp" class="btn social-media-icon border-0 bg-transparent p-0 m-0" href="${Expert.whatsApp}">
-                        <i class="bi bi-whatsapp h5 text-white"></i>
-                    </a>`
-    }
+    const socialBadge = social
+        ? `<div class="position-absolute top-0 end-0 m-2 px-2 py-1 rounded-pill d-flex gap-1" style="background: rgba(24, 16, 40, 0.55); backdrop-filter: blur(4px);">${social}</div>`
+        : "";
 
     card.innerHTML = `
-    <div class="">
-            <div class="card border-0 rounded-0 shadow">
-                <div class="position-relative overflow-hidden" style="height: 250px">
-                    <img src="${Expert.photo}" class="card-img-top object-fit-cover w-100 h-100" alt="..." />
-                </div>
-                <div class="position-absolute top-0 end-0 p-3">
-                    ${social}
-                </div>
-                <div class="card-body p-2 px-3">
-                    <div class="row justify-content-center align-items-center">
-                        <div class="col-6">
-                            <h6 class="card-title text-black ">${Expert.fullName}</h6>
-                            <p class="card-subtitle text-black-50 fw-normal">
-                             ${Expert.specialization}
-                            </p>
-                        </div>
-                        <div class="col-6">
-                            <div class="text-end">
-                                <a href="/Experts/ExpertsDetiles/${Expert.id}" class="btn btn-main border-0 text-white fw-bold px-3" >
-                                   عني
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+            <div class="position-relative overflow-hidden image-box" style="height: 250px">
+                <a href="${profileUrl}" tabindex="-1">
+                    <img src="${photo}" onerror="this.src='/Images/user.jpg'" class="card-img-top object-fit-cover w-100 h-100" alt="${fullName}" />
+                </a>
+                ${socialBadge}
             </div>
-        </div>
-
-`;
+            <div class="card-body p-3 d-flex justify-content-between align-items-center gap-2">
+                <div class="min-w-0">
+                    <h6 class="card-title text-dark fw-bold mb-1 text-truncate">${fullName}</h6>
+                    <p class="card-subtitle text-muted small mb-0 text-truncate">${spec}</p>
+                </div>
+                <a href="${profileUrl}" class="btn-brand btn-sm fw-bold px-3 py-2 text-nowrap text-decoration-none rounded-3">
+                    البروفايل
+                </a>
+            </div>
+        </div>`;
 
     ExpertsContainer.appendChild(card);
 }
 
 function RenderSkeletonCards() {
     ExpertsContainer.innerHTML = "";
-    for (var i = 0; i < 9; i++) {
-        let card = document.createElement("div");
+    for (let i = 0; i < 8; i++) {
+        const card = document.createElement("div");
         card.className = "col placeholder-wave p-3";
-        card.innerHTML = `  <div class="card border-0 rounded-0 shadow">
-                <div class="position-relative  placeholder  hoverable-image" style="height: 250px"></div>
-
-
-                <div class="card-body p-2 px-3">
-                    <div class="row justify-content-center align-items-center">
-                        <div class="col-6">
-                            <h6 class="card-title text-black placeholder w-100 text-end">أ. جواد احمد</h6>
-                            <p class="card-subtitle placeholder text-black-50 fw-normal w-100">
-                            </p>
+        card.innerHTML = `
+            <div class="card border-0 rounded-4 overflow-hidden shadow-sm">
+                <div class="placeholder w-100" style="height: 250px"></div>
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div class="w-50">
+                            <span class="placeholder col-10 rounded d-block mb-2"></span>
+                            <span class="placeholder col-7 rounded d-block"></span>
                         </div>
-                        <div class="col-6">
-                            <div class="text-start">
-                                <button title="BE8ADC" type="button"
-                                    class="btn btn-main border-0 disabled text-white fw-bold px-3 placeholder w-100  "
-                                    type="submit">
-                                </button>
-                            </div>
-                        </div>
+                        <span class="btn btn-brand disabled placeholder col-4 rounded-3"></span>
                     </div>
                 </div>
             </div>`;
@@ -123,32 +163,22 @@ function RenderSkeletonCards() {
     }
 }
 
-
-
 function NextPage(JsonData) {
-
-    if (CurPage < JsonData.totalPages) {
+    if (JsonData && CurPage < JsonData.totalPages) {
         CurPage++;
-        getdata(null);
+        getdata();
     }
 }
 
 function PrevPage() {
     if (CurPage > 1) {
         CurPage--;
-        getdata(null);
-
+        getdata();
     }
 }
 
 function GetPage(index) {
-    CurPage = parseInt(index);
-    getdata(null);
+    CurPage = parseInt(index, 10) || 1;
+    getdata();
 }
-
-
-
-
-//var options = { searchable: false };
-//NiceSelect.bind(document.getElementById("selectSpecExpert"), options);
 

@@ -40,8 +40,8 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
         public IFormFile? Video { get; set; }
 
 
-        public string imagepath { get; set; }
-        public string videopath { get; set; }
+        public string? imagepath { get; set; }
+        public string? videopath { get; set; }
         public async Task<IActionResult> OnGetAsync(string? id)
         {
             TraningTypeStatusList = Database.GetListOfTrainingType();
@@ -57,6 +57,10 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
             if (exercise == null)
             {
                 return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, exercise.UserId))
+            {
+                return Forbid();
             }
 
 
@@ -107,67 +111,60 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
             return Page();
         }
 
+        private void ReloadLookups()
+        {
+            TraningTypeStatusList = Database.GetListOfTrainingType();
+            BodyFocusStatusList = Database.GetListOfBodyFocus();
+            DifficultyStatusList = Database.GetListOfDifficulty();
+            EquipmentsTypeStatusList = Database.GetListOfEquipment();
+        }
+
         public async Task<IActionResult> OnPostAsync()
         {
+            if (string.IsNullOrEmpty(Exercise?.Id))
+            {
+                return NotFound();
+            }
+
+            var item = await _repoExercise.GetByIDAsync(Exercise.Id);
+            if (item is null)
+            {
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, item.UserId))
+            {
+                return Forbid();
+            }
 
             if (!ModelState.IsValid)
             {
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ReloadLookups();
                 return Page();
             }
 
-
-
-
             if (!TraningTypeStatusList.Where(ch => ch.Selected).Any())
-
             {
-
-                ModelState.AddModelError("Exercise.TraningType", "حدد نوعا غذائيا واحدا على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("Exercise.TraningType", "حدد نوع تمرين واحدًا على الأقل");
+                ReloadLookups();
                 return Page();
             }
             if (!BodyFocusStatusList.Where(ch => ch.Selected).Any())
             {
-                ModelState.AddModelError("Exercise.BodyFocus", " حدد نوعا  واحدا على الأقل للوجبة");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("Exercise.BodyFocus", "حدد منطقة تركيز واحدة على الأقل");
+                ReloadLookups();
                 return Page();
             }
             if (DifficultyStatus == 0)
             {
-                ModelState.AddModelError("Exercise.Difficulty", "حدد نوعا غذائيا واحدا على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("Exercise.Difficulty", "حدد مستوى الصعوبة");
+                ReloadLookups();
                 return Page();
             }
             if (!EquipmentsTypeStatusList.Where(ch => ch.Selected).Any())
             {
-                ModelState.AddModelError("Exercise.Equipments", "حدد اداة واحدة على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("Exercise.Equipments", "حدد أداة واحدة على الأقل");
+                ReloadLookups();
                 return Page();
-            }
-
-            var id = Exercise.Id;
-
-            var item = await _repoExercise.GetByIDAsync(id);
-            if (item is null)
-            {
-
-                return NotFound();
             }
             item.BodyFocus = string.Join(',', BodyFocusStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
             item.TraningType = string.Join(',', TraningTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));

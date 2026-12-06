@@ -1,86 +1,56 @@
-﻿using liaqatiV10.Services.Repositories;
-using liaqatiV10.ViewModels;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class RateApiController : ControllerBase
     {
-        readonly LiaqatiDBContext _context;
-         readonly IRepoProgram _repoprogram;
+        private readonly LiaqatiDBContext _context;
 
-
-        public RateApiController(LiaqatiDBContext context , IRepoProgram repoprogram)
+        public RateApiController(LiaqatiDBContext context)
         {
             _context = context;
-            _repoprogram = repoprogram;
-
         }
 
         [HttpGet("AllRate")]
         public async Task<ActionResult<List<Rate>>> GetAllOrder()
         {
-
-            return Ok(await _context.TblRate.ToArrayAsync());
+            return Ok(await _context.TblRate.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetRateById/{id}")]
-
-        public async Task<ActionResult<List<Rate>>> GetRateById(string id)
+        public async Task<ActionResult<Rate>> GetRateById(string id)
         {
-
-            return Ok(await _context.TblRate.FindAsync(id));
+            var rate = await _context.TblRate.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+            if (rate == null) return NotFound();
+            return Ok(rate);
         }
-
 
         [HttpGet("LatesRate")]
         public async Task<ActionResult<List<Rate>>> LatesRate()
         {
-
-            return Ok(await _context.TblRate.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblRate.AsNoTracking().OrderByDescending(x => x.Id).ToListAsync());
         }
 
-        ///
         [HttpPost("AddRate")]
+        [Authorize]
         public async Task<ActionResult<Rate>> AddRate([FromForm] Rate Rate)
         {
+            Rate.Id = string.IsNullOrWhiteSpace(Rate.Id) ? CommonMethods.Id_Guid() : Rate.Id;
             await _context.TblRate.AddAsync(Rate);
 
             try
             {
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ التقييم." });
             }
-
 
             return Ok(Rate);
-
         }
-
-
-        //[HttpPost]
-        //[Route("SearchForOrder")]
-        //public async Task<ActionResult> SearchForOrder([FromBody] ProgramQueryParamters exqParameters)
-        //{
-        //    return Ok(await _repoprogram.SearchSportsProgram(exqParameters));
-
-
-
-
-
-        //}
-
-
-
-
-
-
-
     }
 }

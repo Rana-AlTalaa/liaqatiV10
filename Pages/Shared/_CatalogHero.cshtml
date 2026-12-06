@@ -1,0 +1,25 @@
+@model CatalogHeroVM
+<section class="catalog-hero" style="background-image: url('@Model.BackgroundImage');">
+    <div class="container-xl catalog-hero__inner px-3">
+        <span class="catalog-hero__eyebrow">@Model.Eyebrow</span>
+        <h1 class="catalog-hero__title">@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <p class="catalog-hero__subtitle">@Model.Subtitle</p>
+        }
+        <form id="formSearch" class="catalog-search">
+            @if (!string.IsNullOrEmpty(Model.SearchInputName))
+            {
+                <input type="text" id="searchTearm" name="@Model.SearchInputName" class="form-control search" placeholder="@Model.SearchPlaceholder" />
+            }
+            else
+            {
+                <input type="text" id="searchTearm" class="form-control search" placeholder="@Model.SearchPlaceholder" />
+            }
+            <button type="submit" class="btn-brand catalog-search__btn">
+                <i class="bi bi-search"></i>
+                بحث
+            </button>
+        </form>
+    </div>
+</section>

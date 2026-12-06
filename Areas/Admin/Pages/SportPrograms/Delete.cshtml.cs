@@ -26,10 +26,11 @@ namespace liaqatiV10.Areas.Admin.Pages.Programs
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, program.Services?.UserId))
             {
-                SportsProgram = program;
+                return Forbid();
             }
+            SportsProgram = program;
             return Page();
         }
 
@@ -40,11 +41,16 @@ namespace liaqatiV10.Areas.Admin.Pages.Programs
                 return NotFound();
             }
             var program = await _IRepoProgram.GetProgram(id);
-            if (program != null)
+            if (program == null)
             {
-                SportsProgram = program;
-                await _IRepoProgram.DeleteProgram(id);
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, program.Services?.UserId))
+            {
+                return Forbid();
+            }
+            SportsProgram = program;
+            await _IRepoProgram.DeleteProgram(id);
             return RedirectToPage("./Index");
         }
     }

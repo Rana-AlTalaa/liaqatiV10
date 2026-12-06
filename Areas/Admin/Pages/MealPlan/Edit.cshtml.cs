@@ -60,6 +60,17 @@
 
 
 
+        private async Task LoadEditLookupsAsync()
+        {
+            var arabicTarget = Database.GetListOfTargets()[nameof(MealPlans)];
+            CatogeryName = new SelectList(
+                (await _repoCategory.GetAllAsync()).Where(c => c.Target == arabicTarget || c.Target == nameof(MealPlans)),
+                nameof(Category.Id), nameof(Category.Name));
+
+            HealthyName = (await _repoHealthyRecipe.GetAllAsync() ?? Enumerable.Empty<HealthyRecipe>()).Select(a =>
+                new SelectListItem { Value = a.Id?.ToString() ?? string.Empty, Text = a.Title }).ToList();
+        }
+
         public async Task<IActionResult> OnGetAsync(string? id)
         {
             if (id == null)
@@ -67,165 +78,145 @@
                 return NotFound();
             }
 
-
-
             var meal = await _repoMealPlans.GetByIDAsync(id);
             if (meal == null)
             {
                 return NotFound();
             }
+            if (!AdminAccess.CanManage(User, meal.Services?.UserId))
+            {
+                return Forbid();
+            }
+
             MealPlans = meal;
+            DietaryTypeStatusList = Database.GetListOfDietaryType();
+            MealTypeTypeStatusList = Database.GetListOfMealType();
+            await LoadEditLookupsAsync();
 
-
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
-                 c => c.Target == Database.GetListOfTargets()[nameof(MealPlans)]),
-                 nameof(Category.Id), nameof(Category.Name));
-
-
-            HealthyName = (await _repoHealthyRecipe.GetAllAsync()).Select(a =>
-                                       new SelectListItem
-                                       {
-                                           Value = a.Id.ToString(),
-                                           Text = a.Title
-                                       }).ToList();
-
-
-            foreach (var item in DietaryType)
+            foreach (var item in DietaryTypeStatusList)
             {
-
-                bool checksed = MealPlans.DietaryType.Contains(item);
-
-                lstCheckBoxDietaryType.Add(new VmCheckBox() { Name = item, IsChecked = checksed });
-
+                if (MealPlans.DietaryType != null && MealPlans.DietaryType.Contains(item.Value))
+                {
+                    item.Selected = true;
+                }
             }
 
-            foreach (var item in MealType)
+            foreach (var item in MealTypeTypeStatusList)
             {
-                bool checksed = MealPlans.MealType.Contains(item);
-
-                lstCheckBox.Add(new VmCheckBox() { Name = item, IsChecked = checksed });
-
+                if (MealPlans.MealType != null && MealPlans.MealType.Contains(item.Value))
+                {
+                    item.Selected = true;
+                }
             }
-
-
-
-
-
 
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see https://aka.ms/RazorPagesCRUD.
         public async Task<IActionResult> OnPost()
         {
-
-
-            if (!ModelState.IsValid)
+            if (string.IsNullOrEmpty(MealPlans?.Id))
             {
-                return Page();
+                return NotFound();
             }
-            if (!DietaryTypeStatusList.Where(ch => ch.Selected).Any())
-            {
-                ModelState.AddModelError("HealthyRecipes.DietaryType", "حدد نوعا غذائيا واحدا على الأقل");
-                DietaryTypeStatusList = Database.GetListOfDietaryType();
-                MealTypeTypeStatusList = Database.GetListOfMealType();
-                return Page();
-            }
-            if (!MealTypeTypeStatusList.Where(ch => ch.Selected).Any())
-            {
-                ModelState.AddModelError("HealthyRecipes.MealType", " حدد نوعا  واحدا على الأقل للوجبة");
-                DietaryTypeStatusList = Database.GetListOfDietaryType();
-                MealTypeTypeStatusList = Database.GetListOfMealType();
-                return Page();
-            }
-            var id = MealPlans.Id;
 
-            var item = await _repoMealPlans.GetByIDAsync(id);
+            var item = await _repoMealPlans.GetByIDAsync(MealPlans.Id);
             if (item is null)
             {
                 return NotFound();
             }
-            item.DietaryType = string.Join(',', DietaryTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
-            item.MealType = string.Join(',', MealTypeTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
+            if (!AdminAccess.CanManage(User, item.Services?.UserId))
+            {
+                return Forbid();
+            }
 
-
+            if (!ModelState.IsValid)
+            {
+                await LoadEditLookupsAsync();
+                DietaryTypeStatusList ??= Database.GetListOfDietaryType();
+                MealTypeTypeStatusList ??= Database.GetListOfMealType();
+                return Page();
+            }
+            if (!DietaryTypeStatusList.Any(ch => ch.Selected))
+            {
+                ModelState.AddModelError("MealPlans.DietaryType", "حدد نوعا غذائيا واحدا على الأقل");
+                await LoadEditLookupsAsync();
+                return Page();
+            }
+            if (!MealTypeTypeStatusList.Any(ch => ch.Selected))
+            {
+                ModelState.AddModelError("MealPlans.MealType", "حدد نوعا واحدا على الأقل للوجبة");
+                await LoadEditLookupsAsync();
+                return Page();
+            }
 
             item.Services!.Title = MealPlans.Services!.Title;
             item.Services.Price = MealPlans.Services.Price;
             item.Services.Description = MealPlans.Services.Description;
             item.Length = MealPlans.Length;
-            item.MealType = MealPlans.MealType;
-
-            item.MealType = string.Join(',', lstCheckBox.Where(ch => ch.IsChecked).Select(ch => ch.Name));
-            item.DietaryType = string.Join(',', lstCheckBoxDietaryType.Where(ch => ch.IsChecked).Select(ch => ch.Name));
-
-
+            item.AvgRecipeTime = MealPlans.AvgRecipeTime;
+            item.MealType = string.Join(',', MealTypeTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
+            item.DietaryType = string.Join(',', DietaryTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
 
             await _repoMealPlans.UpdateEntityAsync(item);
-            //  _context.Attach(MealPlans).State = EntityState.Modified;
 
             return RedirectToPage("./Index");
         }
 
-
         public async Task<IActionResult> OnPostAddSystemAsync(string? id)
         {
+            if (string.IsNullOrEmpty(id)) return NotFound();
+            MealPlans? sports = await _repoMealPlans.GetByIDAsync(id);
+            if (sports == null) return NotFound();
+            if (!AdminAccess.CanManage(User, sports.Services?.UserId)) return Forbid();
 
+            List<Meal_Healthy> list = await _context.TblMeal_Healthy
+                .Where(x => x.MealPlansId == id)
+                .ToListAsync();
 
-            MealPlans sports = await _repoMealPlans.GetByIDAsync(id);
-            List<Meal_Healthy> list = new List<Meal_Healthy>();
-
-            foreach (Meal_Healthy x in _context.TblMeal_Healthy.ToList())
-            {
-                if (x.MealPlansId == id)
-                {
-                    list.Add(x);
-                }
-
-            }
             MealPlans = sports;
             MealPlans.Meal_Healthy = list;
-
-
+            DietaryTypeStatusList = Database.GetListOfDietaryType();
+            MealTypeTypeStatusList = Database.GetListOfMealType();
+            await LoadEditLookupsAsync();
 
             return Page();
         }
 
-
         public async Task<IActionResult> OnPostDeleteMealHealthy(string id)
         {
-
-
-            if (id == null)
+            if (string.IsNullOrEmpty(id))
             {
                 return NotFound();
             }
 
-            Meal_Healthy x = await _repoMeal_Healthy.GetByIDAsync(id);
+            Meal_Healthy? x = await _repoMeal_Healthy.GetByIDAsync(id);
+            if (x == null) return NotFound();
 
-
-            MealPlans sport = await _repoMealPlans.GetByIDAsync(x.MealPlansId);
-
-
+            MealPlans? sport = await _repoMealPlans.GetByIDAsync(x.MealPlansId ?? "");
+            if (sport == null) return NotFound();
+            if (!AdminAccess.CanManage(User, sport.Services?.UserId)) return Forbid();
 
             await _repoMeal_Healthy.DeleteEntityAsync(id);
             await _repoMealPlans.SaveAsync();
-
 
             return RedirectToPage("Edit", new { id = sport.Id });
         }
 
         public async Task<IActionResult> OnPostEditMealHealthy()
         {
-            Meal_Healthy Meal_Health = await _repoMeal_Healthy.GetByIDAsync(Meal_Healthy.Id);
+            if (string.IsNullOrEmpty(Meal_Healthy?.Id)) return NotFound();
+            Meal_Healthy? Meal_Health = await _repoMeal_Healthy.GetByIDAsync(Meal_Healthy.Id);
+            if (Meal_Health == null) return NotFound();
+
+            MealPlans? sport = await _repoMealPlans.GetByIDAsync(Meal_Health.MealPlansId ?? "");
+            if (sport != null && !AdminAccess.CanManage(User, sport.Services?.UserId)) return Forbid();
 
             Meal_Health.Day = Meal_Healthy.Day;
             Meal_Health.Week = Meal_Healthy.Week;
             Meal_Health.HealthyRecdpeId = Meal_Healthy.HealthyRecdpeId;
 
             await _repoMeal_Healthy.UpdateEntityAsync(Meal_Health);
-            await _repoMeal_Healthy.SaveAsync();
+            await _repoMealPlans.SaveAsync();
 
             return RedirectToPage("Edit", new { id = Meal_Health.MealPlansId });
         }

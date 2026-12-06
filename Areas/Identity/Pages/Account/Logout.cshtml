@@ -1,21 +1,36 @@
-﻿@page
+@page
 @model LogoutModel
 @{
-    ViewData["Title"] = "Log out";
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "تسجيل الخروج";
 }
 
-<header>
-    <h1>@ViewData["Title"]</h1>
-    @{
-        if (User.Identity?.IsAuthenticated ?? false)
+<div class="auth-head">
+    <div class="auth-icon-badge"><i class="bi bi-box-arrow-right"></i></div>
+    <h1 class="auth-title">تسجيل الخروج</h1>
+    <p class="auth-subtitle">
+        @if (User.Identity?.IsAuthenticated ?? false)
         {
-            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Click here to Logout</button>
-            </form>
+            <text>هل تريد إنهاء الجلسة الحالية؟</text>
         }
         else
         {
-            <p>You have successfully logged out of the application.</p>
+            <text>تم تسجيل خروجك بنجاح.</text>
         }
+    </p>
+</div>
+
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <form class="auth-form" asp-area="Identity" asp-page="/Account/Logout" method="post">
+        <button type="submit" class="auth-submit">تسجيل الخروج</button>
+    </form>
+}
+
+<div class="auth-meta">
+    <a class="auth-link" asp-area="" asp-page="/Home/Index">الانتقال للرئيسية</a>
+    @if (!(User.Identity?.IsAuthenticated ?? false))
+    {
+        <a class="auth-link" asp-page="/Account/Login">تسجيل الدخول</a>
     }
-</header>
+</div>

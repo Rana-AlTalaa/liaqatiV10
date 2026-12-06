@@ -108,7 +108,7 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
             Exercise.Difficulty = DifficultyStatus;
             if (Images != null)
             {
-                Exercise.Image = await _repoFile.Upload(Images, "~/images/atricles", "Exercise");
+                Exercise.Image = await _repoFile.Upload(Images, "images", "Exercise");
             }
             else
             {

@@ -29,89 +29,47 @@
         public List<VmArticles> articlesList { get; set; } = new List<VmArticles>();
 
 
-        public async Task OnGet()
+        public async Task<IActionResult> OnGet(string? SearchTearm)
         {
+            if (!string.IsNullOrWhiteSpace(SearchTearm))
+            {
+                return RedirectToPage("/Articles/AllArticles", new { SearchTearm = SearchTearm.Trim() });
+            }
 
+            var all = (await _repoArticles.GetAllAsync()).ToList();
+            Articles = all.OrderByDescending(p => p.CreatedDate ?? DateTime.MinValue).Take(6).ToList();
+            AllArticles = all.Take(4).ToList();
 
-            Articles = ((await _repoArticles.GetAllAsync()).OrderByDescending(p => p.Id).Skip(0).Take(6)).ToList();
-
-            AllArticles = ((await _repoArticles.GetAllAsync()).Skip(0).Take(4)).ToList();
-
-
-
-
-
+            bool isSignedIn = _signInManager.IsSignedIn(User);
+            HashSet<string?> favArticleIds = new();
+            if (isSignedIn)
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Favorites = string.IsNullOrEmpty(userId)
+                    ? new List<Favorite>()
+                    : await _IRepoFavorite.GetByUserIDAsync(userId) ?? new List<Favorite>();
+                favArticleIds = Favorites.Where(p => p.ArticleId != null).Select(p => p.ArticleId).ToHashSet();
+            }
 
             foreach (Article article in Articles)
             {
-                VmArticles articles = new VmArticles();
-                if (_signInManager.IsSignedIn(User))
+                articlesList.Add(new VmArticles
                 {
-                    List<Favorite> favorites = await _IRepoFavorite.GetByUserIDAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                    if (favorites is not null && favorites.Count > 0)
-                    {
-
-
-                        Favorite favorite = favorites.Where(p => p.ArticleId != null && p.ArticleId == article.Id).FirstOrDefault();
-                        if (favorite is null)
-                        {
-
-                            articles.IsFavorite = 1;
-                        }
-                        else
-                        {
-                            articles.IsFavorite = 2;
-
-                        }
-
-
-
-
-                    }
-
-                }
-
-
-                else if (!_signInManager.IsSignedIn(User))
-                {
-                    articles.IsFavorite = 0;
-                }
-
-
-
-                articles.Image = article.Image;
-                articles.Title = article.Title;
-                articles.CreatedDate = article.CreatedDate;
-                articles.ViewsNumber = article.ViewsNumber;
-                articles.LikesNumber = article.LikesNumber;
-                articles.avgReading = article.avgReading;
-                articles.Description = article.Description;
-                articles.Id = article.Id;
-                articles.CategoryId = article.CategoryId;
-
-
-
-
-                articlesList.Add(articles);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    Id = article.Id,
+                    Title = article.Title,
+                    Image = article.Image,
+                    CreatedDate = article.CreatedDate,
+                    ViewsNumber = article.ViewsNumber,
+                    LikesNumber = article.LikesNumber,
+                    avgReading = article.avgReading,
+                    Description = article.Description,
+                    CategoryId = article.CategoryId,
+                    CategoryName = article.Category?.Name,
+                    IsFavorite = !isSignedIn ? 0 : (favArticleIds.Contains(article.Id) ? 2 : 1)
+                });
             }
 
-
-
-
+            return Page();
         }
 
     }

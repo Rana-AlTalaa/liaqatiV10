@@ -1,7 +1,6 @@
-﻿using liaqatiV10.Services.Repositories;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using liaqatiV10.Services;
 
-namespace liaqatiV10.Areas.Pages.Achievements
+namespace liaqatiV10.Areas.Admin.Pages.Achievements
 {
     public class DeleteModel : PageModel
     {
@@ -15,39 +14,46 @@ namespace liaqatiV10.Areas.Pages.Achievements
         [BindProperty]
         public Achievement Achievements { get; set; } = default!;
 
-        public async Task<IActionResult> OnGetAsync(string id)
+        public async Task<IActionResult> OnGetAsync(string? id)
         {
-            if (id == null)
+            if (string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
 
-            var achievements = await _repoAchievement.GetByIDAsync(id);
-            if (achievements == null)
+            var achievement = await _repoAchievement.GetByIDAsync(id);
+            if (achievement == null)
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, achievement.UserId))
             {
-                Achievements = achievements;
+                return Forbid();
             }
+
+            Achievements = achievement;
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(string id)
+        public async Task<IActionResult> OnPostAsync(string? id)
         {
-            if (id == null)
+            if (string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
-            var achievements = await _repoAchievement.GetByIDAsync(id);
 
-            if (achievements != null)
+            var achievement = await _repoAchievement.GetByIDAsync(id);
+            if (achievement == null)
             {
-                Achievements = achievements;
-                await _repoAchievement.DeleteEntityAsync(Achievements);
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, achievement.UserId))
+            {
+                return Forbid();
             }
 
+            Achievements = achievement;
+            await _repoAchievement.DeleteEntityAsync(Achievements);
             return RedirectToPage("./Index");
         }
     }

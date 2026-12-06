@@ -1,75 +1,43 @@
 .btn:active {
-    transform: scale(.9);
+    transform: scale(0.97);
 }
 
-footer a:hover {
-    color: var(--primary-dark, #9d3fd4) !important;
+footer.brand-footer {
+    background-color: var(--brand-50, #F6F1FC);
+    border-top: 1px solid var(--brand-200, #DAC6F5);
+    color: var(--gray-700, #374151);
 }
 
-.newsletter {
-    background-image: url("/user/images/BgInput.png");
+.footer-tagline {
+    color: var(--gray-500, #6B7280);
+    line-height: 1.6;
 }
 
-.newsletter-email {
-    width: 100%;
-    height: 3.4rem;
-    color: var(--primary-footer, #be8adc) !important;
+footer.brand-footer .nav-link {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--gray-700, #374151) !important;
+    padding: 0.4rem 0.75rem;
+    transition: color 0.15s ease;
 }
 
-.newsletter-email::placeholder {
-    color: var(--primary-footer, #be8adc) !important;
+footer.brand-footer .nav-link:hover {
+    color: var(--brand-700, #7E2FA5) !important;
 }
 
-.newsletter-email:focus {
-    border-color: var(--primary-footer, #be8adc) !important;
-    border-width: 2px !important;
+.footer-legal-links a {
+    color: var(--brand-700, #7E2FA5);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
 }
 
-.btn-participate {
-    background-color: var(--primary-footer, #be8adc) !important;
-    color: #fff !important;
-    width: 7rem;
-    height: 3.4rem;
-}
-
-footer .nav-link {
-    font-size: 18px;
-    font-weight: bold;
-    color: #808080 !important;
-}
-
-    footer .nav-link:hover {
-        color: var(--primary-dark, #9d3fd4) !important;
-    }
-
-footer {
-    background-color: rgba(190, 138, 220, 0.19);
+.footer-legal-links a:hover {
+    color: var(--brand-800, #632189);
+    text-decoration: underline !important;
 }
 
 .copy-right {
-    border-top: #70707050 solid 1px;
-}
-
-@media screen and (max-width: 991.98px) {
-    footer .nav-link {
-        margin-top: 5px;
-        margin-bottom: 5px;
-    }
-}
-
-@media screen and (min-width: 767.98px) {
-    .newsletter-email {
-        border-top-left-radius: 0 !important;
-        border-bottom-left-radius: 0 !important;
-    }
-
-    .newsletter-email {
-        border-top-right-radius: 15px !important;
-        border-bottom-right-radius: 15px !important;
-    }
-
-    .btn-participate {
-        border-top-right-radius: 0 !important;
-        border-bottom-right-radius: 0 !important;
-    }
+    border-top: 1px solid var(--brand-200, #DAC6F5);
+    color: var(--gray-700, #374151);
 }

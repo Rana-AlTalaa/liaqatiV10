@@ -12,19 +12,39 @@ namespace liaqatiV10.Areas.Admin.Pages.Programs
         }
 
         [BindProperty(SupportsGet = true)]
-        public string id { get; set; }
+        public string id { get; set; } = "";
 
-        public List<object> data { get; set; }
+        public List<object> data { get; set; } = new List<object>();
 
-        public async Task OnGet()
+        public async Task<IActionResult> OnGetAsync()
         {
-            var program = await _repoProgram.GetProgram(id);
-            for (int i = 0; i < program?.Exercies_Programs?.Count; i++)
+            if (string.IsNullOrEmpty(id))
             {
-                Exercise? exercise = await _repoExercise.GetByIDAsync(program.Exercies_Programs[i].Id);
-                data.Add(new { Id = CommonMethods.Id_Guid(), name = exercise?.Title });
-
+                return NotFound();
             }
+
+            var program = await _repoProgram.GetProgram(id);
+            if (program == null)
+            {
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, program.Services?.UserId))
+            {
+                return Forbid();
+            }
+
+            if (program.Exercies_Programs != null)
+            {
+                foreach (var item in program.Exercies_Programs)
+                {
+                    Exercise? exercise = !string.IsNullOrEmpty(item.ExerciseId)
+                        ? await _repoExercise.GetByIDAsync(item.ExerciseId)
+                        : null;
+                    data.Add(new { Id = CommonMethods.Id_Guid(), name = exercise?.Title });
+                }
+            }
+
+            return Page();
         }
     }
 }

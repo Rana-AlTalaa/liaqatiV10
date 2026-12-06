@@ -1,7 +1,10 @@
-﻿namespace liaqatiV10.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.AdminPolicy)]
     public class CategoriesApiController : ControllerBase
     {
         private readonly LiaqatiDBContext _context;
@@ -11,27 +14,26 @@
             _context = context;
         }
 
-
         [HttpGet("AllCategories")]
-
+        [AllowAnonymous]
         public async Task<ActionResult<IEnumerable<Category>>> GetAllCategories()
         {
             if (_context.TblCategory == null)
             {
                 return NotFound();
             }
-            return await _context.TblCategory.ToListAsync();
+            return await _context.TblCategory.AsNoTracking().ToListAsync();
         }
 
         [HttpGet("GetCategory/{id}")]
+        [AllowAnonymous]
         public async Task<ActionResult<Category>> GetCategory(string id)
         {
             if (_context.TblCategory == null)
             {
                 return NotFound();
             }
-            var category = await _context.TblCategory.FindAsync(id);
-
+            var category = await _context.TblCategory.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
             if (category == null)
             {
                 return NotFound();
@@ -60,10 +62,7 @@
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+                throw;
             }
 
             return NoContent();
@@ -74,8 +73,9 @@
         {
             if (_context.TblCategory == null)
             {
-                return Problem("Entity set 'LiaqatiDBContext.TblCategory'  is null.");
+                return Problem("Entity set 'LiaqatiDBContext.TblCategory' is null.");
             }
+            category.Id = string.IsNullOrWhiteSpace(category.Id) ? CommonMethods.Id_Guid() : category.Id;
             _context.TblCategory.Add(category);
             try
             {
@@ -87,10 +87,7 @@
                 {
                     return Conflict();
                 }
-                else
-                {
-                    throw;
-                }
+                throw;
             }
 
             return CreatedAtAction("GetCategory", new { id = category.Id }, category);

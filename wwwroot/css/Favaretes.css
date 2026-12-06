@@ -1,13 +1,8 @@
-* {
-    font-family: Almarai;
-}
-
-.imgHeader {
-    background-image: url('images/BGCart.png');
+/* تنسيق صفحة المفضلة الموحّد مع الهوية البصرية */
+.fav-hero {
+    background-image: linear-gradient(135deg, rgba(63, 19, 89, 0.78), rgba(17, 24, 39, 0.6)), url('/user/images/BGCart.png');
     background-repeat: no-repeat;
     background-size: cover;
-    width: 100%;
-    height: 100%;
-    background-attachment: scroll;
     background-position: center;
+    width: 100%;
 }

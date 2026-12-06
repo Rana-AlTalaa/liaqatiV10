@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# رسائل البريد المؤقتة (تحتوي روابط تأكيد/استعادة حساسة)
+TempEmails/
+
+# سجلات التدقيق الأمني (تحتوي عناوين IP ومستخدِمين)
+Logs/

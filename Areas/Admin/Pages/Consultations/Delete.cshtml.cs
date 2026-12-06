@@ -1,54 +1,61 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using liaqatiV10.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace liaqatiV10.Areas.Admin.Pages.Consultations
 {
     public class DeleteModel : PageModel
     {
-        private readonly liaqatiV10.Data.LiaqatiDBContext _context;
+        private readonly LiaqatiDBContext _context;
 
-        public DeleteModel(liaqatiV10.Data.LiaqatiDBContext context)
+        public DeleteModel(LiaqatiDBContext context)
         {
             _context = context;
         }
 
         [BindProperty]
-        public Consultation Consultations { get; set; }
+        public Consultation Consultations { get; set; } = default!;
 
         public async Task<IActionResult> OnGetAsync(string? id)
         {
-            if (id == null || _context.TblConsultation == null)
+            if (string.IsNullOrWhiteSpace(id) || _context.TblConsultation == null)
             {
                 return NotFound();
             }
 
-            var articles = await _context.TblConsultation.FirstOrDefaultAsync(m => m.Id == id);
-
-            if (articles == null)
+            var consultation = await _context.TblConsultation.Include(c => c.Category).FirstOrDefaultAsync(m => m.Id == id);
+            if (consultation == null)
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, consultation.UserId))
             {
-                Consultations = articles;
+                return Forbid();
             }
+
+            Consultations = consultation;
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(string? id)
         {
-            if (id == null || _context.TblConsultation == null)
+            if (string.IsNullOrWhiteSpace(id) || _context.TblConsultation == null)
             {
                 return NotFound();
             }
-            var articles = await _context.TblConsultation.FindAsync(id);
 
-            if (articles != null)
+            var consultation = await _context.TblConsultation.FindAsync(id);
+            if (consultation == null)
             {
-                Consultations = articles;
-                _context.TblConsultation.Remove(Consultations);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, consultation.UserId))
+            {
+                return Forbid();
+            }
+
+            Consultations = consultation;
+            _context.TblConsultation.Remove(Consultations);
+            await _context.SaveChangesAsync();
 
             return RedirectToPage("./Index");
         }

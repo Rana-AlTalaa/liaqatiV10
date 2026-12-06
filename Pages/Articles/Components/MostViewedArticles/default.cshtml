@@ -1,77 +1,62 @@
 ﻿@model List<Article>
-<h3 class="mx-5 mt-4 mb-3">الأكثر مشاهدة</h3>
-<div class="container-lg px-5 ">
-    <div class="row">
+@{
+    List<Favorite>? Favorites = ViewData["listFavorites"] as List<Favorite>;
+}
 
-        
-        @{
-
-
-            List<Favorite> Favorites = (List<Favorite>)ViewData["listFavorites"];
-
-        }
-
+<div class="container-lg my-4">
+    <div class="d-flex align-items-center mb-3">
+        <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+        <h3 class="fw-bold mb-0 ms-2">الأكثر مشاهدة</h3>
+    </div>
+    <div class="row g-3">
         @foreach (var item in Model)
         {
-            <div class="col-lg-3 col-sm-6 mt-2">
-                <!--mx-md-0 mx-sm-2-->
-                <div class="card h-100">
-                    <div  class="position-relative">
+            var isFav = Favorites != null && Favorites.Any(p => p.ArticleId == item.Id);
+            <div class="col-lg-3 col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="position-relative">
                         <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" tabindex="-1">
-                            <img style="height:200px" src="@item.Image" class="card-img-top " alt="@item.Title" />
+                            <img style="height:200px; object-fit: cover;" src="@item.Image" class="card-img-top w-100" alt="@item.Title" />
                         </a>
-
                     </div>
-                    <div class="card-body">
-                        <p class="card-title text-black-50">رشاقة وتغذية</p>
-                        <p class="card-text fw-bold">
-                            <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
-                        </p>
-                        <div class="text-start d-flex justify-content-start align-items-center gap-2">
-                            <a href="javascript:void(0)" class="share-article text-decoration-none" title="مشاركة المقال"
-                               data-url="@Url.Page("/Articles/ArticleDetail", new { id = item.Id })"
-                               data-title="@item.Title">
-                                <img width="20" src="~/images/atricles/share-button-svgrepo-com.png" />
-                            </a>
-                            @{
-                                if (Favorites is null)
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge-brand mb-2">@(item.Category?.Name ?? "رشاقة وتغذية")</span>
+                            <p class="card-text fw-bold mb-2">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                            </p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <small class="text-muted"><i class="bi bi-eye me-1"></i>@item.ViewsNumber</small>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="javascript:void(0)" class="share-article text-muted text-decoration-none" title="مشاركة المقال"
+                                   data-url="@Url.Page("/Articles/ArticleDetail", new { id = item.Id })"
+                                   data-title="@item.Title">
+                                    <i class="bi bi-share fs-5"></i>
+                                </a>
+                                @if (Favorites is null)
                                 {
-                                    <a asp-area="identity" asp-page="/account/login" style="width: 50px; height: 50px; top: 10px; right: 10px"
-                           class="rounded-pill btn-favourite   text-secondary btn  border bg-white shadow-sm rounded d-flex fw-bold justify-content-center align-items-center align-middle">
-                                        <i class="bi bi-heart-fill h3 d-block m-0 mt-1"></i>
-
+                                    <a asp-area="Identity" asp-page="/Account/Login" class="text-decoration-none btn-favorite" title="سجّل الدخول لإضافة المقال إلى المفضلة">
+                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                            <i class="bi bi-heart-fill fs-5 text-secondary"></i>
+                                        </div>
                                     </a>
-
                                 }
-
                                 else
                                 {
-                                    List<Favorite> list = Favorites.Where(p => p.ArticleId == item.Id).ToList();
-
-                                    if (list.Count == 0)
-                                    {
-                                        <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                           onclick="AddFavoriteArticles('@item.Id', this)" title="أضف إلى المفضلة">
-                                            <i class="bi bi-heart-fill h4 d-block m-0 mt-1"></i>
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                           onclick="AddFavoriteArticles('@item.Id', this)" title="إزالة من المفضلة">
-                                            <img width="25" height="25" src="/Images/heart-solid-24.png" />
-                                        </a>
-                                    }
-
-
+                                    <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
+                                       onclick="AddFavoriteArticles('@item.Id', this)"
+                                       title="@(isFav ? "إزالة من المفضلة" : "أضف إلى المفضلة")">
+                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
+                                            <i class="bi bi-heart-fill fs-5 @(isFav ? "text-danger" : "text-secondary")"></i>
+                                        </div>
+                                    </a>
                                 }
-                            }
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         }
-
-
     </div>
 </div>

@@ -18,11 +18,15 @@ namespace liaqatiV10.Pages.ProgramPages
 
 
         [BindProperty(SupportsGet = true)]
-        public List<Exercise> ExerciseList { get; set; }
+        public List<Exercise> ExerciseList { get; set; } = new();
 
 
         public async Task<IActionResult> OnGet(string? id)
         {
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
 
             Exercise? exercise = await _repocontextExer.GetByIDAsync(id);
 
@@ -31,15 +35,8 @@ namespace liaqatiV10.Pages.ProgramPages
                 return NotFound();
             }
 
-
             Exercise = exercise;
-
-
-            for (int l = 0; l < 3; l++)
-            {
-                ExerciseList.Add(_context.TblExercises.ToList()[l]);
-            }
-
+            ExerciseList = _context.TblExercises.OrderBy(e => e.Id).Take(3).ToList();
 
             return Page();
         }

@@ -1,182 +1,127 @@
-﻿using liaqatiV10.Services.Repositories;
-using liaqatiV10.ViewModels;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace liaqatiV10.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = Database.ManagerPolicy)]
     public class OrderApiController : ControllerBase
     {
-        readonly LiaqatiDBContext _context;
-         readonly IRepoProgram _repoprogram;
+        private readonly LiaqatiDBContext _context;
 
-
-        public OrderApiController(LiaqatiDBContext context , IRepoProgram repoprogram)
+        public OrderApiController(LiaqatiDBContext context)
         {
             _context = context;
-            _repoprogram = repoprogram;
-
         }
-        
+
         [HttpGet("AllOrder")]
         public async Task<ActionResult<List<Order>>> GetAllOrder()
         {
-
-            return Ok(await _context.TblOrder.ToArrayAsync());
+            return Ok(await _context.TblOrder.AsNoTracking().ToListAsync());
         }
 
         [HttpGet("GetOrderById/{id}")]
-
-        public async Task<ActionResult<List<Order>>> GetOrderById(string id)
+        public async Task<ActionResult<Order>> GetOrderById(string id)
         {
-
-            return Ok(await _context.TblOrder.FindAsync(id));
+            var order = await _context.TblOrder.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
+            if (order == null) return NotFound();
+            return Ok(order);
         }
-
 
         [HttpGet("LatesOrder")]
         public async Task<ActionResult<List<Order>>> LatesOrder()
         {
-
-            return Ok(await _context.TblOrder.OrderByDescending(x => x.Id).ToArrayAsync());
+            return Ok(await _context.TblOrder.AsNoTracking().OrderByDescending(x => x.OrderDate).ToListAsync());
         }
 
-        ///
         [HttpPost("AddOrder")]
         public async Task<ActionResult<Order>> AddOrder([FromForm] Order Order)
         {
+            Order.Id = string.IsNullOrWhiteSpace(Order.Id) ? CommonMethods.Id_Guid() : Order.Id;
             await _context.TblOrder.AddAsync(Order);
 
             try
             {
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ الطلب." });
             }
-
 
             return Ok(Order);
-
         }
 
         [HttpDelete("DeleteOrder/{id}")]
-
         public async Task<ActionResult<Order>> DeleteOrder(string id)
         {
-            Order item = _context.TblOrder.Find(id);
-
+            Order? item = await _context.TblOrder.FindAsync(id);
             if (item == null)
             {
                 return NotFound();
             }
 
-
-
-
             try
             {
                 _context.TblOrder.Remove(item);
-
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف الطلب." });
             }
 
-            return Ok();
-
+            return Ok(item);
         }
 
-        [HttpDelete("{DeleteToList}")]
-
-
+        [HttpDelete("DeleteToList")]
         public async Task<ActionResult<List<Order>>> DeleteMultiSportsProgram([FromForm] string[] ids)
         {
             var plist = new List<Order>();
-
             foreach (string id in ids)
             {
-                var Order = _context.TblOrder.Find(id);
-
-                if (Order == null)
+                var order = await _context.TblOrder.FindAsync(id);
+                if (order == null)
                 {
                     return NotFound();
                 }
-                else
-                {
-                    plist.Add(Order);
-
-                }
-
+                plist.Add(order);
             }
+
             try
             {
                 _context.TblOrder.RemoveRange(plist);
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
-
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف الطلبات المحددة." });
             }
 
             return Ok(plist);
-
         }
 
-
         [HttpPut("EditOrder/{id}")]
-
         public async Task<ActionResult<Order>> EditSportsProgram(string id, Order Order)
         {
-            if (_context.TblOrder.Find(id) == null)
+            if (!await _context.TblOrder.AnyAsync(o => o.Id == id))
             {
-                return BadRequest();
+                return NotFound();
             }
 
-
-            //  _context.Product.Update(product);
+            Order.Id = id;
             _context.Entry(Order).State = EntityState.Modified;
 
             try
             {
                 await _context.SaveChangesAsync();
-
             }
-            catch (Exception ex)
+            catch
             {
-                return Ok(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر تعديل الطلب." });
             }
 
-            return Ok();
-
+            return Ok(Order);
         }
-
-
-        //[HttpPost]
-        //[Route("SearchForOrder")]
-        //public async Task<ActionResult> SearchForOrder([FromBody] ProgramQueryParamters exqParameters)
-        //{
-        //    return Ok(await _repoprogram.SearchSportsProgram(exqParameters));
-
-
-
-
-
-        //}
-
-
-
-
-
-
-
     }
 }

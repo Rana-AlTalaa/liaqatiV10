@@ -22,16 +22,17 @@ namespace liaqatiV10.Pages.Articles
                 return NotFound();
             }
 
-            var articles = await _context.TblArticles.FirstOrDefaultAsync(m => m.Id == id);
+            var articles = await _context.TblArticles.Include(a => a.Category).FirstOrDefaultAsync(m => m.Id == id);
 
             if (articles == null)
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, articles.UserId))
             {
-                Articles = articles;
+                return Forbid();
             }
+            Articles = articles;
             return Page();
         }
 
@@ -42,13 +43,18 @@ namespace liaqatiV10.Pages.Articles
                 return NotFound();
             }
             var articles = await _context.TblArticles.FindAsync(id);
-
-            if (articles != null)
+            if (articles == null)
             {
-                Articles = articles;
-                _context.TblArticles.Remove(Articles);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, articles.UserId))
+            {
+                return Forbid();
+            }
+
+            Articles = articles;
+            _context.TblArticles.Remove(Articles);
+            await _context.SaveChangesAsync();
 
             return RedirectToPage("./Index");
         }

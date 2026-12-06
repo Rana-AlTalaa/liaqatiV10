@@ -1,39 +1,25 @@
 ﻿<script>
-    function DeleteFun(traget) {
+    function DeleteFun(target) {
         const swalWithBootstrapButtons = Swal.mixin({
             customClass: {
-                confirmButton: 'btn btn-success',
-                cancelButton: 'btn btn-danger'
+                confirmButton: 'btn btn-danger ms-2',
+                cancelButton: 'btn btn-light border'
             },
             buttonsStyling: false
-        })
+        });
 
         swalWithBootstrapButtons.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
+            title: 'هل أنت متأكد من الحذف؟',
+            text: 'لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'No, cancel!',
+            confirmButtonText: 'نعم، احذف',
+            cancelButtonText: 'إلغاء',
             reverseButtons: true
         }).then((result) => {
-            if (result.isConfirmed) {
-                traget.parentElement.submit();
-                swalWithBootstrapButtons.fire(
-                    'Deleted!',
-                    'Your file has been deleted.',
-                    'success'
-                )
-            } else if (
-                /* Read more about handling dismissals below */
-                result.dismiss === Swal.DismissReason.cancel
-            ) {
-                swalWithBootstrapButtons.fire(
-                    'Cancelled',
-                    'Your imaginary file is safe :)',
-                    'error'
-                )
+            if (result.isConfirmed && target && target.parentElement) {
+                target.parentElement.submit();
             }
-        })
+        });
     }
 </script>

@@ -2,33 +2,43 @@
 {
     public class IRepoCart : IDisposable
     {
-
         private readonly LiaqatiDBContext _db;
         private readonly UserManager<User> _userManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
+
         public IRepoCart(LiaqatiDBContext db, UserManager<User> userManager, IHttpContextAccessor httpContextAccessor)
         {
             _db = db;
             _userManager = userManager;
             _httpContextAccessor = httpContextAccessor;
         }
+
         public async Task<int> AddToCart(string id)
         {
-            string UserId = GetUserId();
-            if (string.IsNullOrEmpty(UserId))
-                throw new Exception("user is not logged-in");
-            var cartItem = _db.TblCartItem.SingleOrDefault(c => c.UserId == UserId && c.ServiceId == id);
+            string? userId = GetUserId();
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(id))
+            {
+                return 0;
+            }
+
+            var service = await _db.TblServices.FirstOrDefaultAsync(p => p.Id == id);
+            if (service is null)
+            {
+                return await GetCartItemCount(userId);
+            }
+
+            var cartItem = await _db.TblCartItem.FirstOrDefaultAsync(c => c.UserId == userId && c.ServiceId == id);
             if (cartItem == null)
             {
                 cartItem = new CartItem
                 {
                     Id = Guid.NewGuid().ToString(),
                     ServiceId = id,
-                    UserId = UserId,
-                    Service = _db.TblServices.SingleOrDefault(p => p.Id == id),
+                    UserId = userId,
+                    Service = service,
                     Quantity = 1,
                     DateCreated = DateTime.Now,
-                    UnitPrice= (double)_db.TblServices.SingleOrDefault(p => p.Id == id).Price
+                    UnitPrice = service.Price ?? 0
                 };
                 _db.TblCartItem.Add(cartItem);
             }
@@ -36,129 +46,113 @@
             {
                 cartItem.Quantity++;
             }
-            _db.SaveChanges();
 
-            var cartItemCount = await GetCartItemCount(UserId);
-            return cartItemCount;
+            await _db.SaveChangesAsync();
+            return await GetCartItemCount(userId);
         }
+
         public async Task<int> RemoveItem(string ServiceId)
         {
-            string userId = GetUserId();
-            try
+            string? userId = GetUserId();
+            if (string.IsNullOrEmpty(userId))
             {
-                if (string.IsNullOrEmpty(userId))
-                    throw new Exception("user is not logged-in");
-                var cartItem = _db.TblCartItem
-                                  .FirstOrDefault(a => a.UserId == userId && a.ServiceId == ServiceId);
-                if (cartItem is null)
-                    throw new Exception("Not items in cart");
-                else if (cartItem.Quantity == 1)
+                return 0;
+            }
+
+            var cartItem = await _db.TblCartItem
+                .FirstOrDefaultAsync(a => a.UserId == userId && a.ServiceId == ServiceId);
+            if (cartItem is not null)
+            {
+                if (cartItem.Quantity <= 1)
                     _db.TblCartItem.Remove(cartItem);
                 else
                     cartItem.Quantity--;
-                _db.SaveChanges();
-            }
-            catch (Exception)
-            {
 
+                await _db.SaveChangesAsync();
             }
-            var cartItemCount = await GetCartItemCount(userId);
-            return cartItemCount;
+
+            return await GetCartItemCount(userId);
         }
+
         public async Task<int> RemoveItemFromCart(string ServiceId)
         {
-            string userId = GetUserId();
-            try
+            string? userId = GetUserId();
+            if (string.IsNullOrEmpty(userId))
             {
-                if (string.IsNullOrEmpty(userId))
-                    throw new Exception("user is not logged-in");
-                var cartItem = _db.TblCartItem
-                                  .FirstOrDefault(a => a.UserId == userId && a.ServiceId == ServiceId);
-                if (cartItem is null)
-                    throw new Exception("Not items in cart");
-                else
-                    _db.TblCartItem.Remove(cartItem);
-
-                _db.SaveChanges();
+                return 0;
             }
-            catch (Exception)
+
+            var cartItem = await _db.TblCartItem
+                .FirstOrDefaultAsync(a => a.UserId == userId && a.ServiceId == ServiceId);
+            if (cartItem is not null)
             {
-
+                _db.TblCartItem.Remove(cartItem);
+                await _db.SaveChangesAsync();
             }
-            var cartItemCount = await GetCartItemCount(userId);
-            return cartItemCount;
+
+            return await GetCartItemCount(userId);
         }
 
         public async Task<int> GetCartItemCount(string userId = "")
         {
-            if (!string.IsNullOrEmpty(userId))
+            if (string.IsNullOrEmpty(userId))
             {
-                userId = GetUserId();
+                userId = GetUserId() ?? string.Empty;
             }
-            return await _db.TblCartItem.Where(c => c.UserId == userId).CountAsync();
-            ;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return 0;
+            }
+
+            return await _db.TblCartItem.CountAsync(c => c.UserId == userId);
         }
-
-
 
         public async Task<int> RemoveAllItem(List<CartItem> list)
         {
-            string userId = GetUserId();
-            try
+            string? userId = GetUserId();
+            if (string.IsNullOrEmpty(userId) || list is null || list.Count == 0)
             {
-                if (string.IsNullOrEmpty(userId))
-                    throw new Exception("user is not logged-in");
-
-
-                foreach(CartItem cart in list)
-                {
-                    var cartItem = _db.TblCartItem
-                                  .Where(a => a.UserId == cart.UserId);
-
-                    if (cartItem is null)
-                        throw new Exception("Not items in cart");
-                    else
-                        _db.TblCartItem.Remove(cart);
-                    _db.SaveChanges();
-                }
-
-
-
-                
-                
-
-               
+                return await GetCartItemCount(userId ?? string.Empty);
             }
-            catch (Exception)
+
+            var itemsToRemove = list.Where(c => c.UserId == userId).ToList();
+            if (itemsToRemove.Count > 0)
             {
-
+                _db.TblCartItem.RemoveRange(itemsToRemove);
+                await _db.SaveChangesAsync();
             }
-            var cartItemCount = await GetCartItemCount(userId);
-            return cartItemCount;
+
+            return await GetCartItemCount(userId);
         }
-
 
         public void Dispose()
         {
-            if (_db != null)
-            {
-                _db.Dispose();
-            }
+            _db?.Dispose();
         }
 
         public async Task<List<CartItem>> GetCartItems()
         {
-            string UserId = GetUserId();
-            if (string.IsNullOrEmpty(UserId))
-                throw new Exception("user is not logged-in");
-            return await _db.TblCartItem.Where(c => c.UserId == UserId).ToListAsync();
+            string? userId = GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new List<CartItem>();
+            }
+
+            return await _db.TblCartItem
+                .Include(c => c.Service!)
+                .ThenInclude(s => s.Files)
+                .Where(c => c.UserId == userId)
+                .ToListAsync();
         }
-        private string GetUserId()
+
+        private string? GetUserId()
         {
             var principal = _httpContextAccessor.HttpContext?.User;
-            string userId = _userManager.GetUserId(principal);
-            return userId;
+            if (principal is null)
+            {
+                return null;
+            }
+            return _userManager.GetUserId(principal);
         }
     }
-
 }

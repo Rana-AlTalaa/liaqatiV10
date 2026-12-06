@@ -14,10 +14,6 @@
         {nameof(Model.categoriesQueryParamters.catTarget),Model.categoriesQueryParamters.catTarget??""},
         {nameof(Model.categoriesQueryParamters.catName),Model.categoriesQueryParamters.catName??""},
     };
-    if (Model.categoriesQueryParamters.SortOrder == "asc")
-        parms["SortOrder"] = "desc";
-    else
-        parms["SortOrder"] = "asc";
 }
 @section Styles{
     <link rel="stylesheet" type="text/css" href="~/assets/css/Tables.css" asp-append-version="true">
@@ -33,7 +29,7 @@
                     <div class="card-body">
                         <form method="post" class="row g-3" id="CategoryForm">
                             <div asp-validation-summary="All"></div>
-                            <input asp-for="Category.Id" class="form-control">
+                            <input type="hidden" asp-for="Category.Id" />
                             <div class="col-12">
 
                                 <label class="form-label" asp-for="@Model.Category.Name"></label>
@@ -67,8 +63,8 @@
                 </div>
             </div>
             <div class="col-12 col-xl-8">
-                <form method="get">
-                    <input type="hidden" name="CurPage" asp-for="@Model.categoriesQueryParamters.CurPage" />
+                <form method="get" id="filterForm"></form>
+                    <input form="filterForm" type="hidden" name="CurPage" asp-for="@Model.categoriesQueryParamters.CurPage" />
                     <div class="card p-3 border-raduis">
                         <div class="card-header bg-transparent px-0 py-4 ">
                             <div class="d-flex justify-content-between align-items-center">
@@ -78,13 +74,13 @@
                                 <div class="col-6 py-2 d-flex gap-3  justify-content-end align-items-end ">
                                     <div>
                                         <label>اسم الجدول</label>
-                                        <input type="text" asp-for="@Model.categoriesQueryParamters.catName" class="form-control" placeholder="إسم الصنف" id="catName" name="catName" onchange="submit()">
+                                        <input form="filterForm" type="text" asp-for="@Model.categoriesQueryParamters.catName" class="form-control" placeholder="إسم الصنف" id="catName" name="catName" onchange="this.form.submit()">
                                     </div>
-                                    <input type="submit" class="btn btn-primary" style="height:40px" value="بحث">
+                                    <input form="filterForm" type="submit" class="btn btn-primary" style="height:40px" value="بحث">
                                 </div>
                                 <div class="col-6 py-2">
                                     <label>تابع الى</label>
-                                    <select class="form-select" asp-for="@Model.categoriesQueryParamters.catTarget" asp-items="Model.LstTargets" id="catTarget" name="catTarget" onchange="submit()">
+                                    <select form="filterForm" class="form-select" asp-for="@Model.categoriesQueryParamters.catTarget" asp-items="Model.LstTargets" id="catTarget" name="catTarget" onchange="this.form.submit()">
                                         <option value="-1">اختر اسم الجدول</option>
                                     </select>
 
@@ -124,10 +120,15 @@
                                                     <td>
                                                         <div class="d-flex gap-2">
 
-                                                            <a onclick="ShowDetails('@item.Id','@item.Name','@item.Target','@item.Description');" class="btn btn-square btn-edit"
-                                                               style="background-color: #8763b320; color:#3c077d;padding: 0.375rem 0.75rem;">
+                                                            <button type="button"
+                                                                    onclick="ShowDetailsFromBtn(this)"
+                                                                    data-id="@item.Id"
+                                                                    data-name="@item.Name"
+                                                                    data-target="@item.Target"
+                                                                    data-description="@item.Description"
+                                                                    class="btn btn-square btn-edit">
                                                                 <i class="bi bi-pencil-square"></i>
-                                                            </a>
+                                                            </button>
                                                             <form asp-page-handler="Delete" method="post" asp-route-id="@item.Id">
                                                                 <a class="btn btn-square btn-delete"
                                                                    onclick="DeleteFun(this)"
@@ -173,7 +174,7 @@
                                             <div class="d-flex justify-content-between align-items-center flex-wrap">
                                                 <div>
                                                     <span class="d-inline-block me-3 text-sm">
-                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إالى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
+                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إلى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
                                                     </span>
                                                 </div>
                                                 @{
@@ -189,7 +190,7 @@
 
                                                     <div class="d-flex justify-content-center gap-2 align-items-center">
                                                         <label asp-for="@Model.categoriesQueryParamters.Size" class="text-sm m-0">عدد الصفوف لكل صفحة</label>
-                                                        <select name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.categoriesQueryParamters.Size" onchange="submit()">
+                                                        <select form="filterForm" name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.categoriesQueryParamters.Size" onchange="this.form.submit()">
                                                         </select>
                                                     </div>
                                                     <nav aria-label="Page navigation example ">
@@ -233,10 +234,6 @@
                         </div>
                         <partial name="_Manage__data" />
                     </div>
-
-
-
-                </form>
             </div>
         </div>
     </div>
@@ -247,8 +244,6 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-    <script src="~/javascript/table.js" asp-append-version="true"></script>
-    <script src="~/javascript/script.js" asp-append-version="true"></script>
     <script src="~/assets/js/print.js"></script>
 
 
@@ -256,6 +251,14 @@
         var categoryform = document.getElementById("CategoryForm");
         var btnAdd = document.getElementById("btnAdd");
         var btnEdit = document.getElementById("btnEdit");
+        function ShowDetailsFromBtn(btn) {
+            ShowDetails(
+                btn.dataset.id || "",
+                btn.dataset.name || "",
+                btn.dataset.target || "",
+                btn.dataset.description || ""
+            );
+        }
         function ShowDetails(Id, Name, Target, Description) {
             btnEdit.classList.remove('d-none');
             btnAdd.classList.add('d-none');
@@ -264,7 +267,6 @@
             categoryform.querySelector('#Category_Target').value = Target;
             categoryform.querySelector('#Category_Description').value = Description;
         }
-
     </script>
 
     @if (Model.showModel == IndexAllModel.ShowModelCat.Edit)

@@ -1,4 +1,3 @@
-
 .sideArticlesImages {
     width: 100%;
     height: 100%;
@@ -8,17 +7,17 @@
 .carouselImages {
     height: 450px;
     width: 100%;
-    opacity: 0.9;
     object-fit: cover;
+    border-radius: var(--radius-md, 12px);
 }
 
 .textPurple {
-    color: var(--primary-dark, #9d3fd4);
+    color: var(--brand-700, #7E2FA5);
     font-weight: 800;
 }
 
 .imgHeader {
-    background-image: url('/user/images/pexels.png');
+    background-image: linear-gradient(135deg, rgba(63, 19, 89, 0.72), rgba(17, 24, 39, 0.56)), url('/Images/Articles/pexels-oleksandr-pidvalnyi-2837005.png');
     background-repeat: no-repeat;
     background-size: cover;
     width: 100%;
@@ -28,15 +27,19 @@
 }
 
 .bgcolor {
-    background-color: #00000068;
+    background-color: var(--brand-50, #F6F1FC);
+}
+
+.imgHeader .bgcolor {
+    background-color: rgba(15, 23, 42, 0.42);
 }
 
 .inputborderAll {
-    border-radius: 0% 1rem 1rem 0;
+    border-radius: 0 1rem 1rem 0;
 }
 
-    .inputborderAll :: placeholder {
-        color: var(--primary-soft, #b9aff5) !important;
+    .inputborderAll::placeholder {
+        color: var(--gray-500, #6B7280) !important;
     }
 
 @media (max-width:767.98px) {

@@ -3,8 +3,6 @@
     public class VmArticles
     {
 
-        [Required(ErrorMessage = " {0} حقل مطلوب")]
-        [Display(Name = "وصف المقالة")]
         public string? Id { get; set; }
 
         [Required(ErrorMessage = " {0} حقل مطلوب")]
@@ -22,9 +20,6 @@
         public int LikesNumber { get; set; } = 0;
         [Display(Name = "متوسط  وقت القراءة ")]
         public int avgReading { get; set; } = 10;
-        [Required(ErrorMessage = " {0} حقل مطلوب")]
-
-
         public int IsFavorite { get; set; }
 
 

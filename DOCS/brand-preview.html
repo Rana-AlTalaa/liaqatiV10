@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل الهوية البصرية — منصة لياقتي (liaqatiV10)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* === Brand Purple Scale === */
+      --brand-50:  #F6F1FC;
+      --brand-100: #EDE3FA;
+      --brand-200: #DAC6F5;
+      --brand-300: #B9AFF5;
+      --brand-400: #BE8ADC;
+      --brand-500: #A566C8;
+      --brand-600: #8E3AB8;
+      --brand-700: #7E2FA5;
+      --brand-800: #632189;
+      --brand-900: #3F1359;
+
+      /* === Energy Coral Accent === */
+      --accent-100: #FFEAE6;
+      --accent-500: #FF725E;
+      --accent-600: #E5533F;
+
+      /* === Semantic === */
+      --success:      #1F9D6B;
+      --success-soft: #E8F6EF;
+      --success-text: #146B49;
+      --warning:      #E8A33D;
+      --warning-soft: #FDF3E3;
+      --warning-text: #8A5A12;
+      --danger:       #D64545;
+      --danger-soft:  #FDECEA;
+      --danger-text:  #A92323;
+      --info:         #3B82F6;
+      --info-soft:    #EFF6FF;
+      --info-text:    #1D4ED8;
+      --rating:       #F5B301;
+
+      /* === Neutrals & Surfaces === */
+      --gray-950: #0F172A;
+      --gray-900: #111827;
+      --gray-700: #374151;
+      --gray-500: #6B7280;
+      --gray-300: #CBD5E1;
+      --gray-200: #E5E7EB;
+      --gray-100: #F3F4F6;
+      --gray-50:  #F9FAFB;
+      --surface-card:  #FFFFFF;
+      --surface-admin: #F6F5FA;
+
+      /* === Shape & Elevation === */
+      --radius-sm:   8px;
+      --radius-md:   12px;
+      --radius-lg:   18px;
+      --radius-pill: 999px;
+      --shadow-sm:         0 2px 8px rgba(99, 33, 137, 0.06);
+      --shadow-card:       0 6px 20px rgba(99, 33, 137, 0.08);
+      --shadow-card-hover: 0 14px 32px rgba(99, 33, 137, 0.14);
+      --shadow-btn:        0 4px 14px rgba(142, 58, 184, 0.28);
+      --shadow-focus:      0 0 0 3px rgba(165, 102, 200, 0.24);
+
+      --font: "Tajawal", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--gray-700);
+      background: var(--surface-admin);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tnums { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 58%, var(--brand-500) 100%);
+      color: #fff;
+      padding: 48px 24px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      top: -160px; inset-inline-end: -100px;
+      pointer-events: none;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .hero-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+      position: relative; z-index: 1;
+    }
+    .hero-tag {
+      display: inline-block; padding: 4px 14px; border-radius: var(--radius-pill);
+      background: rgba(255,255,255,.16); font-size: .82rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+    .hero p { max-width: 620px; color: rgba(255,255,255,.9); font-size: 1.02rem; }
+    .hero-nav {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px;
+    }
+    .hero-nav a {
+      color: #fff; text-decoration: none; font-size: .86rem; font-weight: 700;
+      padding: 7px 14px; border-radius: var(--radius-pill); background: rgba(255,255,255,.14);
+      transition: background .15s;
+    }
+    .hero-nav a:hover { background: rgba(255,255,255,.26); }
+
+    /* Sections */
+    main { padding: 36px 0 72px; display: grid; gap: 36px; }
+    .section-card {
+      background: var(--surface-card);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 28px;
+    }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-200);
+    }
+    .section-head h2 { color: var(--brand-800); font-size: 1.38rem; font-weight: 800; }
+    .section-head span { color: var(--gray-500); font-size: .88rem; font-weight: 500; }
+
+    /* Logo Showcase */
+    .logo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .logo-box {
+      border-radius: var(--radius-md); padding: 28px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      border: 1px solid var(--gray-200); min-height: 150px; text-align: center;
+    }
+    .logo-box--light { background: #FFFFFF; }
+    .logo-box--tint  { background: var(--brand-50); border-color: var(--brand-200); }
+    .logo-box--dark  { background: linear-gradient(135deg, var(--brand-800), var(--brand-600)); border-color: transparent; color: #fff; }
+    .logo-box img { max-height: 62px; width: auto; }
+    .logo-box small { font-size: .8rem; font-weight: 700; opacity: .82; }
+
+    /* Swatches */
+    .swatch-group-title { font-size: .95rem; font-weight: 800; color: var(--gray-900); margin: 18px 0 10px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .swatch {
+      border: 1px solid var(--gray-200); border-radius: var(--radius-md); overflow: hidden;
+      background: #fff; cursor: pointer; transition: transform .15s, box-shadow .15s; text-align: start;
+    }
+    .swatch:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .swatch-color { height: 70px; display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 10px; font-size: .72rem; font-weight: 800; }
+    .swatch-info { padding: 10px; }
+    .swatch-name { font-size: .82rem; font-weight: 800; color: var(--gray-900); direction: ltr; text-align: right; }
+    .swatch-hex { font-size: .78rem; color: var(--gray-500); font-family: ui-monospace, monospace; }
+
+    /* Typography */
+    .type-row {
+      display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center;
+      padding: 14px 0; border-bottom: 1px dashed var(--gray-200);
+    }
+    .type-row:last-child { border-bottom: 0; }
+    .type-meta { font-size: .8rem; color: var(--gray-500); font-weight: 700; }
+
+    /* Buttons & Controls */
+    .flex-wrap-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 44px; padding: 0 22px; border-radius: var(--radius-pill);
+      font-family: var(--font); font-size: .94rem; font-weight: 700; border: 1.5px solid transparent;
+      cursor: pointer; transition: all .15s ease; text-decoration: none;
+    }
+    .btn-primary { background: var(--brand-600); color: #fff; box-shadow: var(--shadow-btn); }
+    .btn-primary:hover { background: var(--brand-700); }
+    .btn-outline { background: #fff; border-color: var(--brand-600); color: var(--brand-700); }
+    .btn-outline:hover { background: var(--brand-50); }
+    .btn-soft { background: var(--brand-100); color: var(--brand-800); }
+    .btn-soft:hover { background: var(--brand-200); }
+    .btn-accent { background: var(--accent-600); color: #fff; }
+    .btn-accent:hover { background: #CF4330; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { height: 36px; padding: 0 14px; font-size: .84rem; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+    .field label { display: block; font-size: .86rem; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; }
+    .input {
+      width: 100%; height: 48px; padding: 0 16px; font-family: var(--font); font-size: .95rem;
+      border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; color: var(--gray-900);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus { border-color: var(--brand-500); box-shadow: var(--shadow-focus); }
+    .input--pill { border-radius: var(--radius-pill); }
+    .input--err { border-color: var(--danger); }
+    .err-text { display: block; font-size: .78rem; color: var(--danger); font-weight: 600; margin-top: 4px; }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      border-radius: var(--radius-pill); font-size: .78rem; font-weight: 800;
+    }
+    .badge-brand { background: var(--brand-100); color: var(--brand-800); }
+    .badge-accent { background: var(--accent-100); color: #A92B1B; }
+    .badge-ok { background: var(--success-soft); color: var(--success-text); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning-text); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-info { background: var(--info-soft); color: var(--info-text); }
+
+    /* Cards Showcase */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
+    .brand-card {
+      background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .brand-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+    .brand-card__media {
+      aspect-ratio: 4/3; background: linear-gradient(135deg, var(--brand-100), var(--brand-50));
+      position: relative; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .brand-card__chip {
+      position: absolute; top: 12px; inset-inline-start: 12px;
+      background: rgba(255,255,255,.94); color: var(--brand-800); padding: 4px 12px;
+      border-radius: var(--radius-pill); font-size: .76rem; font-weight: 800;
+    }
+    .brand-card__fav {
+      position: absolute; top: 12px; inset-inline-end: 12px;
+      width: 38px; height: 38px; border-radius: 50%; border: 0; background: #fff;
+      color: var(--brand-600); font-size: 1.1rem; box-shadow: var(--shadow-sm); cursor: pointer;
+    }
+    .brand-card__body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .brand-card__title { font-size: 1.05rem; font-weight: 800; color: var(--gray-900); }
+    .brand-card__meta { font-size: .84rem; color: var(--gray-500); }
+    .stars { color: var(--rating); font-size: .95rem; letter-spacing: 1px; }
+    .brand-card__foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--brand-800); }
+
+    /* Admin Table & KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+      padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .kpi small { color: var(--gray-500); font-weight: 700; display: block; }
+    .kpi strong { font-size: 1.55rem; font-weight: 800; color: var(--gray-900); }
+    .kpi-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem;
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    thead tr { background: linear-gradient(120deg, var(--brand-800), var(--brand-600)); color: #fff; }
+    th, td { padding: 13px 16px; text-align: center; font-size: .9rem; }
+    tbody tr { border-bottom: 1px solid var(--gray-100); }
+    tbody tr.selected { background: var(--brand-50); }
+    tbody tr:hover { background: var(--gray-50); }
+
+    .toast-copy {
+      position: fixed; bottom: 20px; inset-inline-end: 20px; background: var(--gray-900); color: #fff;
+      padding: 10px 18px; border-radius: var(--radius-pill); font-size: .85rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99;
+    }
+    .toast-copy.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .type-row { grid-template-columns: 1fr; gap: 4px; }
+      .section-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div>
+          <span class="hero-tag">Liaqati Design System · V1.0</span>
+          <h1>الهوية البصرية الموحّدة لمنصة «لياقتي»</h1>
+          <p>لوحة مرجعية حيّة للألوان، الخطوط، الشعار، الأزرار، البطاقات، ولوحة التحكم — مصمّمة لتوحيد جميع صفحات المشروع (`Pages` و`Admin` و`Identity`).</p>
+          <nav class="hero-nav">
+            <a href="#logos">الشعار</a>
+            <a href="#colors">الألوان والتباين</a>
+            <a href="#typography">الخطوط</a>
+            <a href="#controls">الأزرار والحقول</a>
+            <a href="#cards">البطاقات</a>
+            <a href="#admin">لوحة التحكم</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. الشعار -->
+    <section id="logos" class="section-card">
+      <div class="section-head">
+        <h2>1. الشعار واستخداماته على الخلفيات</h2>
+        <span>مشتق من شعار المنصة الأصلي مع حماية التباين</span>
+      </div>
+      <div class="logo-grid">
+        <div class="logo-box logo-box--light">
+          <img src="../wwwroot/logo.png" alt="شعار لياقتي الكامل" />
+          <small>الاستخدام الأساسي على الخلفية البيضاء (#FFFFFF)</small>
+        </div>
+        <div class="logo-box logo-box--tint">
+          <img src="../wwwroot/Images/footer-logo.png" alt="رمز لياقتي" />
+          <small>الرمز منفرداً في الفوتر والأقسام الخفيفة (#F6F1FC)</small>
+        </div>
+        <div class="logo-box logo-box--dark">
+          <svg xmlns="http://www.w3.org/2000/svg" height="58" viewBox="0 0 138 121" aria-label="شعار أبيض">
+            <g transform="translate(17.75 19.438)">
+              <path d="M795.259,582.63c37.967.486,41.705,48.247-9,35.71a.123.123,0,0,1-.091-.129.134.134,0,0,1,.122-.108c29.1-.517,31.48-25.144,8.918-35.241a.118.118,0,0,1-.079-.135.137.137,0,0,1,.134-.1Z" transform="translate(-777.109 -530.85)" fill="#fff"/>
+              <g transform="translate(13.387)">
+                <ellipse cx="13.26" cy="14.011" rx="13.26" ry="14.011" fill="#fff"/>
+                <path d="M1024.286,424.67a1.23,1.23,0,0,0-.872-.137,1.074,1.074,0,0,0-.7.47l-.675,1.009a1.041,1.041,0,0,0,.348,1.487l4.9,2.946,1.589-3.013Z" transform="translate(-974.24 -402.762)" fill="#fff"/>
+                <path d="M1082.175,462.171l-12.213-7.351-1.592,3.013,11.9,7.167a1.225,1.225,0,0,0,.872.138,1.07,1.07,0,0,0,.7-.47l.677-1.007A1.041,1.041,0,0,0,1082.175,462.171Z" transform="translate(-1010.499 -427.317)" fill="#fff"/>
+                <path d="M1143.968,472.962c-2.2-1.09-6.5,2.578-9.6,8.191s-3.831,11.051-1.631,12.142,6.5-2.576,9.6-8.191S1146.168,474.052,1143.968,472.962Z" transform="translate(-1059.689 -441.858)" fill="#fff"/>
+                <path d="M998.552,383.166l.674-1.007a1.072,1.072,0,0,1,.7-.47,1.227,1.227,0,0,1,.872.138l2.2,1.33c2.546-5.155,3.024-9.894.985-10.9-2.2-1.09-6.5,2.578-9.6,8.191s-3.831,11.051-1.631,12.142c1.966.974,5.605-1.848,8.57-6.458l-2.425-1.461A1.042,1.042,0,0,1,998.552,383.166Z" transform="translate(-950.563 -360.277)" fill="#fff"/>
+                <path d="M973.909,378.287l-2.372-1.613a2.069,2.069,0,0,1-.921-1.63c-.324-8.58,3.117-14.852,10.258-18.854a3.278,3.278,0,0,1,3.289.07l2.112,1.29C978.02,361.485,974.114,368.551,973.909,378.287Z" transform="translate(-934.276 -347.092)" fill="#fff"/>
+                <path d="M1113.2,478.749l-2.372-1.615a2.066,2.066,0,0,1-.924-1.628c-.322-8.58,3.119-14.854,10.258-18.856a3.278,3.278,0,0,1,3.289.07l2.112,1.29C1117.313,461.945,1113.405,469.011,1113.2,478.749Z" transform="translate(-1042.865 -428.47)" fill="#fff"/>
+              </g>
+              <path d="M817.957,408.227c-1.627,5.191-3.952,27.229-33.283,16.419a48.121,48.121,0,0,0-6.853-2.051c-31.8-6.582-44.943,18.942-18.835,35.944a.167.167,0,0,0,.245-.215c-2.4-3.947-13.571-24.718,9.258-21.138,14.142,2.22,62.157,27.252,49.651-28.948a.084.084,0,0,0-.085-.084A.088.088,0,0,0,817.957,408.227Z" transform="translate(-745.083 -389.515)" fill="#fff"/>
+            </g>
+          </svg>
+          <small>النسخة البيضاء فوق الهيرو ولوحة التسجيل البنفسجية</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. الألوان -->
+    <section id="colors" class="section-card">
+      <div class="section-head">
+        <h2>2. باليت الألوان والتوكنز</h2>
+        <span>انقر على أي لون لنسخ كود CSS الخاص به</span>
+      </div>
+
+      <h3 class="swatch-group-title">سلم البنفسجي الأساسي (Brand Purple)</h3>
+      <div class="swatch-grid" id="brand-swatches"></div>
+
+      <h3 class="swatch-group-title">اللون المكمّل الحيوي والألوان الدلالية</h3>
+      <div class="swatch-grid" id="semantic-swatches"></div>
+
+      <h3 class="swatch-group-title">الرماديات والأسطح</h3>
+      <div class="swatch-grid" id="neutral-swatches"></div>
+    </section>
+
+    <!-- 3. الخطوط -->
+    <section id="typography" class="section-card">
+      <div class="section-head">
+        <h2>3. نظام الخطوط الموحّد — Tajawal</h2>
+        <span>توحيد Almarai وCairo وTajawal في عائلة واحدة عالية الوضوح</span>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Hero · 800 · 1.25</div>
+        <div style="font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; color: var(--brand-800); line-height: 1.25;">لياقتي لحياة صحية متوازنة</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">H1 · 800 · 1.35</div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--gray-900); line-height: 1.35;">البرامج الرياضية والأنظمة الغذائية المعتمدة</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">H2 · 700 · 1.40</div>
+        <div style="font-size: 1.3rem; font-weight: 700; color: var(--gray-900); line-height: 1.4;">تفاصيل الخطة الأسبوعية والتمارين اليومية</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Body · 400 · 1.75</div>
+        <div style="font-size: 1rem; color: var(--gray-700);">نقدّم لك برامج تدريبية وخططاً غذائية مصمّمة على أيدي خبراء متخصصين لتحقيق أهدافك البدنية والصحية بأسلوب علمي مريح.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Tabular Nums</div>
+        <div class="tnums" style="font-size: 1.2rem; font-weight: 800; color: var(--brand-700);">250.00 ر.س &nbsp;·&nbsp; 1,480 سعرة &nbsp;·&nbsp; 4 أسابيع &nbsp;·&nbsp; 98.5%</div>
+      </div>
+    </section>
+
+    <!-- 4. الأزرار والحقول والشارات -->
+    <section id="controls" class="section-card">
+      <div class="section-head">
+        <h2>4. الأزرار، الحقول، والشارات</h2>
+        <span>حواف 999px للأزرار والشارات، و12px للحقول والبطاقات</span>
+      </div>
+
+      <div class="flex-wrap-row">
+        <button class="btn btn-primary" type="button">زر رئيسي (Brand 600)</button>
+        <button class="btn btn-outline" type="button">زر محدّد (Outline)</button>
+        <button class="btn btn-soft" type="button">إجراء ناعم (Soft)</button>
+        <button class="btn btn-accent" type="button">دعوة حماسية (Accent)</button>
+        <button class="btn btn-danger btn-sm" type="button">حذف</button>
+      </div>
+
+      <div class="flex-wrap-row" style="margin-top: 18px;">
+        <span class="badge badge-brand">برنامج رياضي</span>
+        <span class="badge badge-accent">خصم 20%</span>
+        <span class="badge badge-ok">طلب مكتمل</span>
+        <span class="badge badge-warn">بانتظار رد الخبير</span>
+        <span class="badge badge-danger">حساب معطّل</span>
+        <span class="badge badge-info">1,240 مشاهدة</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>حقل بحث كبسولي (الواجهة العامة والهوية)</label>
+          <input class="input input--pill" type="text" placeholder="ابحث عن تمرين أو وصفة..." />
+        </div>
+        <div class="field">
+          <label>حقل قياسي (لوحة التحكم والنماذج)</label>
+          <input class="input" type="text" value="برنامج القوة لمدة 4 أسابيع" />
+        </div>
+        <div class="field">
+          <label>حالة خطأ التحقق</label>
+          <input class="input input--err" type="email" value="invalid-email" />
+          <span class="err-text">أدخل بريداً إلكترونياً صحيحاً</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. البطاقات -->
+    <section id="cards" class="section-card">
+      <div class="section-head">
+        <h2>5. نماذج البطاقات الموحّدة</h2>
+        <span>نفس الإيقاع البصري لبطاقات المنتجات والبرامج والوصفات</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="brand-card">
+          <div class="brand-card__media">
+            <span class="brand-card__chip">الأجهزة الرياضية</span>
+            <button class="brand-card__fav" type="button" title="إضافة للمفضلة">♥</button>
+            <img src="../wwwroot/Images/footer-logo.png" alt="منتج" style="height: 82px; opacity: .75;" />
+          </div>
+          <div class="brand-card__body">
+            <h3 class="brand-card__title">طقم أوزان دمبل 30 كغم</h3>
+            <p class="brand-card__meta">معدات احترافية للتمرين المنزلي والنادي</p>
+            <div class="stars">★★★★★ <span style="color: var(--gray-500); font-size: .8rem;">(4.8)</span></div>
+            <div class="brand-card__foot">
+              <span class="price tnums">$100.00</span>
+              <button class="btn btn-primary btn-sm" type="button">أضف للسلة</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="brand-card">
+          <div class="brand-card__media" style="background: linear-gradient(135deg, var(--brand-800), var(--brand-500)); color: #fff;">
+            <span class="brand-card__chip">4 أسابيع</span>
+            <button class="brand-card__fav" type="button" title="إضافة للمفضلة">♡</button>
+            <strong style="font-size: 1.25rem;">برنامج القوة المكثف</strong>
+          </div>
+          <div class="brand-card__body">
+            <h3 class="brand-card__title">بناء القوة والعضلات للجزء السفلي</h3>
+            <p class="brand-card__meta">المدرب: أحمد صبح · مستوى متوسط</p>
+            <div class="stars">★★★★☆ <span style="color: var(--gray-500); font-size: .8rem;">(4.2)</span></div>
+            <div class="brand-card__foot">
+              <span class="price tnums">$350.00</span>
+              <button class="btn btn-outline btn-sm" type="button">اشترك الآن</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="brand-card">
+          <div class="brand-card__media" style="background: linear-gradient(135deg, #E8F6EF, #F6F1FC);">
+            <span class="brand-card__chip">250 سعرة</span>
+            <button class="brand-card__fav" type="button" title="إضافة للمفضلة">♡</button>
+            <strong style="color: var(--brand-800); font-size: 1.15rem;">وجبة إفطار صحية</strong>
+          </div>
+          <div class="brand-card__body">
+            <h3 class="brand-card__title">أومليت الفاهيتا بالخضار الطازجة</h3>
+            <p class="brand-card__meta">12 دقيقة · بروتين 24 جم · كربوهيدرات 6 جم</p>
+            <div class="stars">★★★★★ <span style="color: var(--gray-500); font-size: .8rem;">(5.0)</span></div>
+            <div class="brand-card__foot">
+              <span class="badge badge-ok">وصفة مجانية</span>
+              <button class="btn btn-soft btn-sm" type="button">عرض الوصفة</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. لوحة التحكم -->
+    <section id="admin" class="section-card">
+      <div class="section-head">
+        <h2>6. لوحة تحكم المدير والخبراء</h2>
+        <span>مؤشرات KPI متّسقة وجدول بتدرج الهوية</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div><small>إيراد هذا الشهر</small><strong class="tnums">14,850</strong></div>
+          <div class="kpi-icon" style="background: var(--brand-100); color: var(--brand-700);">ر.س</div>
+        </div>
+        <div class="kpi">
+          <div><small>الطلبات المكتملة</small><strong class="tnums">128</strong></div>
+          <div class="kpi-icon" style="background: var(--success-soft); color: var(--success-text);">✓</div>
+        </div>
+        <div class="kpi">
+          <div><small>استشارات بانتظار الرد</small><strong class="tnums">6</strong></div>
+          <div class="kpi-icon" style="background: var(--warning-soft); color: var(--warning-text);">!</div>
+        </div>
+        <div class="kpi">
+          <div><small>تحتاج مراجعة</small><strong class="tnums">2</strong></div>
+          <div class="kpi-icon" style="background: var(--danger-soft); color: var(--danger-text);">⚑</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>التصنيف</th>
+              <th>السعر</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="selected">
+              <td><strong>برنامج 4 أسابيع للقوة</strong></td>
+              <td>أنظمة رياضية</td>
+              <td class="tnums">$350</td>
+              <td><span class="badge badge-ok">متاح</span></td>
+              <td><button class="btn btn-outline btn-sm" type="button">تعديل</button></td>
+            </tr>
+            <tr>
+              <td><strong>خطة وجبات الأسبوع</strong></td>
+              <td>أنظمة غذائية</td>
+              <td class="tnums">$19.99</td>
+              <td><span class="badge badge-brand">مميز</span></td>
+              <td><button class="btn btn-outline btn-sm" type="button">تعديل</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast-copy" id="toast">تم النسخ!</div>
+
+  <script>
+    const brandSwatches = [
+      { name: "--brand-50",  hex: "#F6F1FC", darkText: true,  note: "خلفية لطيفة" },
+      { name: "--brand-100", hex: "#EDE3FA", darkText: true,  note: "شارات وتنبيهات" },
+      { name: "--brand-200", hex: "#DAC6F5", darkText: true,  note: "حدود ناعمة" },
+      { name: "--brand-300", hex: "#B9AFF5", darkText: true,  note: "لافندر ناعم" },
+      { name: "--brand-400", hex: "#BE8ADC", darkText: true,  note: "الفوتر" },
+      { name: "--brand-500", hex: "#A566C8", darkText: false, note: "لون الشعار" },
+      { name: "--brand-600", hex: "#8E3AB8", darkText: false, note: "الأزرار (6.1:1)" },
+      { name: "--brand-700", hex: "#7E2FA5", darkText: false, note: "الروابط (7.4:1)" },
+      { name: "--brand-800", hex: "#632189", darkText: false, note: "العناوين (9.7:1)" },
+      { name: "--brand-900", hex: "#3F1359", darkText: false, note: "تباين فائق" }
+    ];
+    const semanticSwatches = [
+      { name: "--accent-500", hex: "#FF725E", darkText: true,  note: "الطاقة الرياضية" },
+      { name: "--accent-600", hex: "#E5533F", darkText: false, note: "زر حماس" },
+      { name: "--success",    hex: "#1F9D6B", darkText: false, note: "نجاح / مكتمل" },
+      { name: "--warning",    hex: "#E8A33D", darkText: true,  note: "تحذير / انتظار" },
+      { name: "--danger",     hex: "#D64545", darkText: false, note: "خطأ / حذف" },
+      { name: "--info",       hex: "#3B82F6", darkText: false, note: "معلومات" },
+      { name: "--rating",     hex: "#F5B301", darkText: true,  note: "تقييم النجوم" }
+    ];
+    const neutralSwatches = [
+      { name: "--gray-900",      hex: "#111827", darkText: false, note: "النص الأساسي" },
+      { name: "--gray-700",      hex: "#374151", darkText: false, note: "الفقرات" },
+      { name: "--gray-500",      hex: "#6B7280", darkText: false, note: "نصوص ثانوية" },
+      { name: "--gray-200",      hex: "#E5E7EB", darkText: true,  note: "حدود البطاقات" },
+      { name: "--gray-50",       hex: "#F9FAFB", darkText: true,  note: "خلفية فاتحة" },
+      { name: "--surface-admin", hex: "#F6F5FA", darkText: true,  note: "أرضية الإدارة" }
+    ];
+
+    function renderSwatches(id, list) {
+      const el = document.getElementById(id);
+      list.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch";
+        btn.innerHTML = `
+          <div class="swatch-color" style="background:${s.hex}; color:${s.darkText ? '#111827' : '#FFFFFF'}">
+            <span>${s.note}</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">${s.name}</div>
+            <div class="swatch-hex">${s.hex}</div>
+          </div>`;
+        btn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(`var(${s.name}) /* ${s.hex} */`);
+          const toast = document.getElementById("toast");
+          toast.textContent = `تم نسخ ${s.name} (${s.hex})`;
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1600);
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    renderSwatches("brand-swatches", brandSwatches);
+    renderSwatches("semantic-swatches", semanticSwatches);
+    renderSwatches("neutral-swatches", neutralSwatches);
+  </script>
+</body>
+</html>

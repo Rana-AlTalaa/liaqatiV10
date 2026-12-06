@@ -60,260 +60,237 @@ namespace liaqatiV10.Pages.Programs
         public List<string> TrainingType { get; set; } = Database.GetListOfTrainingType().Select(b => b.Value).ToList();
 
 
-        public async Task OnPostAsync()
-
+        private async Task LoadLookupsAsync(SportsProgram? sports = null)
         {
-
-        }
-
-
-
-        public async Task<IActionResult> OnGetAsync(string? id)
-        {
-
-            if (id == null)
-            {
-                return NotFound();
-            }
             TraningTypeStatusList = Database.GetListOfTrainingType();
             BodyFocusStatusList = Database.GetListOfBodyFocus();
             DifficultyStatusList = Database.GetListOfDifficulty();
             EquipmentsTypeStatusList = Database.GetListOfEquipment();
+
+            if (sports != null)
+            {
+                if (sports.TrainingType != null)
+                    foreach (var item in TraningTypeStatusList)
+                        if (sports.TrainingType.Contains(item.Value))
+                            item.Selected = true;
+
+                if (sports.BodyFocus != null)
+                    foreach (var item in BodyFocusStatusList)
+                        if (sports.BodyFocus.Contains(item.Value))
+                            item.Selected = true;
+
+                if (sports.Equipment != null)
+                    foreach (var item in EquipmentsTypeStatusList)
+                        if (sports.Equipment.Contains(item.Value))
+                            item.Selected = true;
+
+                if (sports.Difficulty != null)
+                    foreach (var item in DifficultyStatusList)
+                        if (sports.Difficulty == Convert.ToInt32(item.Value))
+                        {
+                            DifficultyStatus = Convert.ToInt32(item.Value);
+                            item.Selected = true;
+                        }
+            }
+
+            string targetName = Database.GetListOfTargets()[nameof(SportsProgram)];
+            CatogeryName = new SelectList(
+                (await _repoCategory.GetAllAsync()).Where(c => c.Target == targetName || c.Target == nameof(SportsProgram)),
+                nameof(Category.Id),
+                nameof(Category.Name));
+
+            ExerciesName = (await _repoExercise.GetAllAsync()).Select(a =>
+                new SelectListItem
+                {
+                    Value = a.Id?.ToString(),
+                    Text = a.Title
+                }).ToList();
+        }
+
+        public async Task<IActionResult> OnGetAsync(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
             SportsProgram? sportsProgram = await _repoProgram.GetProgram(id);
             if (sportsProgram == null)
             {
                 return NotFound();
             }
-            if (sportsProgram.TrainingType != null)
-                foreach (var item in TraningTypeStatusList)
-                {
-                    if (sportsProgram.TrainingType.Contains(item.Value))
-                    {
-                        item.Selected = true;
+            if (!AdminAccess.CanManage(User, sportsProgram.Services?.UserId))
+            {
+                return Forbid();
+            }
 
-                    }
-                }
-            if (sportsProgram.BodyFocus != null)
-                foreach (var item in BodyFocusStatusList)
-                {
-                    if (sportsProgram.BodyFocus.Contains(item.Value))
-                    {
-                        item.Selected = true;
-
-                    }
-                }
-            if (sportsProgram.Equipment != null)
-                foreach (var item in EquipmentsTypeStatusList)
-                {
-                    if (sportsProgram.Equipment.Contains(item.Value))
-                    {
-                        item.Selected = true;
-
-                    }
-                }
-            if (sportsProgram.Difficulty != null)
-                foreach (var item in DifficultyStatusList)
-                {
-                    if (sportsProgram.Difficulty == Convert.ToInt32(item.Value))
-                    {
-                        DifficultyStatus = Convert.ToInt32(item.Value);
-                        item.Selected = true;
-                    }
-                }
-
-            //  SportsProgram sportsProgram =_UnitOfWork.SportsProgramRepository.GetByID(id);
-
-
-            //foreach(Exercies_program x in  sportsProgram.Exercies_Programs!)
-            //{
-            //    x.sportsProgram = null;
-            //}
-
-
-
-
+            await LoadLookupsAsync(sportsProgram);
             SportsProgram = sportsProgram;
+            SportsProgram.Exercies_Programs = (SportsProgram.Exercies_Programs ?? new List<Exercies_program>())
+                .OrderBy(x => x.Week).ThenBy(y => y.Day).ToList();
 
-            SportsProgram.Exercies_Programs = SportsProgram.Exercies_Programs!.OrderBy(x => x.Week).ThenBy(y => y.Day).ToList();
-            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(c => c.Target == Database.GetListOfTargets()[nameof(SportsProgram)]), nameof(Category.Id), nameof(Category.Name));
-            ExerciesName = (await _repoExercise.GetAllAsync()).Select(a =>
-                                       new SelectListItem
-                                       {
-                                           Value = a.Id?.ToString(),
-                                           Text = a.Title
-                                       }).ToList();
-
-            //
             return Page();
         }
 
-
         public async Task<IActionResult> OnPostEditProgramAsync()
         {
-
-            if (!ModelState.IsValid)
+            var id = SportsProgram?.Id;
+            if (string.IsNullOrWhiteSpace(id))
             {
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
-                return Page();
+                return NotFound();
             }
 
-            var id = SportsProgram.Id;
             SportsProgram? item = await _repoProgram.GetProgram(id);
             if (item is null)
             {
                 return NotFound();
             }
+            if (!AdminAccess.CanManage(User, item.Services?.UserId))
+            {
+                return Forbid();
+            }
+
             if (!ModelState.IsValid)
             {
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                await LoadLookupsAsync(item);
+                SportsProgram = item;
                 return Page();
             }
 
-            if (!TraningTypeStatusList.Where(ch => ch.Selected).Any())
-
+            if (TraningTypeStatusList == null || !TraningTypeStatusList.Any(ch => ch.Selected))
             {
-
-                ModelState.AddModelError("SportsProgram.TrainingType", "حدد نوعا غذائيا واحدا على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("SportsProgram.TrainingType", "حدد نوع تمرين واحداً على الأقل");
+                await LoadLookupsAsync(item);
+                SportsProgram = item;
                 return Page();
             }
-            if (!BodyFocusStatusList.Where(ch => ch.Selected).Any())
+            if (BodyFocusStatusList == null || !BodyFocusStatusList.Any(ch => ch.Selected))
             {
-                ModelState.AddModelError("SportsProgram.BodyFocus", " حدد نوعا  واحدا على الأقل للوجبة");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("SportsProgram.BodyFocus", "حدد منطقة تركيز واحدة على الأقل");
+                await LoadLookupsAsync(item);
+                SportsProgram = item;
                 return Page();
             }
             if (DifficultyStatus == 0)
             {
-                ModelState.AddModelError("SportsProgram.Difficulty", "حدد نوعا غذائيا واحدا على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("SportsProgram.Difficulty", "حدد مستوى الصعوبة");
+                await LoadLookupsAsync(item);
+                SportsProgram = item;
                 return Page();
             }
-            if (!EquipmentsTypeStatusList.Where(ch => ch.Selected).Any())
+            if (EquipmentsTypeStatusList == null || !EquipmentsTypeStatusList.Any(ch => ch.Selected))
             {
-                ModelState.AddModelError("SportsProgram.Equipment", "حدد اداة واحدة على الأقل");
-                TraningTypeStatusList = Database.GetListOfTrainingType();
-                BodyFocusStatusList = Database.GetListOfBodyFocus();
-                DifficultyStatusList = Database.GetListOfDifficulty();
-                EquipmentsTypeStatusList = Database.GetListOfEquipment();
+                ModelState.AddModelError("SportsProgram.Equipment", "حدد أداة واحدة على الأقل");
+                await LoadLookupsAsync(item);
+                SportsProgram = item;
                 return Page();
             }
 
+            string bodyFocus = string.Join(',', BodyFocusStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
+            string trainingType = string.Join(',', TraningTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
+            string equipment = string.Join(',', EquipmentsTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
 
-            SportsProgram.BodyFocus = string.Join(',', BodyFocusStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
-            SportsProgram.TrainingType = string.Join(',', TraningTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
-            SportsProgram.Equipment = string.Join(',', EquipmentsTypeStatusList.Where(ch => ch.Selected).Select(ch => ch.Value));
-            SportsProgram.Difficulty = DifficultyStatus;
-
-            item.Services!.Title = SportsProgram.Services!.Title;
-            item.Services.Price = SportsProgram.Services.Price;
-            item.Services.Description = SportsProgram.Services.Description;
-            item.Length = SportsProgram.Length;
-            //item.BodyFocus = SportsProgram.BodyFocus;
-            item.Difficulty = SportsProgram.Difficulty;
-            item.Equipment = SportsProgram.Equipment;
-            //item.TrainingType = SportsProgram.TrainingType;
-            item.Services.CategoryId = SportsProgram.Services.CategoryId;
-
-
-            item.BodyFocus = string.Join(',', lstCheckBoxBodyFocus.Where(ch => ch.IsChecked).Select(ch => ch.Name));
-            item.TrainingType = string.Join(',', lstCheckBoxTrainingType.Where(ch => ch.IsChecked).Select(ch => ch.Name));
-
-
-
-
-
-            for (int x = 0; x < SportsProgram.Exercies_Programs!.Count; x++)
+            if (item.Services != null && SportsProgram?.Services != null)
             {
-                item.Exercies_Programs![x] = SportsProgram.Exercies_Programs[x];
+                item.Services.Title = SportsProgram.Services.Title;
+                item.Services.Price = SportsProgram.Services.Price;
+                item.Services.Description = SportsProgram.Services.Description;
+                if (!string.IsNullOrWhiteSpace(SportsProgram.Services.CategoryId))
+                {
+                    item.Services.CategoryId = SportsProgram.Services.CategoryId;
+                }
             }
+
+            item.Length = SportsProgram!.Length;
+            item.BodyFocus = bodyFocus;
+            item.Difficulty = DifficultyStatus;
+            item.Equipment = equipment;
+            item.TrainingType = trainingType;
+
             await _repoProgram.UpdateProgram(item);
             return RedirectToPage("./Index");
         }
 
-
-        public async Task<IActionResult> OnPostDeleteProgExer(string id)
+        public async Task<IActionResult> OnPostDeleteProgExer(string? id)
         {
-
-
-            if (id == null)
+            if (string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
 
-            Exercies_program x =await _repoProgramExercies.GetExercies_program(id);
+            Exercies_program? x = await _repoProgramExercies.GetExercies_program(id);
+            if (x == null)
+            {
+                return NotFound();
+            }
 
-
-            SportsProgram sport = await _repoProgram.GetProgram(x.SportsProgramId);
-
-
+            SportsProgram? sport = x.SportsProgramId != null ? await _repoProgram.GetProgram(x.SportsProgramId) : null;
+            if (sport == null)
+            {
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, sport.Services?.UserId))
+            {
+                return Forbid();
+            }
 
             await _repoProgramExercies.DeleteExercies_program(id);
-    
-
-
             return RedirectToPage("Edit", new { id = sport.Id });
         }
 
-
         public async Task<IActionResult> OnPostEditProgExer()
         {
-            Exercies_program exercies = await _repoProgramExercies.GetExercies_program(Exercies_program.Id);
+            if (string.IsNullOrWhiteSpace(Exercies_program?.Id))
+            {
+                return NotFound();
+            }
+
+            Exercies_program? exercies = await _repoProgramExercies.GetExercies_program(Exercies_program.Id);
+            if (exercies == null)
+            {
+                return NotFound();
+            }
+
+            SportsProgram? sport = exercies.SportsProgramId != null ? await _repoProgram.GetProgram(exercies.SportsProgramId) : null;
+            if (sport != null && !AdminAccess.CanManage(User, sport.Services?.UserId))
+            {
+                return Forbid();
+            }
 
             exercies.Day = Exercies_program.Day;
             exercies.Week = Exercies_program.Week;
             exercies.ExerciseId = Exercies_program.ExerciseId;
 
             await _repoProgramExercies.UpdateExercies_program(exercies);
-
-            return RedirectToPage("Edit", new { id = Exercies_program.SportsProgramId });
+            return RedirectToPage("Edit", new { id = sport?.Id ?? Exercies_program.SportsProgramId });
         }
-
 
         public async Task<IActionResult> OnPostAddSystemAsync(string? id)
         {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
 
             SportsProgram? sports = await _repoProgram.GetProgram(id);
-
-            List<Exercies_program> list = new();
-
-            foreach (Exercies_program x in _context.TblExercies_program.ToList())
-            {
-                if (x.SportsProgramId == id)
-                {
-                    list.Add(x);
-                }
-
-            }
             if (sports is null)
             {
-                return Page();
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, sports.Services?.UserId))
+            {
+                return Forbid();
             }
 
+            List<Exercies_program> list = _context.TblExercies_program
+                .Where(x => x.SportsProgramId == id)
+                .OrderBy(x => x.Week)
+                .ThenBy(x => x.Day)
+                .ToList();
+
+            await LoadLookupsAsync(sports);
             SportsProgram = sports;
             SportsProgram.Exercies_Programs = list;
-
-            TraningTypeStatusList = Database.GetListOfTrainingType();
-            BodyFocusStatusList = Database.GetListOfBodyFocus();
-            DifficultyStatusList = Database.GetListOfDifficulty();
-            EquipmentsTypeStatusList = Database.GetListOfEquipment();
-
-
 
             return Page();
         }

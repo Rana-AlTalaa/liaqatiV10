@@ -1,5 +1,4 @@
 using liaqatiV10.Services.Repositories;
-using liaqatiV10.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
@@ -12,13 +11,11 @@ namespace liaqatiV10.Controllers
     public class NotificationApiController : ControllerBase
     {
         readonly LiaqatiDBContext _context;
-        readonly IRepoProgram _repoprogram;
         readonly NotificationService _notifications;
 
-        public NotificationApiController(LiaqatiDBContext context, IRepoProgram repoprogram, NotificationService notifications)
+        public NotificationApiController(LiaqatiDBContext context, NotificationService notifications)
         {
             _context = context;
-            _repoprogram = repoprogram;
             _notifications = notifications;
         }
 
@@ -110,7 +107,7 @@ namespace liaqatiV10.Controllers
                 Notification.UserId = CurrentUserId;
             }
 
-            Notification.Id ??= Guid.NewGuid().ToString();
+            Notification.Id = string.IsNullOrWhiteSpace(Notification.Id) ? Guid.NewGuid().ToString() : Notification.Id;
             Notification.DATE = DateTime.Today;
             Notification.Time = DateTime.Now;
             Notification.IsRead = false;
@@ -121,9 +118,9 @@ namespace liaqatiV10.Controllers
             {
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new { message = "تعذر حفظ الإشعار." });
             }
 
             return Ok(Notification);
@@ -140,7 +137,7 @@ namespace liaqatiV10.Controllers
         [HttpDelete("DeleteNotification/{id}")]
         public async Task<ActionResult<Notification>> DeleteNotification(string id)
         {
-            Notification item = await _context.TblNotification.FindAsync(id);
+            Notification? item = await _context.TblNotification.FindAsync(id);
 
             if (item == null)
             {
@@ -158,12 +155,12 @@ namespace liaqatiV10.Controllers
                 _context.TblNotification.Remove(item);
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف الإشعار." });
             }
 
-            return Ok();
+            return Ok(item);
         }
 
         [HttpDelete("DeleteMultiNotification")]
@@ -193,9 +190,9 @@ namespace liaqatiV10.Controllers
                 _context.TblNotification.RemoveRange(plist);
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex)
+            catch
             {
-                return BadRequest(new { message = ex.Message });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { message = "تعذر حذف الإشعارات المحددة." });
             }
 
             return Ok(plist);

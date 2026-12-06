@@ -4,7 +4,6 @@ namespace liaqatiV10.Pages.Favorites
 {
     public class IndexModel : PageModel
     {
-
         readonly IRepoFavorite _repoFavorite;
         readonly IRepoService _repoService;
         readonly IRepoProducts _repoProduct;
@@ -12,12 +11,13 @@ namespace liaqatiV10.Pages.Favorites
         readonly IRepoExercise _repoExercise;
         readonly IRepoArticles _repoArticles;
 
-
-
-        public IndexModel(IRepoFavorite repoFavorite, IRepoService repoService, IRepoProducts repoProduct,
-            IRepoHealthyRecipe repoHealthyRecipe, IRepoExercise repoExercise, IRepoArticles repoArticles
-
-            )
+        public IndexModel(
+            IRepoFavorite repoFavorite,
+            IRepoService repoService,
+            IRepoProducts repoProduct,
+            IRepoHealthyRecipe repoHealthyRecipe,
+            IRepoExercise repoExercise,
+            IRepoArticles repoArticles)
         {
             _repoFavorite = repoFavorite;
             _repoService = repoService;
@@ -28,131 +28,145 @@ namespace liaqatiV10.Pages.Favorites
         }
 
         [BindProperty(SupportsGet = true)]
-        public List<VmFavorite> Services { get; set; }
-
-
+        public List<VmFavorite> Services { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
         public List<ProductVM> Products { get; set; }
 
-
-
         [BindProperty(SupportsGet = true)]
         public string returnUrl { get; set; }
 
-
-
-        public QueryPageResult<VmFavorite> QueryPageResult { get; set; }
+        public QueryPageResult<VmFavorite> QueryPageResult { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
-        public FavoritesQueryParamters Parameters { get; set; }
+        public FavoritesQueryParamters Parameters { get; set; } = new();
 
         public async Task<IActionResult> OnGet(string ids)
         {
-            //if (ids == null)
-            //{
-            //    return RedirectToPage("/Errors/404");
-            //}
-
-
-
-
-            // id = "98127abb-de9d-40db-82a3-809f85a6866d";  
-            //Products = ((await _repoProduct.GetAllAsync()).Select(p =>
-            //new ProductVM()
-            //{
-            //    CategoryName = p.Services?.Category?.Name,
-            //    Id = p.Id,
-            //    Images = p.Services?.Files?.Select(p => p.Path)?.ToList(),
-            //    CategoryId = p.Services?.CategoryId,
-            //    Discount = p.Discount,
-            //    PercentageRate = p.Services?.RatePercentage,
-            //    Price = p.Services?.Price,
-            //    Title = p.Services?.Title
-
-            //}).Take(4)).ToList();
             var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-
             if (id is null)
             {
-                return RedirectToPage("./identity/account/login"); ;
+                return Challenge();
             }
-            List<Favorite> list = await _repoFavorite.GetByUserIDAsync(id);
 
+            List<Favorite> list = await _repoFavorite.GetByUserIDAsync(id);
 
             if (list is not null)
             {
                 foreach (Favorite item in list)
                 {
-                    if (item is not null)
+                    if (item is null) continue;
+
+                    if (item.ServicesId is not null)
                     {
-
-                        if (item.ServicesId is not null)
+                        Service servies = await _repoService.GetByIDAsync(item.ServicesId);
+                        if (servies is not null)
                         {
-                            Service servies = await _repoService.GetByIDAsync(item.ServicesId);
-                            if (servies is not null)
+                            string detailsUrl = item.Type switch
                             {
-                                Services.Add(new VmFavorite() { Id = servies.Id, Price = servies.Price, imgUrl = servies.Image, Title = servies.Title });
-                            }
+                                "نظام رياضي" => $"/SportProgram/ProgramDetails?id={servies.Id}",
+                                "نظام غذائي" => $"/MealPlan/MealPlanDetails?id={servies.Id}",
+                                _ => $"/Products/ProductDetails/{servies.Id}"
+                            };
+                            Services.Add(new VmFavorite
+                            {
+                                Id = servies.Id,
+                                Price = servies.Price,
+                                imgUrl = servies.Image,
+                                Title = servies.Title,
+                                Type = item.Type ?? "منتجات",
+                                DetailsUrl = detailsUrl,
+                                IsService = true
+                            });
                         }
+                    }
 
-                        if (item.HealthyRecipeId is not null)
+                    if (item.HealthyRecipeId is not null)
+                    {
+                        HealthyRecipe healthyRecipe = await _repoHealthyRecipe.GetByIDAsync(item.HealthyRecipeId);
+                        if (healthyRecipe is not null)
                         {
-                            HealthyRecipe HealthyRecipe = await _repoHealthyRecipe.GetByIDAsync(item.HealthyRecipeId);
-
-                            if (HealthyRecipe is not null)
+                            Services.Add(new VmFavorite
                             {
-                                Services.Add(new VmFavorite() { Id = HealthyRecipe.Id, Title = HealthyRecipe.Title, imgUrl = HealthyRecipe.Image, Price = HealthyRecipe.Price });
-                            }
+                                Id = healthyRecipe.Id,
+                                Title = healthyRecipe.Title,
+                                imgUrl = healthyRecipe.Image,
+                                Price = healthyRecipe.Price,
+                                Type = "وصفات",
+                                DetailsUrl = $"/HealthyRecipes/HealthyRecipesDetiles/{healthyRecipe.Id}",
+                                IsService = false
+                            });
                         }
+                    }
 
-                        if (item.ExerciseId is not null)
+                    if (item.ExerciseId is not null)
+                    {
+                        Exercise exercise = await _repoExercise.GetByIDAsync(item.ExerciseId);
+                        if (exercise is not null)
                         {
-                            Exercise Exercise = await _repoExercise.GetByIDAsync(item.ExerciseId);
-
-                            if (Exercise is not null)
+                            Services.Add(new VmFavorite
                             {
-                                Services.Add(new VmFavorite() { Id = Exercise.Id, Title = Exercise.Title, imgUrl = Exercise.Image, Price = Exercise.Price });
-                            }
+                                Id = exercise.Id,
+                                Title = exercise.Title,
+                                imgUrl = exercise.Image,
+                                Price = exercise.Price,
+                                Type = "تمارين",
+                                DetailsUrl = $"/Exercises/ExercisesDetiles/{exercise.Id}",
+                                IsService = false
+                            });
                         }
-                        if (item.ArticleId is not null)
+                    }
+
+                    if (item.ArticleId is not null)
+                    {
+                        Article article = await _repoArticles.GetByIDAsync(item.ArticleId);
+                        if (article is not null)
                         {
-
-
-                            Article Article = await _repoArticles.GetByIDAsync(item.ArticleId);
-
-                            if (Article is not null)
+                            Services.Add(new VmFavorite
                             {
-                                Services.Add(new VmFavorite() { Id = Article.Id, Title = Article.Title, imgUrl = Article.Image, Price = 0 });
-                            }
+                                Id = article.Id,
+                                Title = article.Title,
+                                imgUrl = article.Image,
+                                Price = 0,
+                                Type = "مقالات",
+                                DetailsUrl = $"/Articles/ArticleDetail?id={article.Id}",
+                                IsService = false
+                            });
                         }
                     }
                 }
+
                 if (!string.IsNullOrEmpty(Parameters.SearchTearm))
                 {
-                    Services = Services.Where(p => p.Title != null && p.Title.ToLower().Contains(Parameters.SearchTearm.ToLower()) || p.Title!.ToLower().Contains(Parameters.SearchTearm.ToLower())).ToList();
+                    var term = Parameters.SearchTearm.ToLower().Trim();
+                    Services = Services.Where(p => p.Title != null && p.Title.ToLower().Contains(term)).ToList();
                 }
+
                 QueryPageResult = CommonMethods.GetPageResult(Services.AsQueryable(), Parameters);
             }
 
             return Page();
         }
 
-
-
-
         public async Task<IActionResult> OnPostRemoveFavorite(string id)
         {
-            if (id is null)
+            if (string.IsNullOrEmpty(id))
             {
                 return NotFound();
             }
-            await _repoFavorite.DeleteBySerIdAsync(id);
-            await _repoFavorite.DeleteByExerIdAsync(id);
-            await _repoFavorite.DeleteByHealIdAsync(id);
-            await _repoFavorite.DeleteByArticalIdAsync(id);
-            returnUrl ??= Url.Content("~/");
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            await _repoFavorite.DeleteFavoriteAsync(id, userId);
+
+            if (string.IsNullOrEmpty(returnUrl) || !Url.IsLocalUrl(returnUrl))
+            {
+                returnUrl = Url.Content("~/Favorites");
+            }
             return LocalRedirect(returnUrl);
         }
     }

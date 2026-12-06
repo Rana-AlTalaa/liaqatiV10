@@ -382,15 +382,15 @@
 
 
 
-                    @for (int x = 0; x < Model.SportsProgram.Exercies_Programs!.Count; x++)
+                    @for (int x = 0; x < (Model.SportsProgram?.Exercies_Programs?.Count ?? 0); x++)
                     {
 
-                        string id = @Model.SportsProgram.Exercies_Programs[x].ExerciseId;
-                        Exercise? exercise = await Model.getExercise(id);
+                        string id = Model.SportsProgram!.Exercies_Programs![x].ExerciseId ?? "";
+                        Exercise? exercise = string.IsNullOrEmpty(id) ? null : await Model.getExercise(id);
                         <tr class="bg-Success">
                             <td> الاسبوع @Model.SportsProgram.Exercies_Programs[x].Week   </td>
                             <td> اليوم @Model.SportsProgram.Exercies_Programs[x].Day   </td>
-                            <td>@exercise.Title</td>
+                            <td>@(exercise?.Title ?? "-")</td>
 
                             <td>
                                 @{
@@ -528,7 +528,6 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
-    <script src="~/javascript/uploadfiles.js" asp-append-version="true"></script>
 
     <script>
 
@@ -545,9 +544,6 @@
 
 
     <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-    <script src="~/javascript/richtexteditor.js" asp-append-version="true"></script>
-
-    <script src="~/javascript/addex_progbyapi.js" asp-append-version="true"></script>
 
     <script src="~/jsapi/exerciseapi.js"></script>
 

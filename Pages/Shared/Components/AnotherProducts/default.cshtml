@@ -25,9 +25,9 @@
                         {
                             <div class="position-relative box-img shadow-sm border-0 w-100">
 
-                                <img src="@item.Images?.FirstOrDefault()" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-                                <img src="@item.Images?.ElementAt(1)" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-                                <button title="add to Favorite" onclick="alert('[id]')" class="rounded-pill btn-favorite text-secondary btn position-absolute  bg-white  rounded d-flex fw-bold justify-content-center align-items-center align-middle">
+                                <img src="@item.Images?.FirstOrDefault()" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="@item.Title">
+                                <img src="@item.Images?.ElementAt(1)" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="@item.Title">
+                                <button type="button" title="أضف إلى المفضلة" onclick="AddFavorite('@item.Id', this)" class="rounded-pill btn-favorite text-secondary btn position-absolute bg-white rounded d-flex fw-bold justify-content-center align-items-center align-middle">
                                     <i class="bi bi-heart-fill h4 d-block m-0 mt-1"></i>
                                 </button>
                             </div>
@@ -35,8 +35,8 @@
                         else if (item.Images?.Count > 0)
                         {
                             <div class="position-relative box-img1 shadow-sm border-0 w-100">
-                                <img src="${Product.images[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-                                <button title="add to Favorite" onclick="alert('[id]')" class="rounded-pill btn-favorite text-secondary btn position-absolute  bg-white  rounded d-flex fw-bold justify-content-center align-items-center align-middle">
+                                <img src="@item.Images.FirstOrDefault()" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="@item.Title">
+                                <button type="button" title="أضف إلى المفضلة" onclick="AddFavorite('@item.Id', this)" class="rounded-pill btn-favorite text-secondary btn position-absolute bg-white rounded d-flex fw-bold justify-content-center align-items-center align-middle">
                                     <i class="bi bi-heart-fill h4 d-block m-0 mt-1"></i>
                                 </button>
                             </div>
@@ -44,8 +44,8 @@
                         else
                         {
                             <div class="position-relative box-img1 shadow-sm border-0 w-100">
-                                <img src="/images/default.png" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-                                <button title="add to Favorite" onclick="alert('[id]')" class="rounded-pill btn-favorite text-secondary btn position-absolute  bg-white  rounded d-flex fw-bold justify-content-center align-items-center align-middle">
+                                <img src="/images/default.png" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="@item.Title">
+                                <button type="button" title="أضف إلى المفضلة" onclick="AddFavorite('@item.Id', this)" class="rounded-pill btn-favorite text-secondary btn position-absolute bg-white rounded d-flex fw-bold justify-content-center align-items-center align-middle">
                                     <i class="bi bi-heart-fill h4 d-block m-0 mt-1"></i>
                                 </button>
                             </div>
@@ -62,7 +62,7 @@
                                             <i class="bi bi-star-fill text-black-50"></i>
                                             <i class="bi bi-star-fill text-black-50"></i>
                                         </div>
-                                        <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden w-@(item.PercentageRate??0)">
+                                        <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden" style="width:@(item.PercentageRate ?? 0)%">
                                             <i class="bi bi-star-fill text-warning"></i>
                                             <i class="bi bi-star-fill text-warning"></i>
                                             <i class="bi bi-star-fill text-warning"></i>

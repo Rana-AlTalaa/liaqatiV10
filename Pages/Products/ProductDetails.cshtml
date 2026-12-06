@@ -8,42 +8,37 @@
     <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
 
     <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap");
-
-        * {
-            font-family: "Cairo", sans-serif;
-        }
-
         .hrcolor {
-            color: #b1abcf;
+            color: var(--brand-200, #DAC6F5);
             height: 3px !important;
             width: 55% !important;
         }
 
         .bgcolor {
-            background-color: #f0eff7;
+            background-color: var(--brand-50, #F6F1FC);
         }
 
         .colorP {
-            color: #cfc9ea;
+            color: var(--brand-200, #DAC6F5);
         }
 
         .separator {
             width: 5px;
-            background-color: #c6c2d7;
+            background-color: var(--brand-200, #DAC6F5);
         }
 
         .dcolor {
-            background-color: #cebfe9;
+            background-color: var(--brand-600, #8E3AB8);
+            color: #fff !important;
         }
 
         .redcolor {
-            color: #fb0000;
+            color: var(--danger, #D64545);
         }
 
         .divsep {
             width: 1px;
-            background-color: black;
+            background-color: var(--gray-300, #CBD5E1);
             height: 35px;
         }
 
@@ -119,9 +114,10 @@
         }
 
         .btn-add-to-favorite {
-            background: #cebfe9;
-            width: 40px;
-            height: 40px;
+            background: var(--brand-100, #EDE3FA);
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
         }
     </style>
 }
@@ -171,22 +167,22 @@
             <div class="d-flex justify-content-start align-items-center gap-3">
 
 
-                <a onclick="addprotocart(@Model.products.Id,this)"
-                   class="d-flex p-2 ps-4 text-dark text-decoration-none dcolor rounded-pill justify-content-between align-items-center">
-                    <span class="text-decoration-none m-0 fw-bold">إضافة للسلة</span>
-                    <i class="bx bx-cart-add h4 m-0 ms-3"></i>
+                <a role="button" onclick="addprotocart('@Model.products.Id', this)"
+                   class="btn-brand text-decoration-none">
+                    <span class="m-0 fw-bold">إضافة للسلة</span>
+                    <i class="bx bx-cart-add h4 m-0"></i>
                 </a>
                 @if (Model.products.IsFavorite == 0)
                 {
-                    <a onclick="ShowNotLoginAlert()" class="text-decoration-none">
+                    <a role="button" onclick="ShowNotLoginAlert()" class="text-decoration-none">
                         <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                            <i class="bx bxs-heart h4 m-0 text-danger"></i>
+                            <i class="bx bxs-heart h4 m-0 text-secondary"></i>
                         </div>
                     </a>
                 }
                 else if (Model.products.IsFavorite == 2)
                 {
-                    <a class="text-decoration-none btn-favorite" onclick="AddFavorite(@Model.products.Id)">
+                    <a role="button" class="text-decoration-none btn-favorite" onclick="AddFavorite('@Model.products.Id')">
                         <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
                             <i class="bx bxs-heart h4 m-0 text-danger"></i>
                         </div>
@@ -194,7 +190,7 @@
                 }
                 else if (Model.products.IsFavorite == 1)
                 {
-                    <a class="text-decoration-none btn-favorite" onclick="AddFavorite(@Model.products.Id)">
+                    <a role="button" class="text-decoration-none btn-favorite" onclick="AddFavorite('@Model.products.Id')">
                         <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
                             <i class="bx bxs-heart h4 m-0 text-dark"></i>
                         </div>
@@ -215,7 +211,7 @@
                             <i class="bi bi-star-fill text-black-50"></i>
                             <i class="bi bi-star-fill text-black-50"></i>
                         </div>
-                        <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden w-@(Model.products.PercentageRate??0)">
+                        <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden" style="width:@(Model.products.PercentageRate ?? 0)%">
                             <i class="bi bi-star-fill text-warning"></i>
                             <i class="bi bi-star-fill text-warning"></i>
                             <i class="bi bi-star-fill text-warning"></i>
@@ -225,7 +221,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-danger h5 fw-bold">@Model.products.Price?.ToString("c")</p>
+            <p class="h5 fw-bold tnums mt-2" style="color: var(--brand-800, #632189);">@Model.products.Price?.ToString("c")</p>
             <div class="d-flex justify-content-start align-items-center">
                 <button class="btn border rounded-0 rounded-start-pill py-2 d-flex justify-content-center align-items-center"
                         title="increase"
@@ -269,7 +265,6 @@
 
 @section Scripts{
     <script src="~/javascript/slick.min.js" asp-append-version="true"></script>
-    <script src="~/jsapi/productsapi/productsmodel.js"></script>
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
     <script>
         window.onload = () => {
@@ -347,40 +342,32 @@
         });
 
         function ShowNotLoginAlert() {
-            Swal.fire({
-                text: "يرجى منك تسجيل الدحول",
-                //icon: 'warning  ',
-                showCancelButton: true,
-                confirmButtonColor: '#a566c8',
-                cancelButtonColor: '#ff7273',
-                confirmButtonText: 'تسجيل',
-                cancelButtonText: 'إلغاء'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location = "/Identity/Account/Login"
-                }
-            })
+            LiaqatiCatalog.showNotLoginAlert("يرجى منك تسجيل الدخول أولاً");
         }
         async function AddFavorite(id) {
-            var IsAdd = await AddFavoritesToProduct(id);
-            var btn = document.querySelector('.btn-favorite');
-            if (IsAdd.toString() === "true") {
-                btn.querySelector('.btn-add-to-favorite').innerHTML = `<i class="bx bxs-heart h4 m-0 text-danger "></i>`
-            }
-            else {
-                btn.querySelector('.btn-add-to-favorite').innerHTML = `<i class="bx bxs-heart  text-dark h4 m-0"></i>`
+            var res = await AddFavoritesToProduct(id);
+            var btn = document.querySelector('.btn-favorite .btn-add-to-favorite');
+            var state = LiaqatiCatalog.parseFavoriteResponse(res);
+            if (state === "added" && btn) {
+                btn.innerHTML = `<i class="bx bxs-heart h4 m-0 text-danger"></i>`;
+            } else if (state === "removed" && btn) {
+                btn.innerHTML = `<i class="bx bxs-heart h4 m-0 text-dark"></i>`;
+            } else if (state === "unauthenticated") {
+                ShowNotLoginAlert();
             }
         }
 
-
-        async function addprotocart(id,tag) {
-            var int = await AddCart(id);
-            countofcart.innerHTML = int;
-
-             tag.href = "/Cart/Cart";
+        async function addprotocart(id, tag) {
+            var count = await AddCart(id);
+            if (count === null || count === undefined) return;
+            var countEl = document.getElementById("countofcart");
+            if (countEl) {
+                countEl.innerHTML = count;
+            }
+            if (tag) {
+                tag.href = "/Cart/Cart";
+            }
         }
 
     </script>
-
-    <script src="~/jsapi/productsapi/productsmodel.js"></script>
-    }
+}

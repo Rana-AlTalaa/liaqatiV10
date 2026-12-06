@@ -47,13 +47,18 @@
 
         public async Task<IEnumerable<Tracking>> GetAllAsync()
         {
-            //.Include(Category => Category.Category).Include(com => com.comments)
-            return await _context.TblTracking.ToListAsync();
+            return await _context.TblTracking
+                .Include(t => t.Order_Details)
+                    .ThenInclude(od => od!.Order)
+                .ToListAsync();
         }
 
         public async Task<Tracking?> GetByIDAsync(string EntityId)
         {
-            return await _context.TblTracking.FirstOrDefaultAsync(a => a.Id == EntityId);
+            return await _context.TblTracking
+                .Include(a => a.Order_Details)
+                    .ThenInclude(od => od!.Order)
+                .FirstOrDefaultAsync(a => a.Id == EntityId);
         }
 
         public async Task SaveAsync()
@@ -70,34 +75,15 @@
 
         public async Task<Tracking> UpdateEntityAsync(Tracking Entity)
         {
-            Tracking? rate = await _context.TblTracking.FirstOrDefaultAsync(a => a.Id == Entity.Id);
-            if (rate != null)
-            {
-              _context.TblTracking.Remove(rate);
-           
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-
-                await _context.TblTracking.AddAsync(rate);
-                await _context.SaveChangesAsync();
-
-
-
-                return Entity;
-
-            }
-            else
+            Tracking? tracking = await _context.TblTracking.FirstOrDefaultAsync(a => a.Id == Entity.Id);
+            if (tracking == null)
             {
                 return new Tracking();
             }
+
+            tracking.Iscomplete = Entity.Iscomplete;
+            await SaveAsync();
+            return tracking;
         }
     }
 }

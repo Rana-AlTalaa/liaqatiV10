@@ -37,7 +37,7 @@
             @Html.DisplayNameFor(model => model.Achievements.User)
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Achievements.User.Id)
+            @(Model.Achievements?.User?.Id)
         </dd>
     </dl>
 </div>

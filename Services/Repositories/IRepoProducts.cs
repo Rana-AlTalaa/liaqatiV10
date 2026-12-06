@@ -129,12 +129,12 @@
             {
                 if (Parameters.SortBy.Equals("MinPrice", StringComparison.OrdinalIgnoreCase))
                 {
-                    products = products.OrderBy(p => p.Services.Price);
+                    products = products.OrderBy(p => p.Services != null ? p.Services.Price : 0);
 
                 }
                 else if (Parameters.SortBy.Equals("MaxPrice", StringComparison.OrdinalIgnoreCase))
                 {
-                    products = products.OrderByDescending(p => p.Services.Price);
+                    products = products.OrderByDescending(p => p.Services != null ? p.Services.Price : 0);
 
                 }
             }
@@ -174,7 +174,8 @@
                 List<Favorite>? list = new List<Favorite>();
                 List<string?>? list2 = new();
                 var user = _HttpContextAccessor.HttpContext.User;
-                if (user is null)
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
                     products2 = products.ToList();
 
@@ -187,7 +188,7 @@
                 }
                 else
                 {
-                    list = await _repoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
+                    list = await _repoFavorite.GetByUserIDAsync(userId);
                     list2 = list?.Where(p => p.Type == "منتجات").Select(s => s.ServicesId).ToList();
 
                     products2 = products.ToList();
@@ -265,37 +266,23 @@
 
             if (!string.IsNullOrEmpty(Parameters.SortBy))
             {
-                if (Parameters.SortBy.Equals("Price", StringComparison.OrdinalIgnoreCase))
-                {
-                    products = products.OrderBy(p => p.Price);
-
-                }
-                else if (Parameters.SortBy.Equals("Price", StringComparison.OrdinalIgnoreCase))
-                {
-                    products = products.OrderByDescending(p => p.Price);
-
-                }
-            }
-            if (!string.IsNullOrEmpty(Parameters.SortBy))
-            {
+                bool isDesc = string.Equals(Parameters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (Parameters.SortBy.Equals(nameof(Service.RatePercentage), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        products = products.OrderBy(p => p!.PercentageRate);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        products = products.OrderByDescending(p => p!.PercentageRate);
+                    products = isDesc
+                        ? products.OrderByDescending(p => p!.PercentageRate)
+                        : products.OrderBy(p => p!.PercentageRate);
                 }
                 else if (Parameters.SortBy.Equals(nameof(Service.Price), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (Parameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        products = products.OrderBy(p => p!.Price);
-                    else if (Parameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        products = products.OrderByDescending(p => p!.Price);
+                    products = isDesc
+                        ? products.OrderByDescending(p => p!.Price)
+                        : products.OrderBy(p => p!.Price);
                 }
-
             }
 
             QueryPageResult<ProductVM> queryPageResult = CommonMethods.GetPageResult(products, Parameters);
+            queryPageResult.ListOfSelectedFilters = ListOfSelectedFilters;
             return queryPageResult;
 
         }

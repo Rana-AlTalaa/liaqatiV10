@@ -51,7 +51,11 @@
         }
         public async Task<List<SportsProgram>> GetbyUserId(string id)
         {
-            return await _context.TblSportsProgram.Where(p => p.Services.UserId == id).ToListAsync();
+            return await _context.TblSportsProgram
+                .Include(p => p.Services!)
+                .ThenInclude(s => s.Category)
+                .Where(p => p.Services != null && p.Services.UserId == id)
+                .ToListAsync();
         }
 
         public async Task<QueryPageResult<SportProgramVM>> SearchSportsProgram(SportProgramQueryParamters sportProgramQueryParams)
@@ -77,6 +81,7 @@
                   TrainingType = p.TrainingType,
                   CategoryName = p.Services?.Category?.Name,
                   Description = p.Services?.Description,
+                  RatePercentage = p.Services?.RatePercentage,
                   IsFavorite = 0,
                   IsPay=0
               }).AsQueryable();
@@ -85,51 +90,38 @@
                 List<Favorite>? list = new();
                 List<string?>? list2 = new();
                 var user = _HttpContextAccessor.HttpContext.User;
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
                 program2 = ListOfSportsProgram.ToList();
 
-                if (user is null)
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
-
                     foreach (var item in program2)
                     {
                         item.IsFavorite = 0;
-
-
                     }
                 }
                 else
                 {
-                    list = await _IRepoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
+                    list = await _IRepoFavorite.GetByUserIDAsync(userId);
                     list2 = list?.Where(p => p.Type == "نظام رياضي").Select(s => s.ServicesId).ToList();
 
-
-
+                    var paidServiceIds = (await _repoOrder.GetAllAsync())
+                        .Where(p => p.Order?.UserId == userId && p.ServiceId != null)
+                        .Select(p => p.ServiceId!)
+                        .ToHashSet();
 
                     foreach (var items in program2)
                     {
-
-                        var item = (await _repoOrder.GetAllAsync()).FirstOrDefault(p => p.ServiceId == items.Id && p.Order.UserId == user.FindFirstValue(ClaimTypes.NameIdentifier));
-
-                        if (item is null)
-                            items.IsPay = 0;
-                        else items.IsPay = 1;
-
-
+                        items.IsPay = items.Id != null && paidServiceIds.Contains(items.Id) ? 1 : 0;
                     }
-
 
                     if (list2 is not null)
                     {
                         foreach (var item in program2)
                         {
-                            if (list2.Contains(item.Id))
-                                item.IsFavorite = 2;
-                            else if (!list2.Contains(item.Id))
-                                item.IsFavorite = 1;
+                            item.IsFavorite = list2.Contains(item.Id) ? 2 : 1;
                         }
                     }
-
-
                 }
 
                 ListOfSportsProgram = program2.AsQueryable();
@@ -151,24 +143,20 @@
                ));
                 ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.SearchTearm), sportProgramQueryParams.SearchTearm ?? ""));
             }
-            if (sportProgramQueryParams.Length is not null)
-                if (sportProgramQueryParams.Length.Count != 0)
+            if (sportProgramQueryParams.Length is not null && sportProgramQueryParams.Length.Count != 0)
+            {
+                List<SportProgramVM> ListOfSportsPrograms = new();
+                foreach (var item in sportProgramQueryParams.Length)
                 {
-                    List<SportProgramVM> ListOfSportsPrograms = new();
-
-                    foreach (var item in sportProgramQueryParams.Length)
+                    if (item != null)
                     {
-                        if (item.ToString() is not null)
-                        {
-
-
-                            ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Length!.ToString()!.ToLower().Trim().Contains(item.ToString().ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Length), item.ToString() ?? ""));
-                        }
+                        var term = item.ToLower().Trim();
+                        ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Length != null && p.Length.ToString()!.ToLower().Trim().Contains(term)));
+                        ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Length), item));
                     }
-                    ListOfSportsProgram = ListOfSportsPrograms.AsQueryable();
-
                 }
+                ListOfSportsProgram = ListOfSportsPrograms.DistinctBy(p => p.Id).AsQueryable();
+            }
             if (!string.IsNullOrEmpty(sportProgramQueryParams.Title))
             {
 
@@ -220,99 +208,83 @@
             }
 
 
-            if (sportProgramQueryParams.BodyFocus is not null)
-                if (sportProgramQueryParams.BodyFocus.Count != 0)
+            if (sportProgramQueryParams.BodyFocus is not null && sportProgramQueryParams.BodyFocus.Count != 0)
+            {
+                List<SportProgramVM> ListOfSportsPrograms = new();
+                foreach (var item in sportProgramQueryParams.BodyFocus.Where(i => i is not null))
                 {
-                    List<SportProgramVM> ListOfSportsPrograms = new();
-                    foreach (var item in sportProgramQueryParams.BodyFocus)
-                    {
-                        if (item is not null)
-                        {
-
-                            ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.BodyFocus!.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.BodyFocus), item.ToString() ?? ""));
-                        }
-                    }
-                    ListOfSportsProgram = ListOfSportsPrograms.AsQueryable();
+                    var term = item!.ToLower().Trim();
+                    ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.BodyFocus != null && p.BodyFocus.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.BodyFocus), item));
                 }
-            if (sportProgramQueryParams.TraningType is not null)
-                if (sportProgramQueryParams.TraningType.Count != 0)
+                ListOfSportsProgram = ListOfSportsPrograms.DistinctBy(p => p.Id).AsQueryable();
+            }
+            if (sportProgramQueryParams.TraningType is not null && sportProgramQueryParams.TraningType.Count != 0)
+            {
+                List<SportProgramVM> ListOfSportsPrograms = new();
+                foreach (var item in sportProgramQueryParams.TraningType.Where(i => i is not null))
                 {
-                    List<SportProgramVM> ListOfSportsPrograms = new();
-                    foreach (var item in sportProgramQueryParams.TraningType)
-                    {
-                        if (item is not null)
-                        {
-
-
-                            ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.TrainingType!.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.TraningType), item.ToString() ?? ""));
-                        }
-                    }
-                    ListOfSportsProgram = ListOfSportsPrograms.AsQueryable();
-
+                    var term = item!.ToLower().Trim();
+                    ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.TrainingType != null && p.TrainingType.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.TraningType), item));
                 }
-            if (sportProgramQueryParams.Difficulty is not null)
-                if (sportProgramQueryParams.Difficulty.Count != 0)
+                ListOfSportsProgram = ListOfSportsPrograms.DistinctBy(p => p.Id).AsQueryable();
+            }
+            if (sportProgramQueryParams.Difficulty is not null && sportProgramQueryParams.Difficulty.Count != 0)
+            {
+                List<SportProgramVM> ListOfSportsPrograms = new();
+                foreach (var item in sportProgramQueryParams.Difficulty)
                 {
-                    List<SportProgramVM> ListOfSportsPrograms = new();
-
-                    foreach (var item in sportProgramQueryParams.Difficulty)
-                    {
-                        if (item.ToString() is not null)
-                        {
-                            ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Difficulty!.ToString()!.ToLower().Trim().Contains(item.ToString().ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Difficulty), item.ToString() ?? ""));
-                        }
-                    }
-                    ListOfSportsProgram = ListOfSportsPrograms.AsQueryable();
+                    var term = item.ToString().ToLower().Trim();
+                    ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Difficulty != null && p.Difficulty.ToString()!.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Difficulty), item.ToString()));
                 }
-            if (sportProgramQueryParams.Equipment is not null)
-                if (sportProgramQueryParams.Equipment.Count != 0)
+                ListOfSportsProgram = ListOfSportsPrograms.DistinctBy(p => p.Id).AsQueryable();
+            }
+            if (sportProgramQueryParams.Equipment is not null && sportProgramQueryParams.Equipment.Count != 0)
+            {
+                List<SportProgramVM> ListOfSportsPrograms = new();
+                foreach (var item in sportProgramQueryParams.Equipment.Where(i => i is not null))
                 {
-                    List<SportProgramVM> ListOfSportsPrograms = new();
-                    foreach (var item in sportProgramQueryParams.Equipment)
-                    {
-                        if (item is not null)
-                        {
-
-
-                            ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Equipment!.ToLower().Trim().Contains(item.ToLower().Trim())));
-                            ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Difficulty), item.ToString() ?? ""));
-                        }
-                    }
-                    ListOfSportsProgram = ListOfSportsPrograms.AsQueryable();
+                    var term = item!.ToLower().Trim();
+                    ListOfSportsPrograms.AddRange(ListOfSportsProgram.Where(p => p.Equipment != null && p.Equipment.ToLower().Trim().Contains(term)));
+                    ListOfSelectedFilters.Add(new AppliedFilters(nameof(sportProgramQueryParams.Equipment), item));
                 }
+                ListOfSportsProgram = ListOfSportsPrograms.DistinctBy(p => p.Id).AsQueryable();
+            }
 
             if (!string.IsNullOrEmpty(sportProgramQueryParams.SortBy))
             {
+                bool isDesc = string.Equals(sportProgramQueryParams.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (sportProgramQueryParams.SortBy.Equals(nameof(Service.Title), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (sportProgramQueryParams.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderBy(p => p.Title);
-                    else if (sportProgramQueryParams.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderByDescending(p => p.Title);
+                    ListOfSportsProgram = isDesc
+                        ? ListOfSportsProgram.OrderByDescending(p => p.Title)
+                        : ListOfSportsProgram.OrderBy(p => p.Title);
                 }
                 else if (sportProgramQueryParams.SortBy.Equals(nameof(Service.Price), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (sportProgramQueryParams.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderBy(p => p.Price);
-                    else if (sportProgramQueryParams.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderByDescending(p => p.Price);
+                    ListOfSportsProgram = isDesc
+                        ? ListOfSportsProgram.OrderByDescending(p => p.Price)
+                        : ListOfSportsProgram.OrderBy(p => p.Price);
+                }
+                else if (sportProgramQueryParams.SortBy.Equals(nameof(Service.RatePercentage), StringComparison.OrdinalIgnoreCase))
+                {
+                    ListOfSportsProgram = isDesc
+                        ? ListOfSportsProgram.OrderByDescending(p => p.RatePercentage)
+                        : ListOfSportsProgram.OrderBy(p => p.RatePercentage);
                 }
                 else if (sportProgramQueryParams.SortBy.Equals(nameof(SportsProgram.Difficulty), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (sportProgramQueryParams.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderBy(p => p.Difficulty);
-                    else if (sportProgramQueryParams.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderByDescending(p => p.Difficulty);
+                    ListOfSportsProgram = isDesc
+                        ? ListOfSportsProgram.OrderByDescending(p => p.Difficulty)
+                        : ListOfSportsProgram.OrderBy(p => p.Difficulty);
                 }
                 else if (sportProgramQueryParams.SortBy.Equals(nameof(SportsProgram.Duration), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (sportProgramQueryParams.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderBy(p => p.Duration);
-                    else if (sportProgramQueryParams.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        ListOfSportsProgram = ListOfSportsProgram.OrderByDescending(p => p.Duration);
+                    ListOfSportsProgram = isDesc
+                        ? ListOfSportsProgram.OrderByDescending(p => p.Duration)
+                        : ListOfSportsProgram.OrderBy(p => p.Duration);
                 }
             }
 
@@ -320,36 +292,37 @@
             List<string> bodyfocus = Database.GetListOfBodyFocus().Select(b => b.Value).ToList();
             for (int i = 0; i < bodyfocus.Count; i++)
             {
-                BodyfocusCounters.Add(ListOfSportsProgram.Count(ex => ex.BodyFocus!.ToLower().Trim().Contains(bodyfocus[i].ToLower().Trim())));
+                var term = bodyfocus[i].ToLower().Trim();
+                BodyfocusCounters.Add(ListOfSportsProgram.Count(ex => ex.BodyFocus != null && ex.BodyFocus.ToLower().Trim().Contains(term)));
             }
             List<int> TraningTypeCounters = new();
             List<string> TraningType = Database.GetListOfTrainingType().Select(b => b.Value).ToList();
             for (int i = 0; i < TraningType.Count; i++)
             {
-                TraningTypeCounters.Add(ListOfSportsProgram.Count(ex => ex.TrainingType!.ToLower().Trim().Contains(TraningType[i].ToLower().Trim())));
-
+                var term = TraningType[i].ToLower().Trim();
+                TraningTypeCounters.Add(ListOfSportsProgram.Count(ex => ex.TrainingType != null && ex.TrainingType.ToLower().Trim().Contains(term)));
             }
             List<int> DifficultyCounters = new();
             List<string> Difficulty = Database.GetListOfDifficulty().Select(b => b.Value).ToList();
             for (int i = 0; i < Difficulty.Count; i++)
             {
-                DifficultyCounters.Add(ListOfSportsProgram.Count(ex => ex.Difficulty.ToString()!.ToLower().Trim() == Difficulty[i].ToLower().Trim()));
-
+                var term = Difficulty[i].ToLower().Trim();
+                DifficultyCounters.Add(ListOfSportsProgram.Count(ex => ex.Difficulty != null && ex.Difficulty.ToString()!.ToLower().Trim() == term));
             }
             List<int> EquipmentCounters = new();
             List<string> Equipment = Database.GetListOfEquipment().Select(b => b.Value).ToList();
             for (int i = 0; i < Equipment.Count; i++)
             {
-                EquipmentCounters.Add(ListOfSportsProgram.Count(ex => ex.Equipment!.ToLower().Trim().Contains(Equipment[i].ToLower().Trim())));
-
+                var term = Equipment[i].ToLower().Trim();
+                EquipmentCounters.Add(ListOfSportsProgram.Count(ex => ex.Equipment != null && ex.Equipment.ToLower().Trim().Contains(term)));
             }
 
             List<int> ProgramCounters = new();
             List<string> programs = Database.GetListOfProgramLength().Select(b => b.Value).ToList();
             for (int i = 0; i < programs.Count; i++)
             {
-                ProgramCounters.Add(ListOfSportsProgram.Count(ex => ex.Length.ToString().Contains(programs[i].ToLower().Trim())));
-
+                var term = programs[i].ToLower().Trim();
+                ProgramCounters.Add(ListOfSportsProgram.Count(ex => ex.Length != null && ex.Length.ToString()!.Contains(term)));
             }
             QueryPageResult<SportProgramVM> qpres = CommonMethods.GetPageResult(ListOfSportsProgram, sportProgramQueryParams);
             SportProgramQueryPageResult exqpres = new()

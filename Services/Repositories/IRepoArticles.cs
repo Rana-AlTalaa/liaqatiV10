@@ -54,15 +54,22 @@
             return await _context.TblArticles.Include(art => art.Category).ToListAsync();
         }
 
-        // قراءة خفيفة: عدد محدود من السجلات بدون تتبع — للعرض في الواجهات العامة
+        // قراءة خفيفة: عدد محدود من السجلات مع التصنيف بدون تتبع — للعرض في الواجهات العامة
         public async Task<List<Article>> GetTopAsync(int count)
         {
-            return await _context.TblArticles.AsNoTracking().Take(count).ToListAsync();
+            return await _context.TblArticles
+                .AsNoTracking()
+                .Include(a => a.Category)
+                .OrderByDescending(a => a.CreatedDate)
+                .Take(count)
+                .ToListAsync();
         }
 
         public async Task<Article?> GetByIDAsync(string EntityId)
         {
-            return await _context.TblArticles.FirstOrDefaultAsync(a => a.Id == EntityId);
+            return await _context.TblArticles
+                .Include(a => a.Category)
+                .FirstOrDefaultAsync(a => a.Id == EntityId);
         }
 
         public async Task SaveAsync()
@@ -99,7 +106,7 @@
             {
                 avgReading = art.avgReading,
                 CategoryId = art.CategoryId,
-                CategoryName = art.Category.Name,
+                CategoryName = art.Category?.Name,
                 Description = art.Description,
                 Id = art.Id,
                 Image = art.Image,
@@ -109,43 +116,35 @@
                 Title = art.Title,
                 UserId = art.UserId,
                 ViewsNumber = art.ViewsNumber
-
             }).AsQueryable();
+
             if (_HttpContextAccessor.HttpContext is not null)
             {
-                List<Favorite>? list = new();
-                List<string?>? list2 = new();
                 var user = _HttpContextAccessor.HttpContext.User;
-                List<VmArticles> HealthyRecipes = articles.ToList();
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+                List<VmArticles> articleList = articles.ToList();
 
-                if (user is null)
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
-
-                    foreach (var item in HealthyRecipes)
+                    foreach (var item in articleList)
                     {
                         item.IsFavorite = 0;
-
-
                     }
                 }
                 else
                 {
-                    list = await _IRepoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
-                    list2 = list?.Where(p => p.Type == "مقالات").Select(s => s.HealthyRecipeId).ToList();
-                    if (list2 is not null)
+                    List<Favorite>? list = await _IRepoFavorite.GetByUserIDAsync(userId);
+                    List<string?>? favArticleIds = list?.Where(p => p.Type == "مقالات").Select(s => s.ArticleId).ToList();
+                    if (favArticleIds is not null)
                     {
-                        foreach (var item in HealthyRecipes)
+                        foreach (var item in articleList)
                         {
-                            if (list2.Contains(item.Id))
-                                item.IsFavorite = 2;
-                            else if (!list2.Contains(item.Id))
-                                item.IsFavorite = 1;
+                            item.IsFavorite = favArticleIds.Contains(item.Id) ? 2 : 1;
                         }
                     }
-
-
                 }
 
+                articles = articleList.AsQueryable();
             }
             List<AppliedFilters> ListOfSelectedFilters = new();
 
@@ -159,7 +158,7 @@
             {
                 artParameters.CurPage = 1;
 
-                articles = articles.Where(art => art.Title != null && art.Title.ToLower().Trim().Contains(artParameters.SearchTearm.Trim().ToLower())); ;
+                articles = articles.Where(art => art.Title != null && art.Title.ToLower().Trim().Contains(artParameters.SearchTearm.Trim().ToLower()));
                 ListOfSelectedFilters.Add(new AppliedFilters(nameof(artParameters.SearchTearm), propartyValue: artParameters.SearchTearm));
 
             }
@@ -169,54 +168,30 @@
                 articles = articles.Where(art => art.Title != null && art.Title.ToLower().Trim().Contains(artParameters.Title.Trim().ToLower()));
                 ListOfSelectedFilters.Add(new AppliedFilters(nameof(artParameters.Title), propartyValue: artParameters.Title));
             }
-            //if (!string.IsNullOrEmpty(artParameters.SortBy))
-            //{
-            //    articles = articles.OrderByCustom(artParameters.SortBy, artParameters.SortOrder);
-            //}
 
             if (!string.IsNullOrEmpty(artParameters.SortBy))
             {
+                bool isDesc = string.Equals(artParameters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (artParameters.SortBy.Equals(nameof(Article.Title), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (artParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderBy(p => p.Title);
-                    else if (artParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderByDescending(p => p.Title);
-
+                    articles = isDesc ? articles.OrderByDescending(p => p.Title) : articles.OrderBy(p => p.Title);
                 }
                 else if (artParameters.SortBy.Equals(nameof(Article.LikesNumber), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (artParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderBy(p => p.LikesNumber);
-                    else if (artParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderByDescending(p => p.LikesNumber);
-
+                    articles = isDesc ? articles.OrderByDescending(p => p.LikesNumber) : articles.OrderBy(p => p.LikesNumber);
                 }
                 else if (artParameters.SortBy.Equals(nameof(Article.CreatedDate), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (artParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderBy(p => p.CreatedDate);
-                    else if (artParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderByDescending(p => p.CreatedDate);
-
+                    articles = isDesc ? articles.OrderByDescending(p => p.CreatedDate) : articles.OrderBy(p => p.CreatedDate);
                 }
                 else if (artParameters.SortBy.Equals(nameof(Article.avgReading), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (artParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderBy(p => p.avgReading);
-                    else if (artParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderByDescending(p => p.avgReading);
-
+                    articles = isDesc ? articles.OrderByDescending(p => p.avgReading) : articles.OrderBy(p => p.avgReading);
                 }
                 else if (artParameters.SortBy.Equals(nameof(Article.ViewsNumber), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (artParameters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderBy(p => p.ViewsNumber);
-                    else if (artParameters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        articles = articles.OrderByDescending(p => p.ViewsNumber);
-
+                    articles = isDesc ? articles.OrderByDescending(p => p.ViewsNumber) : articles.OrderBy(p => p.ViewsNumber);
                 }
-
             }
             QueryPageResult<VmArticles> qpResult = CommonMethods.GetPageResult(articles, artParameters);
             qpResult.ListOfSelectedFilters = ListOfSelectedFilters;

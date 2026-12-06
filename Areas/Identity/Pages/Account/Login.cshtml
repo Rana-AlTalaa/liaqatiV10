@@ -1,143 +1,58 @@
-﻿@page
+@page
 @model liaqatiV10.Pages.Accounts.LoginModel
 @{
     Layout = "_LayoutAccounts";
     ViewData["LinkName"] = "تسجيل الدخول";
 }
-@section Styles{
-    <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
 
-        * {
-            font-family: "Almarai", sans-serif;
-        }
-
-        .divider:after,
-        .divider:before {
-            content: "";
-            flex: 1;
-            height: 0.5px;
-            background: #000000;
-        }
-
-        .login-group {
-            height: 45px;
-        }
-
-            .login-group input {
-                border: 1px solid #70707050;
-                padding-left: 35px !important;
-            }
-
-                .login-group input:focus {
-                    border: 2px solid #be8adc !important;
-                    outline: none !important;
-                }
-
-            .login-group span {
-                width: 35px !important;
-            }
-
-        .cursor-pointer {
-            cursor: pointer;
-        }
-
-        .shape-bg {
-            background: url("/Images/Path\ 942.png");
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: 100%;
-        }
-
-        @@media screen and (min-width: 998px) {
-            .shape-bg {
-                background-size: 80%;
-            }
-
-            .bgs {
-                background-image: url("/Images//105.png");
-                background-repeat: no-repeat;
-                background-position: center;
-                background-size: cover;
-            }
-        }
-    </style>
-}
-
-<div class="container-fluid p-0 g-0 m-0 bgs">
-    <div class="container-lg">
-        <div class="row min-vh-100 p-0 g-0">
-            <div class="col d-flex justify-content-center align-items-center min-vh-100 shape-bg">
-                <form class="p-lg-5 w-100  " method="post">
-                    <div class="text-danger" asp-validation-summary="All"> </div>
-
-                    <div class="p-lg-5 w-100">
-                        <div class="mb-4 ">
-                            <div class="login-group rounded-pill shadow position-relative">
-                                <span class="position-absolute end-0 top-0 h-100 d-flex justify-content-center align-items-center text-secondary h5">
-                                    @@
-                                </span>
-                                <input class="w-100 p-3 rounded-pill h-100" asp-for="Input.Email" placeholder="اسم المستخدم/ البريد الالكتروني">
-                            </div>
-                            <span class="text-danger" asp-validation-for="Input.Email"> </span>
-                        </div>
-
-                        <div class="mb-4 ">
-                            <div class="login-group rounded-pill shadow position-relative">
-                                <span class="position-absolute end-0 top-0 h-100 d-flex justify-content-center align-items-center text-secondary h5">
-                                    <i class="bi bi-lock"></i>
-                                </span>
-                                <input type="password" asp-for="Input.Password" class="w-100 p-3 rounded-pill h-100" placeholder="كلمة المرور" />
-                            </div>
-                            <span class="text-danger" asp-validation-for="Input.Password"> </span>
-                        </div>
-                        <div class="form-check my-2">
-                            <input class="form-check-input" asp-for="Input.RememberMe">
-                            <label class="form-check-label" asp-for="Input.RememberMe"></label>
-                        </div>
-                        <div class="login-group rounded-pill position-relative">
-                            <span class="position-absolute end-0 top-0 h-100 d-flex justify-content-center align-items-center text-white small">
-                                <i class="bi bi-chevron-left text-white"></i>
-                            </span>
-                            <input type="submit" value="دخول" title="Submit" class="w-100 shadow rounded-pill text-white border-0 h-100" style="background-color: #be8adc" />
-                        </div>
-                        <a class="small m-0 text-decoration-none text-secondary p-2 d-block cursor-pointer fw-bold">
-                            هل نسيت كلمة المرور؟
-                        </a>
-                        <p class="small m-0 text-decoration-none text-secondary fw-bold p-2">
-                            ليس لديك حساب؟
-                            <a asp-area="Identity" asp-page="/Account/SignUp"
-                               class="text-decoration-none text-dark cursor-pointer">
-                                <span class="fw-bold"> مستخدم جديد</span>
-                            </a>
-                        </p>
-                        <div class="divider d-flex align-items-center">
-                            <p class="text-center mx-3 mb-0 text-white" style="background-color: #be8adc;width: 30px;height: 30px;border-radius: 50%;">
-                                أو
-                            </p>
-                        </div>
-                        <div class="d-flex text-center mt-1 justify-content-center align-content-center align-items-center gap-3">
-                            <a href="#"
-                               class="text-decoration-none p-2 rounded-circle bg-white shadow"
-                               style="width: 45px; height: 45px">
-                                <img src="~/Images/facebook.png" class="img-fluid" alt="" />
-                            </a>
-                            <div class="d-flex text-center mt-1 justify-content-center">
-                                <a href="#" class="text-decoration-none p-2 rounded-circle bg-white shadow" style="width: 45px; height: 45px">
-                                    <img src="~/Images/google.png" class="img-fluid" alt="" />
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="col d-none d-lg-block"></div>
-        </div>
-    </div>
+<div class="auth-head">
+    <h1 class="auth-title">تسجيل الدخول</h1>
+    <p class="auth-subtitle">أهلاً بعودتك، أكمل رحلتك مع لياقتي.</p>
 </div>
-@section Scripts{
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
 
+<form method="post" class="auth-form" asp-route-retUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="Input.Email"></label>
+        <div class="auth-control">
+            <span class="auth-control__icon"><i class="bi bi-envelope"></i></span>
+            <input class="form-control" asp-for="Input.Email" type="email" dir="ltr"
+                   placeholder="name@example.com" autocomplete="username" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="Input.Email"></span>
+    </div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="Input.Password"></label>
+        <div class="auth-control">
+            <button type="button" class="auth-eye" data-toggle-password="Input_Password"
+                    aria-label="إظهار كلمة المرور" aria-pressed="false">
+                <i class="bi bi-eye"></i>
+            </button>
+            <input class="form-control" asp-for="Input.Password" type="password"
+                   placeholder="أدخل كلمة المرور" autocomplete="current-password" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="Input.Password"></span>
+    </div>
+
+    <div class="auth-row">
+        <label class="form-check auth-check">
+            <input class="form-check-input" asp-for="Input.RememberMe" />
+            <span>تذكرني</span>
+        </label>
+        <a class="auth-link" asp-page="/Account/ForgotPassword">نسيت كلمة المرور؟</a>
+    </div>
+
+    <button type="submit" class="auth-submit">دخول</button>
+</form>
+
+<div class="auth-meta">
+    <span class="text-muted">تفعيل الحساب يحتاج تأكيد البريد؟</span>
+    <a class="auth-link" asp-page="/Account/ResendEmailConfirmation">إعادة إرسال رابط التأكيد</a>
+</div>
+
+<p class="auth-footer">
+    ليس لديك حساب؟
+    <a class="auth-link" asp-page="/Account/SignUp" asp-route-returnUrl="@Model.ReturnUrl">إنشاء حساب جديد</a>
+</p>

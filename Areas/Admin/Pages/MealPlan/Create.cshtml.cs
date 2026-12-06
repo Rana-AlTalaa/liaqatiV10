@@ -57,8 +57,9 @@
             btnSave = 0;
 
 
+            var arabicTarget = Database.GetListOfTargets()[nameof(MealPlans)];
             CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
-                 c => c.Target == Database.GetListOfTargets()[nameof(MealPlans)]),
+                 c => c.Target == arabicTarget || c.Target == nameof(MealPlans)),
                  nameof(Category.Id), nameof(Category.Name));
 
 
@@ -88,25 +89,24 @@
         {
 
 
+            var arabicTarget = Database.GetListOfTargets()[nameof(MealPlans)];
             CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
-                 c => c.Target == Database.GetListOfTargets()[nameof(MealPlans)]),
+                 c => c.Target == arabicTarget || c.Target == nameof(MealPlans)),
                  nameof(Category.Id), nameof(Category.Name));
             if (!ModelState.IsValid)
             {
                 return Page();
             }
-            if (!DietaryTypeStatusList.Where(ch => ch.Selected).Any())
-
+            if (!DietaryTypeStatusList.Any(ch => ch.Selected))
             {
-
-                ModelState.AddModelError("HealthyRecipes.DietaryType", "حدد نوعا غذائيا واحدا على الأقل");
+                ModelState.AddModelError("MealPlan.DietaryType", "حدد نوعا غذائيا واحدا على الأقل");
                 DietaryTypeStatusList = Database.GetListOfDietaryType();
                 MealTypeTypeStatusList = Database.GetListOfMealType();
                 return Page();
             }
-            if (!MealTypeTypeStatusList.Where(ch => ch.Selected).Any())
+            if (!MealTypeTypeStatusList.Any(ch => ch.Selected))
             {
-                ModelState.AddModelError("HealthyRecipes.MealType", " حدد نوعا  واحدا على الأقل للوجبة");
+                ModelState.AddModelError("MealPlan.MealType", " حدد نوعا  واحدا على الأقل للوجبة");
                 DietaryTypeStatusList = Database.GetListOfDietaryType();
                 MealTypeTypeStatusList = Database.GetListOfMealType();
                 return Page();
@@ -120,7 +120,6 @@
 
             MealPlan.Services!.Id = MealPlan.Id;
 
-            MealPlan.Services.CategoryId = MealPlan.Services.CategoryId;
             var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userid is not null)
             {
@@ -136,23 +135,18 @@
         {
             btnSave = 1;
 
-
             MealPlans? meals = await _repoMealPlans.GetByIDAsync(id);
             if (meals is null)
             {
                 return NotFound();
             }
 
-            //List<Meal_Healthy> list = new List<Meal_Healthy>();
-
-            //foreach (Meal_Healthy x in _context.TblMeal_Healthy.ToList())
-            //{
-            //    if (x.MealPlansId == id)
-            //    {
-            //        list.Add(x);
-            //    }
-
-            //}
+            var arabicTarget = Database.GetListOfTargets()[nameof(MealPlans)];
+            CatogeryName = new SelectList((await _repoCategory.GetAllAsync()).Where(
+                 c => c.Target == arabicTarget || c.Target == nameof(MealPlans)),
+                 nameof(Category.Id), nameof(Category.Name));
+            DietaryTypeStatusList = Database.GetListOfDietaryType();
+            MealTypeTypeStatusList = Database.GetListOfMealType();
             MealPlan = meals;
             MealPlan.Meal_Healthy = (await _repoMeal_Healthy.GetByMealPlansIDAsync(id)).ToList();
             MealPlan.Meal_Healthy = MealPlan.Meal_Healthy!.OrderBy(x => x.Week).ThenBy(y => y.Day).ToList();

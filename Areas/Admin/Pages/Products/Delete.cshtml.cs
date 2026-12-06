@@ -25,10 +25,11 @@ namespace liaqatiV10.Pages.Products
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, product.Services?.UserId))
             {
-                Product = product;
+                return Forbid();
             }
+            Product = product;
             return Page();
         }
 
@@ -40,13 +41,17 @@ namespace liaqatiV10.Pages.Products
             }
 
             var product = await _repoProducts.GetByIDAsync(id);
-
-            if (product != null)
+            if (product == null)
             {
-                Product = product;
-
-                await _repoProducts.DeleteEntityAsync(product);
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, product.Services?.UserId))
+            {
+                return Forbid();
+            }
+
+            Product = product;
+            await _repoProducts.DeleteEntityAsync(product);
 
             return RedirectToPage("./Index");
         }

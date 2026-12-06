@@ -3,14 +3,11 @@
     public class IndexProgramModel : PageModel
     {
         private readonly IRepoProgram _repoProgram;
-        private readonly SignInManager<User> _signInManager;
 
-        public IndexProgramModel(IRepoProgram repoProgram, SignInManager<User> signInManager)
+        public IndexProgramModel(IRepoProgram repoProgram)
         {
             _repoProgram = repoProgram;
-            _signInManager = signInManager;
         }
-        public IList<Exercise> Exercises { get; set; }
         [BindProperty(SupportsGet = true)]
         public SportProgramQueryParamters SportProgramQueryParamters { get; set; }
         public QueryPageResult<SportProgramVM> QueryPageResult { get; set; }
@@ -21,7 +18,6 @@
             new SelectListItem(){Value="20", Text="20"}
         };
         public IEnumerable<SelectListItem> Titles { get; set; }
-        public IEnumerable<SelectListItem> Categoires { get; set; }
         [BindProperty(SupportsGet = true)]
         public string BodyFocusParams { get; set; }
         [BindProperty(SupportsGet = true)]
@@ -49,7 +45,7 @@
         {
 
             //  Titles = new SelectList((await _repoProgram.GetAllProgram()).Select(sp => sp.Services.Title).ToList(), nameof(Service.Title), nameof(Service.Title));
-            Titles = (await _repoProgram.GetAllProgram()).Select(sp => new SelectListItem() { Text = sp.Services.Title, Value = sp.Services.Title });
+            Titles = (await _repoProgram.GetAllProgram()).Select(sp => new SelectListItem() { Text = sp.Services?.Title ?? "", Value = sp.Services?.Title ?? "" });
             if (_repoProgram != null)
             {
                 if (!string.IsNullOrEmpty(BodyFocusParams))
@@ -125,16 +121,7 @@
                 }
 
 
-                if (_signInManager.IsSignedIn(User))
-                {
-                    if (User.FindFirstValue(Database.Expert) != null)
-                    {
-                        var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                        SportProgramQueryParamters.UserId = userid;
-                    }
-
-
-                }
+                SportProgramQueryParamters.UserId = AdminAccess.ExpertScopeUserId(User);
                 QueryPageResult = await _repoProgram.SearchSportsProgram(SportProgramQueryParamters);
 
                 ListOfSelectedFilters = QueryPageResult.ListOfSelectedFilters;

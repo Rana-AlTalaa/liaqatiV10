@@ -18,7 +18,6 @@ namespace liaqatiV10.Pages.Consultations
             _notifications = notifications;
         }
 
-        public string Message { get; set; }
         public Consultation Cons { get; set; }
         public List<Replyconsultation> Repcons { get; set; }
 
@@ -43,8 +42,7 @@ namespace liaqatiV10.Pages.Consultations
                     return Page();
                 }
             }
-            Message = "NotFound";
-            return Page();
+            return NotFound();
         }
 
         public async Task<IActionResult> OnPostReplyAsync(string id)
@@ -69,6 +67,7 @@ namespace liaqatiV10.Pages.Consultations
             // إعادة عرض الشات مع أخطاء التحقق إن وُجدت
             if (NewReply == null || string.IsNullOrWhiteSpace(NewReply.Reply))
             {
+                CanReply = true;
                 Repcons = await _repocons.GetAllReplyAsync(id);
                 ModelState.AddModelError("NewReply.Reply", "اكتب نص الرد.");
                 return Page();
@@ -95,11 +94,11 @@ namespace liaqatiV10.Pages.Consultations
                     Cons.User.Email,
                     $"رد جديد على استشارتك: {Cons.Title}",
                     $"<div dir=\"rtl\" style=\"font-family:Segoe UI,Arial;text-align:right\">"
-                    + $"<h2 style=\"color:#C272F1\">وصل رد جديد على استشارتك 🎉</h2>"
+                    + $"<h2 style=\"color:#8E3AB8\">وصل رد جديد على استشارتك 🎉</h2>"
                     + $"<p><strong>{System.Web.HttpUtility.HtmlEncode(replierName)}</strong> ردّ على استشارتك "
                     + $"<strong>\"{System.Web.HttpUtility.HtmlEncode(Cons.Title)}\"</strong>:</p>"
-                    + $"<blockquote style=\"background:#faf5fd;padding:12px;border-radius:8px\">{System.Web.HttpUtility.HtmlEncode(NewReply.Reply.Trim())}</blockquote>"
-                    + $"<p><a href=\"{chatUrl}\" style=\"background-color:#C272F1;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none\">افتح الشات للاطلاع على الرد</a></p>"
+                    + $"<blockquote style=\"background:#F8F2FC;padding:12px;border-radius:8px\">{System.Web.HttpUtility.HtmlEncode(NewReply.Reply.Trim())}</blockquote>"
+                    + $"<p><a href=\"{chatUrl}\" style=\"background-color:#8E3AB8;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none\">افتح الشات للاطلاع على الرد</a></p>"
                     + $"</div>");
             }
 

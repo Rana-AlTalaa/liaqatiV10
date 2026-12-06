@@ -1,6 +1,4 @@
 ﻿async function getUsers(data = {}) {
-    let url = '';
-    let result;
     try {
         const response = await fetch('/api/UserApi/searchforExperts', {
             method: "POST",
@@ -11,19 +9,14 @@
             redirect: "follow",
             referrerPolicy: "no-referrer",
             body: JSON.stringify(data)
-
         });
-        if (response.status === 200) {
-            result = await response.json();
-            console.log(result);
+        if (response.ok) {
+            return await response.json();
         }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
+        console.error("Failed to fetch experts:", response.status);
     } catch (error) {
         console.error(error);
     }
-    return result;
+    return null;
 }
 

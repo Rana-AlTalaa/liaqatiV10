@@ -127,36 +127,29 @@
                 List<Favorite>? list = new();
                 List<string?>? list2 = new();
                 var user = _HttpContextAccessor.HttpContext.User;
+                var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
                 List<VmHealthyRecipe> HealthyRecipes = HealthyRecipess.ToList();
 
-                if (user is null)
+                if (user?.Identity?.IsAuthenticated != true || string.IsNullOrEmpty(userId))
                 {
-
                     foreach (var item in HealthyRecipes)
                     {
                         item.IsFavorite = 0;
-
-
                     }
                 }
                 else
                 {
-                    list = await _IRepoFavorite.GetByUserIDAsync(user.FindFirstValue(ClaimTypes.NameIdentifier));
+                    list = await _IRepoFavorite.GetByUserIDAsync(userId);
                     list2 = list?.Where(p => p.Type == "وصفات").Select(s => s.HealthyRecipeId).ToList();
                     if (list2 is not null)
                     {
                         foreach (var item in HealthyRecipes)
                         {
-                            if (list2.Contains(item.Id))
-                                item.IsFavorite = 2;
-                            else if (!list2.Contains(item.Id))
-                                item.IsFavorite = 1;
+                            item.IsFavorite = list2.Contains(item.Id) ? 2 : 1;
                         }
                     }
-
-
                 }
-
+                HealthyRecipess = HealthyRecipes.AsQueryable();
             }
 
 
@@ -189,80 +182,51 @@
                 );
             }
 
-            if (HealthyRecipeQueryParamters.MealType != null)
-                if (HealthyRecipeQueryParamters.MealType.Count != 0)
+            if (HealthyRecipeQueryParamters.MealType != null && HealthyRecipeQueryParamters.MealType.Count != 0)
+            {
+                List<VmHealthyRecipe> healthyRecipes = new();
+                foreach (var item in HealthyRecipeQueryParamters.MealType.Where(i => i != null))
                 {
-                    List<VmHealthyRecipe> healthyRecipes = new();
-
-                    for (int i = 0; i < HealthyRecipeQueryParamters.MealType.Count; i++)
-                    {
-                        healthyRecipes.AddRange(HealthyRecipess.Where(p => p.MealType != null && p.MealType.ToLower().Contains(HealthyRecipeQueryParamters.MealType[i].ToLower())));
-
-                    }
-                    HealthyRecipess = healthyRecipes.AsQueryable();
-
+                    var term = item!.ToLower().Trim();
+                    healthyRecipes.AddRange(HealthyRecipess.Where(p => p.MealType != null && p.MealType.ToLower().Contains(term)));
                 }
+                HealthyRecipess = healthyRecipes.DistinctBy(p => p.Id).AsQueryable();
+            }
 
-            //       healthyRecipes.Clear();
-
-            if (HealthyRecipeQueryParamters.DietaryType != null)
-                if (HealthyRecipeQueryParamters.DietaryType.Count != 0)
+            if (HealthyRecipeQueryParamters.DietaryType != null && HealthyRecipeQueryParamters.DietaryType.Count != 0)
+            {
+                List<VmHealthyRecipe> healthyRecipes = new();
+                foreach (var item in HealthyRecipeQueryParamters.DietaryType.Where(i => i != null))
                 {
-                    List<VmHealthyRecipe> healthyRecipes = new();
-
-                    for (int i = 0; i < HealthyRecipeQueryParamters.DietaryType.Count; i++)
-                    {
-                        healthyRecipes.AddRange(HealthyRecipess.Where(p => p.DietaryType != null && p.DietaryType.ToLower().Contains(HealthyRecipeQueryParamters.DietaryType[i].ToLower())));
-                    }
-                    HealthyRecipess = healthyRecipes.AsQueryable();
-
+                    var term = item!.ToLower().Trim();
+                    healthyRecipes.AddRange(HealthyRecipess.Where(p => p.DietaryType != null && p.DietaryType.ToLower().Contains(term)));
                 }
-
-
+                HealthyRecipess = healthyRecipes.DistinctBy(p => p.Id).AsQueryable();
+            }
 
             if (!string.IsNullOrEmpty(HealthyRecipeQueryParamters.SortBy))
             {
+                bool isDesc = string.Equals(HealthyRecipeQueryParamters.SortOrder, "desc", StringComparison.OrdinalIgnoreCase);
                 if (HealthyRecipeQueryParamters.SortBy.Equals(nameof(HealthyRecipe.RatePercentage), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (HealthyRecipeQueryParamters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.RatePercentage);
-                    else if (HealthyRecipeQueryParamters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.RatePercentage);
-
+                    HealthyRecipess = isDesc ? HealthyRecipess.OrderByDescending(p => p.RatePercentage) : HealthyRecipess.OrderBy(p => p.RatePercentage);
                 }
                 else if (HealthyRecipeQueryParamters.SortBy.Equals(nameof(HealthyRecipe.Price), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (HealthyRecipeQueryParamters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.Price);
-                    else if (HealthyRecipeQueryParamters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.Price);
-
+                    HealthyRecipess = isDesc ? HealthyRecipess.OrderByDescending(p => p.Price) : HealthyRecipess.OrderBy(p => p.Price);
                 }
                 else if (HealthyRecipeQueryParamters.SortBy.Equals(nameof(HealthyRecipe.ViewsNumber), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (HealthyRecipeQueryParamters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.ViewsNumber);
-                    else if (HealthyRecipeQueryParamters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.ViewsNumber);
-
+                    HealthyRecipess = isDesc ? HealthyRecipess.OrderByDescending(p => p.ViewsNumber) : HealthyRecipess.OrderBy(p => p.ViewsNumber);
                 }
                 else if (HealthyRecipeQueryParamters.SortBy.Equals(nameof(HealthyRecipe.CreatedDate), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (HealthyRecipeQueryParamters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.CreatedDate);
-                    else if (HealthyRecipeQueryParamters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.CreatedDate);
-
+                    HealthyRecipess = isDesc ? HealthyRecipess.OrderByDescending(p => p.CreatedDate) : HealthyRecipess.OrderBy(p => p.CreatedDate);
                 }
                 else if (HealthyRecipeQueryParamters.SortBy.Equals(nameof(HealthyRecipe.Calories), StringComparison.OrdinalIgnoreCase))
                 {
-                    if (HealthyRecipeQueryParamters.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.Calories);
-                    else if (HealthyRecipeQueryParamters.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-                        HealthyRecipess = HealthyRecipess.OrderByDescending(p => p.Calories);
-
+                    HealthyRecipess = isDesc ? HealthyRecipess.OrderByDescending(p => p.Calories) : HealthyRecipess.OrderBy(p => p.Calories);
                 }
-
             }
             //     public IEnumerable<SelectListItem> SortList { get; set; } = new List<SelectListItem> {
             //    new SelectListItem(){Value=nameof(HealthyRecipe.Title),Text="العنوان"},
@@ -276,15 +240,13 @@
             List<string> MealType = Database.GetListOfMealType().Select(b => b.Value).ToList();
             for (int i = 0; i < MealType.Count; i++)
             {
-                MealTypeCounters.Add(HealthyRecipess.Count(ex => ex.MealType != null && ex.MealType.Contains(MealType[i])));
-
+                MealTypeCounters.Add(HealthyRecipess.Count(ex => ex.MealType != null && ex.MealType.Contains(MealType[i].Trim(), StringComparison.OrdinalIgnoreCase)));
             }
             List<int> DietaryTypeCounters = new();
             List<string> DietaryType = Database.GetListOfDietaryType().Select(b => b.Value).ToList();
             for (int i = 0; i < DietaryType.Count; i++)
             {
-                DietaryTypeCounters.Add(HealthyRecipess.Count(ex => ex.DietaryType != null && ex.DietaryType.Contains(DietaryType[i])));
-
+                DietaryTypeCounters.Add(HealthyRecipess.Count(ex => ex.DietaryType != null && ex.DietaryType.Contains(DietaryType[i].Trim(), StringComparison.OrdinalIgnoreCase)));
             }
 
             QueryPageResult<VmHealthyRecipe> qpres = CommonMethods.GetPageResult(HealthyRecipess, HealthyRecipeQueryParamters);

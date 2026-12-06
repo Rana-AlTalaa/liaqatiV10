@@ -24,7 +24,7 @@ namespace liaqatiV10.Pages.Products
         public bool CanComment { get; set; }
 
         [BindProperty]
-        public string? NewComment { get; set; }
+        public string NewComment { get; set; }
 
         [BindProperty]
         public int NewCommentStars { get; set; }
@@ -46,15 +46,13 @@ namespace liaqatiV10.Pages.Products
                 if (favorites is not null && favorites.Count > 0)
                 {
                     Favorite favorite = favorites.Where(p => p.ServicesId != null && p.ServicesId == id).FirstOrDefault();
-                    if (favorites is null)
+                    if (favorite is null)
                     {
-
                         products.IsFavorite = 1;
                     }
                     else
                     {
                         products.IsFavorite = 2;
-
                     }
                 }
                 else
@@ -85,37 +83,16 @@ namespace liaqatiV10.Pages.Products
 
         public async Task<IActionResult> OnPostAddCommentAsync(string id)
         {
-            if (_signInManager.IsSignedIn(User) != true)
+            var result = await _repoComments.AddUserCommentAsync(User, _userManager, id, NewComment, NewCommentStars, "منتجات");
+            if (result.Unauthenticated)
             {
                 return Challenge();
             }
-
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null || string.IsNullOrEmpty(id))
+            if (!result.Succeeded)
             {
-                return Challenge();
-            }
-
-            if (string.IsNullOrWhiteSpace(NewComment) || NewCommentStars < 1 || NewCommentStars > 5)
-            {
-                TempData["CommentError"] = "اكتب تعليقك واختر تقييمًا من نجمة إلى خمس نجوم.";
+                TempData["CommentError"] = result.ErrorMessage;
                 return RedirectToPage(new { id });
             }
-
-            var comment = new Comment_Servies
-            {
-                Id = Guid.NewGuid().ToString(),
-                Date = DateTime.Now,
-                Comment = NewComment.Trim(),
-                commentFor = "منتجات",
-                repliedFor = "",
-                Image = user.Photo ?? "",
-                Name = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s))),
-                RatePercentage = NewCommentStars * 20,
-                ServicesId = id
-            };
-
-            await _repoComments.AddCommentAndRecalcRateAsync(comment);
 
             TempData["CommentSuccess"] = true;
             return RedirectToPage(new { id });

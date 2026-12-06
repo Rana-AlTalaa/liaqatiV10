@@ -9,67 +9,57 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>404 - الصفحة غير موجودة | لياقتي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.rtl.min.css" asp-append-version="true" />
-
+    <link rel="stylesheet" href="~/node_modules/bootstrap-icons/font/bootstrap-icons.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
     <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap");
-
-        * {
-            
+        body {
+            background-color: var(--gray-50);
+            font-family: var(--font-sans);
         }
 
-        .con_image {
-            background-image: url("/Images/Error/404-2 .png") !important;
-            background-size: cover;
+        .error-404-bg {
+            background-image: url("/Images/Error/404-2 .png");
+            background-size: contain;
+            background-position: left center;
             background-repeat: no-repeat;
-            height: 600px !important;
         }
 
-        .cardError404 {
-            background-color: #f3f2f8;
+        .error-card {
+            background-color: rgba(250, 245, 253, 0.94);
+            border: 1px solid var(--brand-200);
         }
-
-        @@media only screen and (max-width: 480px) {
-            .mediaBtn {
-                width: 75% !important;
-                margin-right: 12.5% !important;
-            }
-
-            .media-image {
-                margin-top: -100px !important;
-            }
-        }
-
     </style>
 </head>
 <body>
-
-    <div class="container con_image min-vh-100">
-        <div class="row g-0 p-3 d-flex justify-content-start align-items-center min-vh-100">
-            <div class="col-12 col-md-10  col-lg-5 p-4 cardError404 rounded-5">
-                <div class="d-flex justify-content-center align-items-center flex-column">
-                    <h3 class="text-center">عذرا هذه الصفحة غير موجودة</h3>
-                    <a style="background-color: #e5c362"
-                       class="btn p-2 w-50 text-white fw-bold my-3 mediaBtn"
-                       href="javascript:history.go(-1)">
-                        الرجوع الى الصفحة السابقة
-                    </a>
-
-                    <a style="background-color: var(--primary-footer); "
-                       class="btn w-50 py-2 text-white fw-bold my-3 d-inline-block mediaBtn"
-                       asp-page="/home/index">
-                        الصفحة الرئيسية
-                    </a>
-                    <a style="color: var(--primary-footer)"
-                       class="w-50 fw-bold my-3 d-inline-block text-center h5"
-                       asp-page="/ContactUs/index">
-                        تواصل مع الدعم الفني
-                    </a>
+    <div class="container error-404-bg min-vh-100 d-flex align-items-center py-4">
+        <div class="row w-100 justify-content-start">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="error-card rounded-4 shadow-sm p-4 p-md-5 text-center">
+                    <span class="badge-brand mb-3">رمز الحالة 404</span>
+                    <h2 class="fw-bold text-dark mb-3">عذرًا، هذه الصفحة غير موجودة</h2>
+                    <p class="text-muted mb-4">ربما تم نقل الرابط أو حذفه، يمكنك العودة للصفحة الرئيسية أو متابعة تصفح خدمات لياقتي.</p>
+                    <div class="d-grid gap-2 col-sm-9 mx-auto">
+                        <a class="btn-brand fw-bold py-2 rounded-3 text-decoration-none"
+                           asp-page="/Home/Index">
+                            <i class="bi bi-house-door me-1"></i>الصفحة الرئيسية
+                        </a>
+                        <a class="btn-brand-outline fw-bold py-2 rounded-3 text-decoration-none"
+                           href="javascript:history.go(-1)">
+                            <i class="bi bi-arrow-right me-1"></i>الرجوع إلى الصفحة السابقة
+                        </a>
+                        <a class="fw-bold small mt-2 text-decoration-none" style="color: var(--brand-600);"
+                           asp-page="/ContactUs/Index">
+                            تواصل مع الدعم الفني
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
     </div>
 </body>
 </html>

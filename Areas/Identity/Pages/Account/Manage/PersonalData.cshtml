@@ -1,0 +1,57 @@
+@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "بياناتي الشخصية";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h2>بياناتي الشخصية</h2>
+<p class="manage-hint">نسخة من البيانات التي يحفظها حسابك في لياقتي، ويمكنك تنزيلها في أي وقت.</p>
+
+<div class="manage-readonly">
+    <span>الاسم</span>
+    <strong>@(string.IsNullOrWhiteSpace(Model.FullName) ? "غير مسجّل" : Model.FullName)</strong>
+</div>
+
+<div class="manage-readonly">
+    <span>البريد الإلكتروني</span>
+    <strong dir="ltr">@Model.Email</strong>
+</div>
+
+<div class="manage-readonly">
+    <span>الحماية</span>
+    <strong>@(Model.TwoFactorEnabled ? "التحقق بخطوتين مفعّل" : "التحقق بخطوتين غير مفعّل")</strong>
+</div>
+
+@if (Model.LinkedLogins > 0)
+{
+    <div class="manage-readonly">
+        <span>حسابات خارجية مرتبطة</span>
+        <strong>@Model.LinkedLogins</strong>
+    </div>
+}
+
+<h3 class="manage-subtitle">تنزيل بياناتي</h3>
+<p class="manage-hint">ملف JSON يحتوي بيانات حسابك الشخصية والأدوار المرتبطة به.</p>
+
+<form method="post" asp-page-handler="Download">
+    <button type="submit" class="btn-brand">
+        <i class="bi bi-download"></i>
+        تنزيل نسخة من بياناتي
+    </button>
+</form>
+
+<h3 class="manage-subtitle">حذف الحساب</h3>
+<div class="manage-danger">
+    <p class="manage-hint mb-2">
+        حذف الحساب يعطّله نهائياً ويمسح بياناتك الشخصية (الاسم، الهاتف، العنوان، الوزن والطول)
+        ويستبدل بريدك بمعرّف مجهول، فلا يمكن الدخول إليه بعد ذلك.
+    </p>
+    <p class="manage-hint mb-3">
+        ستبقى سجلات الطلبات والاستشارات السابقة محفوظة بمعرّف مجهول لأغراض المحاسبة، دون ربطها باسمك أو بريدك.
+    </p>
+    <a class="btn-brand btn-brand--danger" asp-page="./DeletePersonalData">
+        <i class="bi bi-trash3"></i>
+        حذف حسابي
+    </a>
+</div>

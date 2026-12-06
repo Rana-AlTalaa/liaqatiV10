@@ -1,84 +1,115 @@
 ﻿@page
 @model liaqatiV10.Pages.AboutUs.IndexModel
 @{
+    ViewData["Title"] = "من نحن";
 }
 
-<style>
-    * {
-        
-    }
+@section Styles {
+    <style>
+        .about-list li {
+            position: relative;
+            padding-inline-start: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
 
-    .hrcolor {
-        color: var(--primary-soft);
-        height: 7px !important;
-    }
+        .about-list li::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: 0;
+            top: 0.65rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--brand-500);
+        }
+    </style>
+}
 
-    li::marker {
-        color: var(--accent-orange) !important;
-    }
-</style>
+<section class="catalog-hero" style="background: linear-gradient(135deg, var(--brand-800), var(--brand-600)); min-height: 240px;">
+    <div class="container-xl catalog-hero__inner px-3 py-4">
+        <span class="catalog-hero__eyebrow">منصة لياقتي</span>
+        <h1 class="catalog-hero__title">من نحن</h1>
+        <p class="catalog-hero__subtitle">نقدم لك المعرفة والروتين الصحي المتكامل لبناء حياة متوازنة ونشيطة</p>
+    </div>
+</section>
 
-
-<!--section-->
-<div class="container pt-5">
-    <div class="row justify-content-center pt-5">
-
-        <div class=" col-md-6 justify-content-center m-auto">
-
-            <div class="col-8 col-md-5 col-lg-4 justify-content-center m-auto">
-                <hr class="hrcolor " />
-                <h1>من نحــن</h1>
-                <img class="my-3" src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.09 AM.jpeg" />
+<div class="container my-5">
+    <div class="row g-4 align-items-center bg-white rounded-4 shadow-sm border p-4 mb-5">
+        <div class="col-md-5 text-center">
+            <img class="img-fluid rounded-4 shadow-sm"
+                 src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.09 AM.jpeg"
+                 alt="عن منصة لياقتي" />
+        </div>
+        <div class="col-md-7">
+            <div class="d-flex align-items-center mb-3">
+                <div class="rounded-pill" style="height: 36px; width: 5px; background-color: var(--brand-600);"></div>
+                <h2 class="fw-bold mb-0 ms-2">رسالتنا</h2>
             </div>
-            <div class="col-9 justify-content-center m-auto">
-                <p class="fs-5">
-                    نقدم لك المزيد من المعرفة حول الحياة والروتين الصحي
-                </p>
-                <p class="fs-5 m-auto">لياقتي تهتم بالتغذية السليمة لأصحاب الأمراض المزمنة وكذلك الأطفار الذين يعانون من السمنة</p>
-
-            </div>
+            <p class="fs-5 text-dark mb-3">
+                نقدم لك المزيد من المعرفة حول الحياة والروتين الصحي المتوازن.
+            </p>
+            <p class="fs-6 text-muted mb-0" style="line-height: 1.9;">
+                تهتم منصة لياقتي بالتغذية السليمة لأصحاب الأمراض المزمنة وكذلك الأطفال الذين يعانون من السمنة، عبر خطط علمية واضحة بإشراف مدربين واختصاصيي تغذية معتمدين.
+            </p>
         </div>
     </div>
-    <!--section2-->
-    <div class="row justify-content-between my-5">
-        <div class="col-md-5 my-5">
-            <div class="d-flex my-3">
-                <div style="height: 40px; width: 4px; background-color: var(--accent-orange)"></div>
-                <h3 class="mx-2">ماذا نقدم</h3>
-            </div>
-            <ul>
-                <li class="fs-5 my-2"> فريق متميز من مدربين اللياقة البدنية وخبراء التغذية </li>
-                <li class="fs-5 my-2">برامج رياضية يمكنك الاشتراك بها بكل سهولة </li>
-                <li class="fs-5 my-2">أنظمة غذائية عالمية</li>
-                <li class="fs-5 my-2">وصفات صحية مدروسة على أيدي اخصائي التغذية</li>
-                <li class="fs-5 my-2">معدات واجهزة خاصة باللياقة البدنية بأسعار مميزة</li>
-                <li class="fs-5 my-2">مكملات غذائية لتقوية الجسم والحفاظ عليه من التغيرات </li>
-            </ul>
-        </div>
-        <div class="col-md-5">
-            <img class="w-100" src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.08 AM.jpeg" />
-        </div>
-    </div>
-</div>
-<!--section3-->
-<div class="container">
-    <div class="row ">
-        <div class="col-md-6 m-auto">
-            <div>
-                <div class="d-flex my-3">
-                    <div style="height: 40px; width: 4px; background-color: var(--accent-orange)"></div>
-                    <h3 class="mx-2">كيف يمكنك الاستفادة من خدماتنا</h3>
+
+    <div class="row g-4 align-items-center mb-5">
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 shadow-sm border p-4 h-100">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-pill" style="height: 36px; width: 5px; background-color: var(--accent-500);"></div>
+                    <h3 class="fw-bold mb-0 ms-2">ماذا نقدم؟</h3>
                 </div>
-                <img class="w-100" src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.07 AM.jpeg" />
-                <ul>
-                    <li class="fs-5 my-2"> التأكد من عدم وجود نقص في أحد الفيتامينات والمعادن المهمة لجسمك </li>
-                    <li class="fs-5 my-2">اختيار النظام الغذائي المناسب لجسمك ومدى قدرتك على تحمل النظام  </li>
-                    <li class="fs-5 my-2">عليك اختيار البرنامج الرياضي المناسب للنظام الغذائي الذي تتبعه</li>
-                    <li class="fs-5 my-2">اتباع النظام الغذائي و والرامج الرياضية التي تشترك بها حتى ترى نتيجة مرضية</li>
-                    <li class="fs-5 w-100 my-2">للاستفادة الجيدة والفعالة أنصحك باستشارة اخصائي التغذية المتوفر في موقعنا وهو يحدد لك الخطة الصحيحة التي تناسب جسمك ووضعك الصحي</li>
-                    <li class="fs-5 my-2">التثقيف الصحي حتى لا تقع في بعض الأخطاء عند ممارسة الرياضة  </li>
+                <ul class="list-unstyled about-list fs-5 text-dark mb-0">
+                    <li>فريق متميز من مدربي اللياقة البدنية وخبراء التغذية</li>
+                    <li>برامج رياضية يمكنك الاشتراك بها ومتابعتها بكل سهولة</li>
+                    <li>أنظمة غذائية علمية تناسب مختلف الأهداف</li>
+                    <li>وصفات صحية مدروسة على أيدي اختصاصيي التغذية</li>
+                    <li>معدات وأجهزة لياقة بدنية بأسعار مميزة</li>
+                    <li>مكملات غذائية معتمدة لدعم صحة الجسم</li>
                 </ul>
             </div>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img class="img-fluid rounded-4 shadow-sm w-100 object-fit-cover" style="max-height: 380px;"
+                 src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.08 AM.jpeg"
+                 alt="خدمات لياقتي" />
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-center mb-5 flex-lg-row-reverse">
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 shadow-sm border p-4 h-100">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-pill" style="height: 36px; width: 5px; background-color: var(--brand-600);"></div>
+                    <h3 class="fw-bold mb-0 ms-2">كيف يمكنك الاستفادة من خدماتنا؟</h3>
+                </div>
+                <ul class="list-unstyled about-list fs-6 text-dark mb-0" style="line-height: 1.9;">
+                    <li>التأكد من عدم وجود نقص في أحد الفيتامينات والمعادن المهمة لجسمك</li>
+                    <li>اختيار النظام الغذائي المناسب لجسمك ومدى قدرتك على الاستمرار فيه</li>
+                    <li>اختيار البرنامج الرياضي المتوافق مع نظامك الغذائي وأهدافك</li>
+                    <li>الالتزام بالنظام الغذائي والبرامج الرياضية لتحقيق نتائج صحية مستدامة</li>
+                    <li>استشارة اختصاصيي التغذية واللياقة لدينا لتحديد الخطة الأنسب لوضعك الصحي</li>
+                    <li>التثقيف الصحي المستمر لتجنب الأخطاء الشائعة أثناء التمرين</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img class="img-fluid rounded-4 shadow-sm w-100 object-fit-cover" style="max-height: 380px;"
+                 src="~/Images/About/WhatsApp Image 2023-05-20 at 10.55.07 AM.jpeg"
+                 alt="خطوات الاستفادة من لياقتي" />
+        </div>
+    </div>
+
+    <div class="rounded-4 p-4 p-md-5 text-center shadow-sm"
+         style="background: linear-gradient(135deg, var(--brand-50), #ffffff); border: 1px solid var(--brand-200);">
+        <h4 class="fw-bold mb-2">هل أنت مستعد لبدء رحلتك الصحية؟</h4>
+        <p class="text-muted mb-4">تواصل مع فريقنا أو استشر أحد خبراء التغذية واللياقة اليوم.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a asp-page="/Experts/Index" class="btn-brand fw-bold px-4 py-2 rounded-3 text-decoration-none">تصفح الخبراء</a>
+            <a asp-page="/Consultations/Index" class="btn-brand-outline fw-bold px-4 py-2 rounded-3 text-decoration-none">اطرح استشارة</a>
+            <a asp-page="/ContactUs/Index" class="btn btn-light border fw-bold px-4 py-2 rounded-3 text-decoration-none">تواصل معنا</a>
         </div>
     </div>
 </div>

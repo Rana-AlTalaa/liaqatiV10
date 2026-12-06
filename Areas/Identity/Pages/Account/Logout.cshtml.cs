@@ -1,7 +1,6 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this File to you under the MIT license.
-#nullable disable
+﻿#nullable disable
 
+using liaqatiV10.Services;
 using Microsoft.AspNetCore.Authorization;
 
 namespace liaqatiV10.Areas.Identity.Pages.Account
@@ -11,27 +10,33 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
     {
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<LogoutModel> _logger;
+        private readonly SecurityAuditService _audit;
 
-        public LogoutModel(SignInManager<User> signInManager, ILogger<LogoutModel> logger)
+        public LogoutModel(SignInManager<User> signInManager, ILogger<LogoutModel> logger, SecurityAuditService audit)
         {
             _signInManager = signInManager;
             _logger = logger;
+            _audit = audit;
+        }
+
+        public IActionResult OnGet()
+        {
+            return Page();
         }
 
         public async Task<IActionResult> OnPost(string returnUrl = null)
         {
+            _audit.Write("Logout", "Success", userId: User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
             await _signInManager.SignOutAsync();
             _logger.LogInformation("User logged out.");
-            if (returnUrl != null)
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return LocalRedirect(returnUrl);
             }
-            else
-            {
-                // This needs to be a redirect so that the browser performs a new
-                // request and the identity for the user gets updated.
-                return RedirectToPage("/Home/Index");
-            }
+
+            // إعادة توجيه حتى يُحدّث المتصفح هوية المستخدم
+            return RedirectToPage("/Home/Index", new { area = "" });
         }
     }
 }

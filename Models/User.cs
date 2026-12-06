@@ -14,14 +14,12 @@
         public bool? Active { get; set; }
 
 
-        [Display(Name = "سنوات الخبرة"), MinLength(3, ErrorMessage = "على الاقل ثلاث سنوات")]
+        [Display(Name = "سنوات الخبرة")]
         public int? Exp_Years { get; set; }
 
-        //[MinLength(50, ErrorMessage = "خمسبن كليوجرام على الاقل  ")]
         [Display(Name = "الوزن")]
         public int? Wieght { get; set; }
 
-        //[MinLength(100, ErrorMessage = "مئة سم على الاقل")]
         [Display(Name = "الطول")]
         public int? Height { get; set; } //sm
         public Gender Gender { get; set; }
@@ -31,7 +29,7 @@
         [Display(Name = "الصورة الشخصية")]
         public string? Photo { get; set; }
 
-        [Display(Name = "الفيس بوك")]
+        [Display(Name = "واتساب")]
         public string? WhatsApp { get; set; }
 
 

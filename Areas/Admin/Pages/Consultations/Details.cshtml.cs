@@ -21,7 +21,7 @@ namespace liaqatiV10.Areas.Admin.Pages.Consultations
                 return NotFound();
             }
 
-            var articles = await _context.TblConsultation.FirstOrDefaultAsync(m => m.Id == id);
+            var articles = await _context.TblConsultation.Include(c => c.Category).FirstOrDefaultAsync(m => m.Id == id);
             if (articles == null)
             {
                 return NotFound();

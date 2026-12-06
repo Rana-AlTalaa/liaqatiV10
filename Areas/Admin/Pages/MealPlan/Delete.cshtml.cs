@@ -11,6 +11,7 @@ namespace liaqatiV10.Pages.MealPlan
 
         [BindProperty]
         public MealPlans MealPlans { get; set; }
+
         public async Task<IActionResult> OnGetAsync(string? id)
         {
             if (id == null || _repoMealPlans == null)
@@ -19,15 +20,16 @@ namespace liaqatiV10.Pages.MealPlan
             }
 
             var meal = await _repoMealPlans.GetByIDAsync(id);
-
             if (meal == null)
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, meal.Services?.UserId))
             {
-                MealPlans = meal;
+                return Forbid();
             }
+
+            MealPlans = meal;
             return Page();
         }
 
@@ -39,15 +41,17 @@ namespace liaqatiV10.Pages.MealPlan
             }
 
             var meal = await _repoMealPlans.GetByIDAsync(id);
-
-            if (meal != null)
+            if (meal == null)
             {
-                MealPlans = meal;
-
-                await _repoMealPlans.DeleteEntityAsync(MealPlans);
-
-
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, meal.Services?.UserId))
+            {
+                return Forbid();
+            }
+
+            MealPlans = meal;
+            await _repoMealPlans.DeleteEntityAsync(MealPlans);
 
             return RedirectToPage("./Index");
         }

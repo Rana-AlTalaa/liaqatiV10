@@ -27,10 +27,11 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
             {
                 return NotFound();
             }
-            else
+            if (!AdminAccess.CanManage(User, exercise.UserId))
             {
-                Exercise = exercise;
+                return Forbid();
             }
+            Exercise = exercise;
             return Page();
         }
 
@@ -42,15 +43,19 @@ namespace liaqatiV10.Areas.Admin.Pages.Exercises
             }
 
             var exercise = await _repoExercise.GetByIDAsync(id);
-
-            if (exercise != null)
+            if (exercise == null)
             {
-                Exercise = exercise;
-                _repoFile.DeleteFile(Exercise.Image);
-                _repoFile.DeleteFile(Exercise.Video);
-                await _repoExercise.DeleteEntityAsync(Exercise);
-
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, exercise.UserId))
+            {
+                return Forbid();
+            }
+
+            Exercise = exercise;
+            _repoFile.DeleteFile(Exercise.Image);
+            _repoFile.DeleteFile(Exercise.Video);
+            await _repoExercise.DeleteEntityAsync(Exercise);
 
             return RedirectToPage("./Index");
         }

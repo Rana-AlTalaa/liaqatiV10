@@ -1,8 +1,8 @@
 ﻿@page
 @model liaqatiV10.Pages.MealPlan.EditModel
 @{
-    ViewData["Title"] = "إضافة إنجاز";
-    ViewData["LinkName"] = "Categories";
+    ViewData["Title"] = "تعديل النظام الغذائي";
+    ViewData["LinkName"] = "MealPlan";
 }
 
 
@@ -22,7 +22,7 @@
                     <div class="form-group">
                         <div class="mb-3">
                             <label class="d-block"> اختر اليوم</label>
-                            <select asp-for="Meal_Healthy.Day" style="height:35px;" class="col-12 border border-light rounded-3" id="selectDays"
+                            <select asp-for="Meal_Healthy.Day" style="height:35px;" class="col-12 border border-light rounded-3" id="selectDaysEdit"
                                     placeholder="اكتب شيئاً...">
                                 <option value="1">اليوم الاول</option>
                                 <option value="2">اليوم الثاني</option>
@@ -80,8 +80,8 @@
                 <div class="card-body">
                     <h3 class="pb-3">@ViewData["Title"]</h3>
 
-                    <form asp-page-handler="Add" method="post" class="form theme-form">
-                        <input id="IdMeal" asp-for="MealPlans.Id" class="form-control" placeholder="">
+                    <form method="post" class="form theme-form">
+                        <input id="IdMeal" type="hidden" asp-for="MealPlans.Id" />
 
                         <div asp-validation-summary="All"></div>
                         <div class="row">
@@ -231,12 +231,11 @@
                                                         </a>
                                                     </td>
                                                     <td>
-                                                        <form id="formDeleteProgramExercies" method="post" asp-page-handler="DeleteMealHealthy" asp-route-id="@Model.MealPlans.Meal_Healthy[x].Id">
-                                                            <button hidden type="submit"></button>
-                                                            <a id="xxx" onclick="DeleteFun(this)" style=" background-color: #d22d3d20; color:#d22d3d;padding: 0.375rem 0.75rem;"> <i class="bi bi-trash"></i> </a>
-                                                        </form>
-
-
+                                                        <button type="button"
+                                                                onclick="DeleteExternalForm('delMealHealthy_@Model.MealPlans.Meal_Healthy[x].Id')"
+                                                                class="btn btn-square btn-delete">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
                                                     </td>
 
                                                 </tr>
@@ -254,7 +253,7 @@
                         <div class="row justify-content-end ">
                             <div class="col-sm-4 justify-content-end d-flex">
                                 <div class="mb-3">
-                                    <button class="btn-primary btn  mx-auto col-auto" type="submit"> حقظ التعديلات <i class="bi bi-plus-square-dotted"></i> </button>
+                                    <button class="btn-primary btn  mx-auto col-auto" type="submit"> حفظ التعديلات <i class="bi bi-plus-square-dotted"></i> </button>
                                     <a class="btn-danger btn  mx-auto col-auto" asp-page="./Index"> الغاء <i class="bi bi-arrow-90deg-down"></i></a>
                                 </div>
                             </div>
@@ -264,6 +263,13 @@
 
 
                     </form>
+                    @if (Model.MealPlans?.Meal_Healthy != null)
+                    {
+                        foreach (var mh in Model.MealPlans.Meal_Healthy)
+                        {
+                            <form id="delMealHealthy_@mh.Id" method="post" asp-page-handler="DeleteMealHealthy" asp-route-id="@mh.Id" class="d-none"></form>
+                        }
+                    }
                 </div>
             </div>
         </div>
@@ -335,7 +341,7 @@
 
                         <div class="col-auto py-4">
                             <form id="formProgramSystem" method="post" asp-page="Edit" asp-page-handler="AddSystem">
-                                <input name="Id" value="@Model.MealPlans.Id" id="IdProg" name="id" asp-for="MealPlans.Id" hidden />
+                                <input value="@Model.MealPlans.Id" id="IdProg" name="id" hidden />
 
                                 <a id="BtnAddHealtyMeal"
                                    class="text-nowrap bg-white fw-medium btn btn-outline-primary">
@@ -372,24 +378,16 @@
 
 
 <div>
-    <a asp-page="Index">Back to List</a>
+    <a class="btn btn-outline-primary" asp-page="Index">العودة للقائمة</a>
 </div>
 
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
-
-
-    }<script src="~/javascript/script.js"></script>
-    <script src="~/jsapi/healthyapi.js"></script>
-    <script src="~/jsapi/healthyrecipeapi/gethealthy.js"></script>
-    <script src="~/jsapi/mealhealthy.js"></script>
-    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-    <script src="~/javascript/richtexteditor.js" asp-append-version="true"></script>
-
+    }
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-
-
-
-
+    <script src="~/jsapi/healthyapi.js" asp-append-version="true"></script>
+    <script src="~/jsapi/healthyrecipeapi/gethealthy.js" asp-append-version="true"></script>
+    <script src="~/jsapi/mealhealthy.js" asp-append-version="true"></script>
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 }

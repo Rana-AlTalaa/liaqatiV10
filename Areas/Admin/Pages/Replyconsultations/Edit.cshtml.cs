@@ -1,3 +1,5 @@
+using liaqatiV10.Services;
+
 namespace liaqatiV10.Areas.Admin.Pages.Replyconsultations
 {
     public class EditModel : PageModel
@@ -14,50 +16,55 @@ namespace liaqatiV10.Areas.Admin.Pages.Replyconsultations
 
         public async Task<IActionResult> OnGetAsync(string? id)
         {
-
-
-            if (id == null || _unitOfWork.ReplyconsultationRepository == null)
+            if (string.IsNullOrWhiteSpace(id) || _unitOfWork.ReplyconsultationRepository == null)
             {
                 return NotFound();
             }
 
-            var articles = _unitOfWork.ReplyconsultationRepository.GetByID(id);
-            if (articles == null)
+            var reply = _unitOfWork.ReplyconsultationRepository.GetByID(id);
+            if (reply == null)
             {
                 return NotFound();
             }
-            Replyconsultations = articles;
+            if (!AdminAccess.CanManage(User, reply.UserId))
+            {
+                return Forbid();
+            }
+
+            Replyconsultations = reply;
+            await Task.CompletedTask;
             return Page();
         }
+
         public async Task<IActionResult> OnPostAsync()
         {
+            if (string.IsNullOrWhiteSpace(Replyconsultations?.Id))
+            {
+                return NotFound();
+            }
+
+            var existing = _unitOfWork.ReplyconsultationRepository.GetByID(Replyconsultations.Id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+            if (!AdminAccess.CanManage(User, existing.UserId))
+            {
+                return Forbid();
+            }
 
             if (!ModelState.IsValid)
             {
+                Replyconsultations.consId = existing.consId;
                 return Page();
             }
 
-            _unitOfWork.ReplyconsultationRepository.Update(Replyconsultations);
+            existing.Reply = Replyconsultations.Reply;
+            _unitOfWork.ReplyconsultationRepository.Update(existing);
+            _unitOfWork.Save();
 
-            try
-            {
-                _unitOfWork.Save();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (_unitOfWork.ReplyconsultationRepository.GetByID(Replyconsultations.Id) == null)
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return RedirectToPage("./Index");
+            await Task.CompletedTask;
+            return RedirectToPage("./Index", new { id = existing.consId });
         }
-
-
     }
 }

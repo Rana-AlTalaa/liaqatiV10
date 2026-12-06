@@ -1,43 +1,36 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using liaqatiV10.Data;
-using liaqatiV10.Models;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace liaqatiV10.Areas.Admin.Pages.Orders
 {
     public class EditModel : PageModel
     {
-        private readonly liaqatiV10.Data.LiaqatiDBContext _context;
+        private readonly LiaqatiDBContext _context;
 
-        public EditModel(liaqatiV10.Data.LiaqatiDBContext context)
+        public EditModel(LiaqatiDBContext context)
         {
             _context = context;
         }
 
         [BindProperty]
-        public Order Order { get; set; }
+        public Order Order { get; set; } = default!;
 
-        public async Task<IActionResult> OnGetAsync(string id)
+        public async Task<IActionResult> OnGetAsync(string? id)
         {
-            if (id == null)
+            if (string.IsNullOrWhiteSpace(id))
             {
                 return NotFound();
             }
 
-            Order = await _context.TblOrder
-                .Include(o => o.User).FirstOrDefaultAsync(m => m.Id == id);
+            var order = await _context.TblOrder
+                .Include(o => o.User)
+                .FirstOrDefaultAsync(m => m.Id == id);
 
-            if (Order == null)
+            if (order == null)
             {
                 return NotFound();
             }
-           ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id");
+
+            Order = order;
             return Page();
         }
 
@@ -48,30 +41,18 @@ namespace liaqatiV10.Areas.Admin.Pages.Orders
                 return Page();
             }
 
-            _context.Attach(Order).State = EntityState.Modified;
-
-            try
+            var existing = await _context.TblOrder.FindAsync(Order.Id);
+            if (existing == null)
             {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!OrderExists(Order.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound();
             }
 
+            existing.TotalPrice = Order.TotalPrice;
+            existing.DiscountCode = Order.DiscountCode;
+            existing.OrderStatus = Order.OrderStatus;
+
+            await _context.SaveChangesAsync();
             return RedirectToPage("./Index");
-        }
-
-        private bool OrderExists(string id)
-        {
-            return _context.TblOrder.Any(e => e.Id == id);
         }
     }
 }

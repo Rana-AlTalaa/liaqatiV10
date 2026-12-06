@@ -6,18 +6,15 @@ namespace liaqatiV10.Areas.Admin.Pages.Products
     {
         private readonly IRepoProducts _repoProducts;
         private readonly IRepoCategory _repoCategory;
-        private readonly SignInManager<User> _signInManager;
 
-        public IndexProductModel(IRepoProducts repoProducts, IRepoCategory repoCategory, SignInManager<User> signInManager)
+        public IndexProductModel(IRepoProducts repoProducts, IRepoCategory repoCategory)
         {
             _repoProducts = repoProducts;
             _repoCategory = repoCategory;
-            _signInManager = signInManager;
         }
 
         public List<(string, string)> ListOfSelectedFilters { get; set; }
 
-        public IList<Product> Products { get; set; }
         [BindProperty(SupportsGet = true)]
         public ProductQueryParamters ProductQueryParamters { get; set; }
         public QueryPageResult<ProductVM> QueryPageResult { get; set; }
@@ -39,8 +36,9 @@ namespace liaqatiV10.Areas.Admin.Pages.Products
 
         public async Task OnGetAsync()
         {
-            Categoires = (await _repoCategory.GetAllAsync()).Where(c =>
-            c.Target == Database.GetListOfTargets()[nameof(Product)])
+            var arabicTarget = Database.GetListOfTargets()[nameof(Product)];
+            Categoires = (await _repoCategory.GetAllAsync())
+                .Where(c => c.Target == arabicTarget || c.Target == nameof(Product))
                 .Select(x => new SelectListItem() { Text = x.Name, Value = x.Id });
 
             if (!string.IsNullOrEmpty(ProductQueryParamters.CategoryId))
@@ -57,20 +55,8 @@ namespace liaqatiV10.Areas.Admin.Pages.Products
             }
             if (_repoProducts != null)
             {
-
-                if (_signInManager.IsSignedIn(User))
-                {
-                    if (User.FindFirstValue(Database.Expert) != null)
-                    {
-                        var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                        ProductQueryParamters.UserId = userid;
-                    }
-
-
-                }
+                ProductQueryParamters.UserId = AdminAccess.ExpertScopeUserId(User);
                 QueryPageResult = await _repoProducts.SearchProductVM(ProductQueryParamters);
-
-
             }
         }
 

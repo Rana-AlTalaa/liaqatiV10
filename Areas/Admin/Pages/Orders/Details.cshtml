@@ -2,38 +2,48 @@
 @model liaqatiV10.Areas.Admin.Pages.Orders.DetailsModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "تفاصيل الطلب";
     Layout = "~/Areas/Admin/Pages/Shared/_Layout.cshtml";
 }
 
-<h2>Details</h2>
+<div class="container-lg my-4">
+    <div class="card p-4 border-raduis">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="m-0">@ViewData["Title"]</h4>
+            <div class="d-flex gap-2">
+                <a asp-page="./Edit" asp-route-id="@Model.Order?.Id" class="btn btn-edit">تعديل <i class="bi bi-pencil-square"></i></a>
+                <a asp-page="./Index" class="btn btn-outline-primary">العودة للقائمة</a>
+            </div>
+        </div>
+        <hr />
+        <dl class="row mb-0">
+            <dt class="col-sm-3">تاريخ الطلب</dt>
+            <dd class="col-sm-9">@CommonMethods.GetArabicDateTime(Model.Order?.OrderDate)</dd>
 
-<div>
-    <h4>Order</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.Order.OrderDate)
-        </dt>
-        <dd>
-            @Html.DisplayFor(model => model.Order.OrderDate)
-        </dd>
-        <dt>
-            @Html.DisplayNameFor(model => model.Order.TotalPrice)
-        </dt>
-        <dd>
-            @Html.DisplayFor(model => model.Order.TotalPrice)
-        </dd>
+            <dt class="col-sm-3">السعر الكلي</dt>
+            <dd class="col-sm-9">@Model.Order?.TotalPrice?.ToString("c")</dd>
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Order.User)
-        </dt>
-        <dd>
-            @Html.DisplayFor(model => model.Order.User.Id)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-page="./Edit" asp-route-id="@Model.Order.Id">Edit</a> |
-    <a asp-page="./Index">Back to List</a>
+            <dt class="col-sm-3">كود الخصم</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Order?.DiscountCode) ? "—" : Model.Order.DiscountCode)</dd>
+
+            <dt class="col-sm-3">حالة الطلب</dt>
+            <dd class="col-sm-9">
+                @switch (Model.Order?.OrderStatus)
+                {
+                    case 0:
+                        <partial name="OrderStatusCases/Completed" />
+                        break;
+                    case 1:
+                        <partial name="OrderStatusCases/Returned" />
+                        break;
+                    default:
+                        <partial name="OrderStatusCases/Waited" />
+                        break;
+                }
+            </dd>
+
+            <dt class="col-sm-3">المستخدم</dt>
+            <dd class="col-sm-9">@($"{Model.Order?.User?.Fname} {Model.Order?.User?.Lname}".Trim()) (@Model.Order?.User?.Email)</dd>
+        </dl>
+    </div>
 </div>

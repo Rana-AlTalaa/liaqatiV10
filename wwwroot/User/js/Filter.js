@@ -3,21 +3,26 @@ var contentFilter = document.querySelector(".content-filter");
 var FilterHeader = document.querySelectorAll(".filter-header");
 var filterClose = document.querySelector(".filter-close");
 var btnToggleFilter = document.querySelector("#btnToggleFilter");
-filterClose.addEventListener("click", () => {
-    Filter.classList.toggle("d-none");
-    contentFilter.classList.toggle("d-none");
 
-});
-btnToggleFilter.addEventListener("click", () => {
-    Filter.classList.toggle("d-none");
-    contentFilter.classList.toggle("d-none");
-});
+function toggleFilterPanel() {
+    if (Filter) Filter.classList.toggle("d-none");
+    if (contentFilter) contentFilter.classList.toggle("d-none");
+}
+
+if (filterClose) {
+    filterClose.addEventListener("click", toggleFilterPanel);
+}
+if (btnToggleFilter) {
+    btnToggleFilter.addEventListener("click", toggleFilterPanel);
+}
 FilterHeader.forEach((header) => {
-    header.addEventListener("click", (e) => {
+    header.addEventListener("click", () => {
         if (window.innerWidth < 992) {
-            header.nextElementSibling.classList.toggle("d-none");
-            header.nextElementSibling.classList.toggle("px-3");
-            contentFilter.classList.toggle("open");
+            if (header.nextElementSibling) {
+                header.nextElementSibling.classList.toggle("d-none");
+                header.nextElementSibling.classList.toggle("px-3");
+            }
+            if (contentFilter) contentFilter.classList.toggle("open");
         }
     });
 });

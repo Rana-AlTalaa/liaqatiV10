@@ -14,39 +14,42 @@ let SortOrder = "";
 let Sortby = "";
 let CurPage = 1;
 
-async function addprotocart(id) {
-    var int = await AddCart(id);
-    countofcart.innerHTML = int;
+async function addprotocart(id, btnEl) {
+    if (btnEl) btnEl.classList.add("busy");
+    var count = await AddCart(id);
+    if (btnEl) btnEl.classList.remove("busy");
+
+    if (count !== null && count !== undefined) {
+        if (countofcart) countofcart.innerHTML = count;
+        if (btnEl) {
+            btnEl.classList.add("added");
+            btnEl.innerHTML = '<i class="bi bi-check2 fs-5 m-0"></i>';
+            setTimeout(() => {
+                btnEl.classList.remove("added");
+                btnEl.innerHTML = '<i class="bx bx-cart-add fs-4 m-0"></i>';
+            }, 1400);
+        }
+    }
 }
 
+if (lstCate) {
+    lstCate.addEventListener('change', () => {
+        CurPage = 1;
+        selectListCategory = lstCate.value;
+        getdata(null);
+    });
+}
 
+if (lstSort) {
+    lstSort.addEventListener('change', () => {
+        CurPage = 1;
+        const parsed = LiaqatiCatalog.parseSortSelection(lstSort.value);
+        Sortby = parsed.sortBy;
+        SortOrder = parsed.sortOrder;
+        getdata(null);
+    });
+}
 
-lstCate.addEventListener('change', () => {
-    selectListCategory = lstCate.value;
-    getdata(null);
-})
-lstSort.addEventListener('change', () => {/*"MinPrice",Text="الأقل سعر
-              "MaxPrice",Text="الأعلى سعر
-                                            "MaxRatePercentage
-                                            "MinRatePercentage*/
-
-    if (lstSort.value === "MinPrice") {
-        SortOrder = "asc";
-        Sortby = "Price";
-    } else if (lstSort.value === "MaxPrice") {
-        SortOrder = "desc";
-        Sortby = "Price";
-
-    } else if (lstSort.value === "MaxRatePercentage") {
-        SortOrder = "asc";
-        Sortby = "RatePercentage";
-
-    } if (lstSort.value === "MinRatePercentage") {
-        SortOrder = "desc";
-        Sortby = "RatePercentage";
-    }
-    getdata(null);
-})
 async function getdata(categoryid) {
     RenderSkeletonCards();
     var parms = {
@@ -60,374 +63,163 @@ async function getdata(categoryid) {
         categoryId: selectListCategory,
         searchTearm: searchTearm
     };
-    console.log(parms)
-    /*{
-  "curPage": 0,
-  "size": 0,
-  "sortBy": "string",
-  "sortOrder": "string",
-  "minPrice": 0,
-  "maxPrice": 0,
-  "title": "string",
-  "categoryId": "string",
-  "searchTearm": "string"
-}*/
+
     if (navigator.onLine) {
-
         ProductsApiResult = await getProducts(parms);
-        ProductContainer.innerHTML = "";
-        NoResult.innerHTML = "";
+        if (ProductContainer) ProductContainer.innerHTML = "";
+        if (NoResult) NoResult.innerHTML = "";
 
-        if (ProductsApiResult.listOfData && ProductsApiResult.listOfData.length > 0) {
+        if (ProductsApiResult && ProductsApiResult.listOfData && ProductsApiResult.listOfData.length > 0) {
             ProductsApiResult.listOfData.forEach((p) => RenderCards(p));
         } else {
-            RenderNoResult()
+            RenderNoResult();
         }
-        RenderPagination(ProductsApiResult);
-        console.log(ProductsApiResult);
+        if (ProductsApiResult) RenderPagination(ProductsApiResult);
     } else {
-        ProductContainer.innerHTML = "";
-
-        NoResult.innerHTML = ` 
-            <div class="card shadow-sm border my-5" style="max-width: 500px">
-        <div class="card-body">
-          <div class="d-flex justify-content-center align-items-center flex-column">
-            <i class="bx bx-error text-danger" style="font-size: 100px"></i>
-            <h2 class="mb-4 text-danger">لا يوجد انترنت</h2>
-            <p class="h4 text-center mb-4">
-تغقد اتصالك بالإنترنت ثم حاول مجددا            </p>
-            
-          </div>
-        </div>
-      </div>
-         `
-
+        if (ProductContainer) ProductContainer.innerHTML = "";
+        if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderOfflineCard();
     }
-
 }
-//RenderSkeletonCards();
+
 getdata(null);
 
 function getAll() {
     CurPage = 1;
     searchTearm = "";
+    selectListCategory = "";
+    Sortby = "";
+    SortOrder = "";
+    if (searchTearmInput) searchTearmInput.value = "";
+    if (lstCate) lstCate.value = "";
+    if (lstSort) lstSort.value = "";
     getdata(null);
-
 }
 
 window.addEventListener('online', () => {
-    getAll()
-})
+    getAll();
+});
+
 window.addEventListener('offline', () => {
-    ProductContainer.innerHTML = "";
-    NoResult.innerHTML = ` 
-      <div class="card shadow-sm border my-5" style="max-width: 500px">
-        <div class="card-body">
-          <div class="d-flex justify-content-center align-items-center flex-column">
-            <i class="bx bx-error text-danger" style="font-size: 100px"></i>
-            <h2 class="mb-4 text-danger">لا يوجد انترنت</h2>
-            <p class="h4 text-center mb-4">تغقد اتصالك بالإنترنت ثم حاول مجددا</p>
-          </div>
-        </div>
-      </div>
-         `
+    if (ProductContainer) ProductContainer.innerHTML = "";
+    if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderOfflineCard();
+});
 
-})
-formSearch.addEventListener("submit", (e) => {
-    e.preventDefault();
-    searchTearm = searchTearmInput.value;
-    getdata(null);
-})
+if (formSearch) {
+    formSearch.addEventListener("submit", (e) => {
+        e.preventDefault();
+        CurPage = 1;
+        searchTearm = searchTearmInput ? searchTearmInput.value : "";
+        getdata(null);
+    });
+}
+
 function RenderCards(Product) {
-    const formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency', currency: 'USD',
-        minimumFractionDigits: 2
-    })
+    const title = LiaqatiCatalog.escapeHtml(Product.title);
+    const categoryName = LiaqatiCatalog.escapeHtml(Product.categoryName || "منتجات لياقتي");
+    const imgs = Array.isArray(Product.images) ? Product.images : [];
+    const favBtn = LiaqatiCatalog.renderFavoriteButton(Product.isFavorite, `AddFavorite('${Product.id}')`);
 
-    console.log(Product);
-
-    var btn2 = `
-                 <button title="add to Favorite" onclick="AddFavorite('${Product.id}')" class="rounded-pill btn-favorite text-secondary btn position-absolute  bg-white  rounded d-flex fw-bold justify-content-center align-items-center align-middle">
-                    <img width="25" height="25" src="/Images/heart-solid-24.png" />
-
-                </button>
-     `;
-
-    var btn1 = `
-                 <button title="add to Favorite" onclick="AddFavorite('${Product.id}')" class="rounded-pill btn-favorite text-secondary btn position-absolute  bg-white  rounded d-flex fw-bold justify-content-center align-items-center align-middle">
-                    <i class="bi bi-heart-fill h4 d-block m-0 mt-1"></i>
-
-                </button>
-     `;
-
-
-
-    var image = "";
-    if (Product.images.length > 0) {
-        if (Product.images.length > 1) {
-
-
-
-            if (Product.isFavorite == 2) {
-                ProdID = Product.id;
-                image = ` <div id="${Product.id}" class="position-relative box-img shadow-sm border-0 w-100">
-              <img src="${Product.images[1]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-              <img src="${Product.images[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn2}
-
-            </div>`
-
-
-
-            }
-            else {
-                ProdID = Product.id;
-                image = ` <div id="${Product.id}" class="position-relative box-img shadow-sm border-0 w-100">
-              <img src="${Product.images[1]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-              <img src="${Product.images[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn1}
-            </div>`
-
-
-            }
-
-        } else {
-            ProdID = Product.id;
-
-
-            if (Product.isFavorite == 2) {
-                ProdID = Product.id;
-                image = ` <div id="${Product.id}" class="position-relative box-img1 shadow-sm border-0 w-100">
-              <img src="${Product.images[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn2}
-            </div>`
-
-
-            }
-            else {
-                ProdID = Product.id;
-                image = ` <div id="${Product.id}" class="position-relative box-img1 shadow-sm border-0 w-100">
-              <img src="${Product.images[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn1}
-            </div>`
-
-
-
-            }
-
-
-
-
-        }
+    let imageHtml = "";
+    if (imgs.length > 1) {
+        imageHtml = `
+            <div class="position-relative box-img w-100">
+                <a href="/Products/ProductDetails/${Product.id}" class="d-block w-100 h-100">
+                    <img src="${imgs[1]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0" alt="${title}">
+                    <img src="${imgs[0]}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0" alt="${title}">
+                </a>
+                ${favBtn}
+            </div>`;
     } else {
-        ProdID = Product.id;
-
-        if (Product.isFavorite == 2) {
-            ProdID = Product.id;
-            image = ` <div id="${Product.id}" class="position-relative box-img1 shadow-sm border-0 w-100">
-              <img src="/images/default.png" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn2}
-            </div>`
-
-
-        }
-        else {
-            ProdID = Product.id;
-            image = ` <div id="${Product.id}" class="position-relative box-img1 shadow-sm border-0 w-100">
-              <img src="/images/default.png" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0 rounded-top" alt="" onclick="">
-
-             ${btn1}
-            </div>`
-
-
-
-        }
-
-
+        const imgSrc = imgs.length === 1 ? imgs[0] : "/images/default.png";
+        imageHtml = `
+            <div class="position-relative box-img1 w-100">
+                <a href="/Products/ProductDetails/${Product.id}" class="d-block w-100 h-100">
+                    <img src="${imgSrc}" class="position-absolute object-fit-cover w-100 h-100 start-0 top-0" alt="${title}">
+                </a>
+                ${favBtn}
+            </div>`;
     }
-    if (Product.percentageRate == null) {
 
-        rate = ` <div class="rating">
-                  <div class="rating position-relative">
-                    <div class="rating-upper d-flex">
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                    </div>
-                    <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden" style="width:0%">
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                    </div>
-                  </div>`;
-
-
-    }
-    else {
-        rate = `  <div class="rating">
-                  <div class="rating position-relative">
-                    <div class="rating-upper d-flex">
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                      <i class="bi bi-star-fill text-black-50"></i>
-                    </div>
-                    <div class="rating-lower d-flex position-absolute top-0 start-0 overflow-hidden" style="width:${Product.percentageRate}%">
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                      <i class="bi bi-star-fill text-warning"></i>
-                    </div>
-                  </div>`;
-    }
+    const rateHtml = LiaqatiCatalog.renderStars(Product.percentageRate);
 
     let card = document.createElement("div");
-
-    card.className = "col p-2 p-xl-4";
-    card.innerHTML = `<a href="/Products/ProductDetails/${Product.id}">
-          <div class="card h-100 shadow-sm overflow-hidden h-100 product-card  border p-0" >
-           ${image}
-            <div class="card-body g-2 p-2 mt-0" >
-              <div class="d-flex m-2 justify-content-between">
-                <p class="card-text m-0">${Product.categoryName}</p>
-                    ${rate}
-                </div>
-              </div>
-              <div class="justify-content-between">
+    card.className = "col p-2 p-xl-3";
+    card.innerHTML = `
+        <div class="card h-100 overflow-hidden product-card bg-white p-0">
+            ${imageHtml}
+            <div class="card-body d-flex flex-column justify-content-between p-3">
                 <div>
-                  <div>
-                    <p class="p-0 m-0 text-success" style="font-size:14px !important;">${Product.title}</p>
-                  </div>
-                  <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold text-danger m-0">${formatter.format(Product.price)}</h5>
-                     <a href="/Cart/Cart" title="إضافة إلى السلة" onclick="addprotocart('${Product.id}')" class="rounded-pill btn imgBackground add-to-bag-btn border shadow-sm rounded d-flex fw-bold justify-content-center align-items-center align-middle">
-                      <i class="bx bx-cart-add h3 d-block m-0"></i>
+                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                        <span class="badge-brand">${categoryName}</span>
+                        ${rateHtml}
+                    </div>
+                    <a href="/Products/ProductDetails/${Product.id}" class="text-decoration-none">
+                        <h6 class="fw-bold mb-2 text-dark">${title}</h6>
                     </a>
-                  </div>
                 </div>
-              </div>
-          </div>
-        </div>
-</a>  `
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <h5 class="fw-bold m-0 tnums" style="color: var(--brand-800, #632189);">${LiaqatiCatalog.formatPrice(Product.price)}</h5>
+                    <button type="button" title="إضافة إلى السلة" aria-label="إضافة إلى السلة"
+                            onclick="addprotocart('${Product.id}', this)"
+                            class="btn add-to-bag-btn d-flex justify-content-center align-items-center">
+                        <i class="bx bx-cart-add fs-4 m-0"></i>
+                    </button>
+                </div>
+            </div>
+        </div>`;
 
     ProductContainer.appendChild(card);
 }
 
-
-
 function RenderNoResult() {
-    NoResult.innerHTML = "";
-    let card = document.createElement("div");
-    card.className = "card shadow-sm my-5 border";
-    card.style.maxWidth = 500;
-    card.innerHTML = ` 
-        <div class="card-body ">
-          <div
-            class="d-flex justify-content-center align-items-center flex-column"
-          >
-            <i
-              class="bx bx-error-circle text-main"
-              style="font-size: 100px"
-            ></i>
-            <h2 class="mb-4 text-main">لا يوجد نتائج</h2>
-            <p class="h4 text-center mb-4">
-              حاول ضبط مرشحات البحث لمزيد من النتائج.
-            </p>
-            <div><a class="btn btn-main text-white" onclick="getAll()">عرض الكل</a></div>
-          </div>
-      </div>
-                              `;
-    NoResult.appendChild(card);
-
+    if (NoResult) NoResult.innerHTML = LiaqatiCatalog.renderNoResultCard("getAll()");
 }
 
 function RenderSkeletonCards() {
+    if (!ProductContainer) return;
     ProductContainer.innerHTML = "";
     for (var i = 0; i < 9; i++) {
         let card = document.createElement("div");
-        card.className = "col placeholder-wave p-3";
+        card.className = "col placeholder-wave p-2 p-xl-3";
         card.innerHTML = `
-          <div class="card placeholder-wave h-100 shadow overflow-hidden h-100 boradius border p-0">
-            <div class="position-relative box-img w-100 placeholder"></div>
-            <div class="card-body g-2 p-2 mt-0">
-              <div class="d-flex m-2 justify-content-between">
-                <p class="card-text placeholder"></p>
-                <div class="rating w-100 placeholder"></div>
-              </div>
-              <div class="justify-content-between">
-                <div>
-                  <div>
-                    <p class="p-0 m-0 text-success placeholder w-100"></p>
-                  </div>
-                  <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold text-danger mt-3 placeholder w-100"></h5>
-                  </div>
+            <div class="card placeholder-wave h-100 shadow-sm overflow-hidden boradius border p-0">
+                <div class="position-relative box-img w-100 placeholder"></div>
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="placeholder col-4 rounded-pill"></span>
+                        <span class="placeholder col-4"></span>
+                    </div>
+                    <p class="placeholder w-75 mb-3"></p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="placeholder col-4"></span>
+                        <span class="placeholder rounded-circle" style="width:44px;height:44px;"></span>
+                    </div>
                 </div>
-              </div>
-            </div>
-          </div>
-    
-                              `;
+            </div>`;
         ProductContainer.appendChild(card);
     }
 }
+
 function NextPage(JsonData) {
     if (CurPage < JsonData.totalPages) {
         CurPage++;
         getdata(null);
     }
 }
+
 function PrevPage() {
     if (CurPage > 1) {
         CurPage--;
         getdata(null);
-
     }
 }
+
 function GetPage(index) {
     CurPage = parseInt(index);
     getdata(null);
 }
 
-
 async function AddFavorite(id) {
-
-    var IsAdd = await AddFavoritesToProduct(id);
-    var btn = document.querySelectorAll('.btn-favorite');
-    if (IsAdd = "true") {
-
-        //for (var i = 0; i < btn.length;i++) {
-
-        //    btn[i].innerHTML = `
-        //                          ${btn2}
-        //                       `;
-        //}
-        getdata(null);
-
-    }
-    else if (IsAdd = "false") {
-        //for (var i = 0; i < btn.length; i++) {
-
-        //    btn[i].innerHTML = `
-        //                        ${btn1}
-        //                       `;
-        //}
-        getdata(null);
-    }
-    else {
-        window.location = "";
-    }
-
-
+    var res = await AddFavoritesToProduct(id);
+    LiaqatiCatalog.handleFavoriteResult(res, () => getdata(null));
 }

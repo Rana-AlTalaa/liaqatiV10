@@ -4,16 +4,12 @@ namespace liaqatiV10.Pages.MealPlan
     {
 
         readonly IRepoMealPlans _repoMealPlan;
-        readonly IRepoArticles _repoArticles;
-        readonly IRepoExercise _repocontextExer;
         readonly LiaqatiDBContext _context;
         readonly IRepoComment_Servies _repoComments;
         readonly UserManager<User> _userManager;
 
-        public MealPlanDetailsModel(LiaqatiDBContext context, IRepoArticles repoArticel, IRepoMealPlans repoMealPlan, IRepoExercise repocExer, IRepoComment_Servies repoComments, UserManager<User> userManager)
+        public MealPlanDetailsModel(LiaqatiDBContext context, IRepoMealPlans repoMealPlan, IRepoComment_Servies repoComments, UserManager<User> userManager)
         {
-            _repoArticles = repoArticel;
-            _repocontextExer = repocExer;
             _repoMealPlan = repoMealPlan;
             _context = context;
             _repoComments = repoComments;
@@ -25,8 +21,6 @@ namespace liaqatiV10.Pages.MealPlan
         public MealPlans? mealplans { set; get; }
 
         public int days { get; set; }
-
-        public List<Meal_Healthy> Meal_Healthy { get; set; }
 
         public List<Article> Articles { get; set; }
         public List<Comment_Servies> comments { get; set; } = new();
@@ -62,7 +56,7 @@ namespace liaqatiV10.Pages.MealPlan
             {
                 return Redirect("/MealPlan");
             }
-            days = (int)(mealplans.Length * 7);
+            days = (mealplans.Length ?? 0) * 7;
             ////ala
 
 
@@ -71,37 +65,16 @@ namespace liaqatiV10.Pages.MealPlan
 
         public async Task<IActionResult> OnPostAddCommentAsync(string id)
         {
-            if (User.Identity?.IsAuthenticated != true)
+            var result = await _repoComments.AddUserCommentAsync(User, _userManager, id, NewComment, NewCommentStars, "أنظمة غذائية");
+            if (result.Unauthenticated)
             {
                 return Challenge();
             }
-
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null || string.IsNullOrEmpty(id))
+            if (!result.Succeeded)
             {
-                return Challenge();
-            }
-
-            if (string.IsNullOrWhiteSpace(NewComment) || NewCommentStars < 1 || NewCommentStars > 5)
-            {
-                TempData["CommentError"] = "اكتب تعليقك واختر تقييمًا من نجمة إلى خمس نجوم.";
+                TempData["CommentError"] = result.ErrorMessage;
                 return RedirectToPage(new { id });
             }
-
-            var comment = new Comment_Servies
-            {
-                Id = Guid.NewGuid().ToString(),
-                Date = DateTime.Now,
-                Comment = NewComment.Trim(),
-                commentFor = "أنظمة غذائية",
-                repliedFor = "",
-                Image = user.Photo ?? "",
-                Name = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s))),
-                RatePercentage = NewCommentStars * 20,
-                ServicesId = id
-            };
-
-            await _repoComments.AddCommentAndRecalcRateAsync(comment);
 
             TempData["CommentSuccess"] = true;
             return RedirectToPage(new { id });

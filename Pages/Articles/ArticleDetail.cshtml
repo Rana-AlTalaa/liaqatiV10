@@ -1,283 +1,237 @@
 ﻿@page
 @model liaqatiV10.Pages.Articles.ArticleDetailModel
 @{
+    ViewData["Title"] = Model.item?.Title ?? "تفاصيل المقال";
+    var isCurrentFav = Model.Favorites != null && Model.Favorites.Any(p => p.ArticleId == Model.item?.Id);
 }
 
+@section Styles {
+    <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <style>
+        .sideArticlesImages {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-<style>
-    * {
-        
-    }
+        .bgcolor {
+            background-color: var(--brand-50);
+            border: 1px solid var(--brand-100);
+            border-radius: 16px;
+        }
+    </style>
+}
 
-    .sideArticlesImages {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+<div class="container my-4" style="padding-top: 76px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <p class="fs-6 mb-0">
+            <a class="text-decoration-none text-muted" asp-page="/Home/Index">الرئيسية</a>
+            <img src="~/images/Articles/ic_expand_more_24px.png" asp-append-version="true" alt="" />
+            <a class="text-decoration-none text-dark" asp-page="/Articles/Index">المقالات</a>
+            <img src="~/images/Articles/ic_expand_more_24px.png" asp-append-version="true" alt="" />
+            <span class="fw-bold" style="color: var(--brand-600);">@Model.item?.Title</span>
+        </p>
+    </nav>
 
-    .btn_Exercises_duration {
-        background-color: var(--primary-soft);
-    }
-
-    .Exercises_duration_Color {
-        color: var(--primary-soft);
-        font-size: 14px;
-    }
-
-    .bgcolor {
-        background-color: #F0EFF8;
-    }
-
-    .purpleColor {
-        color: #A566C8;
-    }
-</style>
-
-
-
-<p class="fs-6 p-4">
-    الرئيسية
-    <img src="/images/Articles/ic_expand_more_24px.png" />
-    مقالات
-    <img src="/images/Articles/ic_expand_more_24px.png" />
-    مشروبات تساعدك على النوم
-</p>
-<div class="container">
-    <div class="row">
-        <div class="col-lg-8 d-flex justify-content-between">
-            <div class="">
-                <h3> @Model.item.Title   </h3>
-            </div>
-            <div class="d-flex">
-                <p class="fw-bold mx-2" style="font-size:14px;">مشاركة</p>
-                <img class="" width="22" height="25" src="/images/Articles/share-button-svgrepo-com.png" />
-                <img width="22" height="20" src="/images/Articles/heart-svgrepo-com (1).png" />
-            </div>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.item?.Category?.Name))
+            {
+                <span class="badge-brand mb-2">@Model.item.Category.Name</span>
+            }
+            <h2 class="fw-bold text-dark mb-1">@Model.item?.Title</h2>
+            <p class="text-muted small mb-0">
+                تاريخ النشر: @CommonMethods.GetArabicDateTime(Model.item?.CreatedDate)
+                <span class="mx-2">|</span>
+                @(Model.item?.avgReading ?? 0) دقيقة قراءة
+            </p>
         </div>
-        <p style="font-size:10px; margin:0 3px">تاريخ النشر   @CommonMethods.GetArabicDateTime(@Model.item.CreatedDate)  |    @Model.item.avgReading  دقيقة قراءة</p>
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:void(0)" class="share-article btn btn-light border rounded-pill px-3 py-2 text-decoration-none text-dark small fw-semibold"
+               data-url="@Url.Page("/Articles/ArticleDetail", new { id = Model.item?.Id })"
+               data-title="@Model.item?.Title">
+                <i class="bi bi-share me-1"></i>مشاركة
+            </a>
+            @if (Model.Favorites is null)
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-light border rounded-circle p-2 text-secondary" title="سجّل الدخول لإضافة المقال إلى المفضلة">
+                    <i class="bi bi-heart-fill fs-5"></i>
+                </a>
+            }
+            else
+            {
+                <a href="javascript:void(0)" class="btn btn-light border rounded-circle p-2 text-decoration-none btn-favorite"
+                   onclick="AddFavoriteArticles('@Model.item?.Id', this)"
+                   title="@(isCurrentFav ? "إزالة من المفضلة" : "أضف إلى المفضلة")">
+                    <div class="btn-add-to-favorite d-flex justify-content-center align-items-center">
+                        <i class="bi bi-heart-fill fs-5 @(isCurrentFav ? "text-danger" : "text-secondary")"></i>
+                    </div>
+                </a>
+            }
+        </div>
     </div>
 
-</div>
-<div class="container">
-    <div class="row" id="rowForCardLoop">
+    <hr class="opacity-25 my-3" />
+
+    <div class="row g-4">
         <div class="col-lg-8">
-            <hr />
-            <img class="w-100 mb-5" src="@Model.item.Image" />
+            <img class="w-100 rounded-4 shadow-sm mb-4 object-fit-cover" style="max-height: 440px;" src="@Model.item?.Image" alt="@Model.item?.Title" />
 
-            <p> @Html.Raw(@Model.item.Description)  </p>
+            <div class="bg-white rounded-4 p-4 shadow-sm border article-body" style="line-height: 1.9;">
+                @Html.Raw(Model.item?.Description)
+            </div>
 
-           
-        </div>
-        <div id="rowForCardLoop" class="col-lg-4 justify-content-center py-lg-0 py-4 align-items-center bgcolor">
-             @foreach (var item in Model.Articles)
-          {
-            
-            <div class="row col-lg-12 col-md-10 mt-3 mx-1 bg-white shadow" id="cardLoop">
-                <div class="col-5 g-0">
-                    <img style="height:150px" src="@item.Image" class="sideArticlesImages" />
-
+            @* تعليقات هذه المقالة فقط *@
+            <div class="mt-5">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-pill" style="height: 32px; width: 5px; background-color: var(--brand-600);"></div>
+                    <h4 class="fw-bold mb-0 ms-2">تعليقات القراء (@Model.ArtComments.Count)</h4>
                 </div>
-                <div class="col">
-                    <div class="pt-2">
-                        <p class="text-black-50">رشاقة وتغذية</p>
-                        <p style="font-weight:bold;">  @item.Title</p>
 
+                @if (TempData["CommentSuccess"] is bool ok && ok)
+                {
+                    <div class="alert alert-success text-center py-2">تم إضافة تعليقك بنجاح</div>
+                }
+
+                @foreach (var c in Model.ArtComments)
+                {
+                    <div class="bg-white shadow-sm border rounded-4 p-3 my-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge-brand">@c.commentFor</span>
+                            <small class="text-muted">@c.Date.ToString("yyyy/MM/dd HH:mm")</small>
+                        </div>
+                        <p class="my-2 mb-0 text-dark" style="overflow-wrap:anywhere">@c.Comment</p>
                     </div>
-                    <div class="text-start mb-1">
-                            @{
-                                if (Model.Favorites is null)
-                                {
-                                    <a asp-area="identity" asp-page="/account/login" class="text-decoration-none btn-favorite" title="سجّل الدخول لإضافة المقال إلى المفضلة">
-                                        <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                            <i class="bx bxs-heart h4 m-0 text-dark"></i>
-                                        </div>
-                                    </a>
-                                }
-                                else
-                                {
-                                    List<Favorite> list = Model.Favorites.Where(p => p.ArticleId == item.Id).ToList();
-                                    if (list.Count == 0)
+                }
+
+                @if (Model.ArtComments.Count == 0)
+                {
+                    <p class="text-secondary text-center py-3 bg-white rounded-4 border">لا توجد تعليقات بعد — كن أول من يعلّق</p>
+                }
+
+                @if (Model.CanComment)
+                {
+                    <div class="bg-white shadow-sm border rounded-4 p-4 my-4">
+                        @if (TempData["CommentError"] is string err)
+                        {
+                            <div class="text-danger small mb-2">@err</div>
+                        }
+                        <form method="post" asp-page-handler="AddComment">
+                            <input type="hidden" name="id" value="@Model.item?.Id" />
+                            <textarea name="NewComment" rows="3" class="form-control mb-3" required
+                                      placeholder="اكتب تعليقك هنا..."></textarea>
+                            <button type="submit" class="btn-brand fw-bold rounded-3 px-4 py-2">إرسال التعليق</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center my-4">
+                        <a class="btn-brand rounded-3 fw-bold px-4 py-2 text-decoration-none d-inline-block"
+                           asp-area="Identity" asp-page="/Account/Login">سجّل الدخول للتعليق</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="bgcolor p-3 mb-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-pill" style="height: 28px; width: 5px; background-color: var(--brand-600);"></div>
+                    <h5 class="fw-bold mb-0 ms-2">مقالات ذات صلة</h5>
+                </div>
+
+                @foreach (var item in Model.Articles)
+                {
+                    var isFav = Model.Favorites != null && Model.Favorites.Any(p => p.ArticleId == item.Id);
+                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-3">
+                        <div class="row g-0 align-items-stretch">
+                            <div class="col-4" style="min-height: 110px;">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="d-block h-100">
+                                    <img src="@item.Image" class="sideArticlesImages" alt="@item.Title" />
+                                </a>
+                            </div>
+                            <div class="col p-2 d-flex flex-column justify-content-between">
+                                <div>
+                                    <small class="fw-semibold" style="color: var(--brand-600);">@(item.Category?.Name ?? "رشاقة وتغذية")</small>
+                                    <h6 class="fw-bold small mb-0 mt-1">
+                                        <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                                    </h6>
+                                </div>
+                                <div class="text-end mt-1">
+                                    @if (Model.Favorites is null)
                                     {
-                                        <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                           onclick="AddFavoriteArticles('@item.Id', this)" title="أضف إلى المفضلة">
-                                            <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                                <i class="bx bxs-heart h4 m-0 text-dark"></i>
-                                            </div>
+                                        <a asp-area="Identity" asp-page="/Account/Login" class="text-decoration-none text-secondary" title="سجّل الدخول لإضافة المقال إلى المفضلة">
+                                            <i class="bi bi-heart-fill"></i>
                                         </a>
                                     }
                                     else
                                     {
                                         <a href="javascript:void(0)" class="text-decoration-none btn-favorite"
-                                           onclick="AddFavoriteArticles('@item.Id', this)" title="إزالة من المفضلة">
-                                            <div class="btn-add-to-favorite rounded-circle d-flex justify-content-center align-items-center">
-                                                <i class="bx bxs-heart h4 m-0 text-danger"></i>
+                                           onclick="AddFavoriteArticles('@item.Id', this)"
+                                           title="@(isFav ? "إزالة من المفضلة" : "أضف إلى المفضلة")">
+                                            <div class="btn-add-to-favorite d-inline-flex align-items-center justify-content-center">
+                                                <i class="bi bi-heart-fill @(isFav ? "text-danger" : "text-secondary")"></i>
                                             </div>
                                         </a>
                                     }
-                                }
-                            }
-                    </div>
-                </div>
-
-            </div>
-            }
-
-
-
-            <div class="d-flex mt-4">
-                <div class=" m-1"
-                     style="height: 35px; width: 8px; background-color: var(--primary-soft)"></div>
-                <p class="col-auto fw-bold mt-1" style="font-size:20px;">تمارين رياضية</p>
-                <div class="mt-4 mx-4 col"
-                     style="height: 2px; width: 25%; background-color: var(--primary-soft)"></div>
-            </div>
-           
-               @foreach (var item in Model.Exercises)
-          {
-            
-
-            <div class="row mt-3 mx-1 bg-white shadow" id="cardLoop2">
-                <div class="col-5 g-0 position-relative">
-                    <img src="@item.Image" class="sideArticlesImages" />
-                    <img width="40"
-                         class="position-absolute"
-                         style="bottom: 20px; right: 20px; object-fit: cover;"
-                         src=".//images/Articles/ic_play_circle_outline_24px.png"
-                         alt=""
-                         srcset="" />
-                </div>
-                <div class="col">
-                    <div class="pt-2">
-                        <p class=" Exercises_duration_Color fw-bold">
-                            دقيقة اليوم[Time]--  أسابيع @item.Duration  برنامج
-                        </p>
-                        <p style="font-weight:bold;">       @item.Title</p>
-
-                    </div>
-                    <div class="d-flex justify-content-between my-2">
-                        <div>
-                            <h4 class="d-inline-block fw-bold text-danger align-middle">
-                                $ @item.Price
-                            </h4>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <button class="btn_Exercises_duration col-auto text-white rounded-3 fw-bold d-inline-block border-0 py-1 px-3 justify-content-between">
-                                ابدا الان
+                    </div>
+                }
 
-                                <img width="22" height="18" src="/images/Articles/cart-3-svgrepo-com.png" />
-
-                            </button>
-                        </div>
-
+                @if (Model.Exercises.Count > 0)
+                {
+                    <div class="d-flex align-items-center mt-4 mb-3">
+                        <div class="rounded-pill" style="height: 28px; width: 5px; background-color: var(--brand-600);"></div>
+                        <h5 class="fw-bold mb-0 ms-2">تمارين رياضية</h5>
                     </div>
 
-                </div>
-
-            </div>
-
-            }
-
-        @* الكمنتات - مقالة محدّدة فقط *@
-        <div class="col-lg-8 mt-5">
-            <div class="d-flex mt-4">
-                <div class="m-1" style="height: 35px; width: 8px; background-color: var(--primary-soft)"></div>
-
-                <p class="col-auto fw-bold mt-1" style="font-size: 20px;">تعليقات القراء (@Model.ArtComments.Count)</p>
-            </div>
-
-            @if (TempData["CommentSuccess"] is bool ok && ok)
-            {
-                <div class="alert alert-success text-center py-2">تم إضافة تعليقك بنجاح ✅</div>
-            }
-
-            @foreach (var c in Model.ArtComments)
-            {
-                <div class="bg-white shadow-sm rounded-3 p-3 my-3">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <strong style="font-size:14px">@c.commentFor</strong>
-                        <small class="text-black-50">@c.Date.ToString("yyyy/MM/dd HH:mm")</small>
-                    </div>
-                    <p class="my-2" style="overflow-wrap:anywhere">@c.Comment</p>
-                </div>
-            }
-            @if (Model.ArtComments.Count == 0)
-            {
-                <p class="text-secondary text-center my-3">لا توجد تعليقات بعد — كن أول من يعلّق 💬</p>
-            }
-
-            @if (Model.CanComment)
-            {
-                <div class="bg-white shadow-sm rounded-3 p-4 my-4">
-                    @if (TempData["CommentError"] is string err)
+                    @foreach (var ex in Model.Exercises)
                     {
-                        <div class="text-danger small mb-2">@err</div>
+                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-3">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-5 position-relative" style="min-height: 115px;">
+                                    <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@ex.Id" class="d-block h-100">
+                                        <img src="@ex.Image" class="sideArticlesImages" alt="@ex.Title" />
+                                    </a>
+                                    <img width="32" class="position-absolute"
+                                         style="bottom: 8px; right: 8px; pointer-events: none;"
+                                         src="~/images/Articles/ic_play_circle_outline_24px.png"
+                                         alt="" />
+                                </div>
+                                <div class="col p-2 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <small class="fw-bold" style="color: var(--brand-600);">@ex.Duration دقيقة/اليوم</small>
+                                        <h6 class="fw-bold small mb-0 mt-1">
+                                            <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@ex.Id" class="text-decoration-none text-dark">@ex.Title</a>
+                                        </h6>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="fw-bold tnums" style="color: var(--brand-700);">$@(ex.Price ?? 0)</span>
+                                        <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@ex.Id"
+                                           class="btn-brand btn-sm fw-bold rounded-3 px-3 py-1 text-decoration-none">
+                                            ابدأ الآن
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     }
-                    <form method="post" asp-page-handler="AddComment">
-                        <input type="hidden" name="id" value="@Model.item.Id" />
-                        <textarea name="NewComment" rows="3" class="form-control mb-2" required
-                                  placeholder="اكتب تعليقك هنا..."></textarea>
-                        <button type="submit" class="btn text-white fw-bold rounded-3 px-4"
-                                style="background-color: #C272F1">إرسال</button>
-                    </form>
-                </div>
-            }
-            else
-            {
-                <div class="text-center my-4">
-                    <a class="btn text-white rounded-3 fw-bold px-4" style="background-color:#C272F1"
-                       asp-area="Identity" asp-page="/Account/Login">سجّل الدخول للتعليق</a>
-                </div>
-            }
-        </div>
-
-        <script src="js/bootstrap.bundle.min.js"></script>
-       @* <script>
-            function repeatCard() {
-                let rowForCardLoop = document.getElementById("rowForCardLoop");
-                let cardLoop = document.getElementById("cardLoop");
-                for (let i = 0; i <= 2; i++) {
-                    let array = [];
-                    let newCard = cardLoop.cloneNode(true);
-                    cardLoop.after(newCard);
-                    array.push(newCard);
                 }
-            }
-            repeatCard()
-            console.log(cardLoop);
-            console.log(rowForCardLoop);
-        </script>
-        <script>
-            function repeatCard() {
-                let rowForCardLoop = document.getElementById("rowForCardLoop");
-                let cardLoop = document.getElementById("cardLoop2");
-                for (let i = 0; i <= 1; i++) {
-                    let array = [];
-                    let newCard = cardLoop.cloneNode(true);
-                    cardLoop.after(newCard);
-                    array.push(newCard);
-                }
-            }
-            repeatCard()
-            console.log(cardLoop);
-            console.log(rowForCardLoop);
-        </script>*@
+            </div>
+        </aside>
     </div>
 </div>
 
-@section Scripts{
+@section Scripts {
+    <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
     <script src="~/jsapi/Articles/ArticlesModel.js" asp-append-version="true"></script>
-        <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-        <script>
-            function ShowNotLoginAlert() {
-                Swal.fire({
-                    title: "انتظر ملاحظة!",
-                    text: "يجب تسجيل الدخول لاضافة المفضلة",
-                    icon: "warning",
-                    confirmButtonColor: "#3085d6",
-                }).then((result) => {
-                    window.location = "/Identity/Account/Login";
-                });
-            }
-        </script>
+    <script>
+        function ShowNotLoginAlert() {
+            LiaqatiCatalog.showNotLoginAlert("يجب تسجيل الدخول لإضافة المقال إلى المفضلة");
+        }
+    </script>
 }
 

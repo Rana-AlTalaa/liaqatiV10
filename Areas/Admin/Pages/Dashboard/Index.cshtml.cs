@@ -103,18 +103,6 @@ namespace liaqatiV10.Areas.Admin.Pages.Dashboard
                     .Where(od => od.Order != null && od.Order.OrderDate.HasValue && od.Order.OrderDate.Value.Date == today)
                     .SumAsync(od => od.Price * od.Quantity);
 
-                LastestOrders = new LastOrdersViewModel
-                {
-                    Orders = await myDetails
-                        .Where(od => od.Order != null)
-                        .Select(od => od.Order!)
-                        .Distinct()
-                        .OrderByDescending(order => order.OrderDate).Take(5).ToListAsync(),
-                    NumderOfOrdersToday = await myDetails
-                        .Where(od => od.Order != null && od.Order.OrderDate.HasValue && od.Order.OrderDate.Value.Date == today)
-                        .Select(od => od.OrderId).Where(x => x != null).Distinct().CountAsync()
-                };
-
                 // ===== استشارات المدرب: طابور بانتظار الرد + ردوده =====
                 var pendingConsultations = _dbContext.TblConsultation.AsNoTracking()
                     .Where(c => c.Replyconsultations == null || !c.Replyconsultations.Any());

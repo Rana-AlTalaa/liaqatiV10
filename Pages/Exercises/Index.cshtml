@@ -8,80 +8,34 @@
     <link href="~/lib/boxicons/css/boxicons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
-    <style>
-        body {
-            background-color: #F7F7F7;
-        }
-
-        .btn_Exercises_duration {
-            background-color: var(--primary-soft);
-        }
-
-        .Exercises_duration_Color {
-            color: #d8d3f9;
-        }
-
-        .pointer {
-            cursor: pointer;
-        }
-
-        hr {
-            color: #d3d3d3;
-        }
-
-        #divFilter .filter::-webkit-scrollbar {
-            width: 10px;
-            background-color: #00000010;
-            border-radius: 10px;
-        }
-
-        #divFilter .filter::-webkit-scrollbar-thumb {
-            width: 10px;
-            background-color: #00000050;
-            border-radius: 10px;
-        }
-    </style>
+    <link href="~/user/css/Products.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/user/css/filter.css" rel="stylesheet" asp-append-version="true" />
-
 }
 <div>
-    <div class="position-relative w-100  overflow-hidden" style=" height: 70vh;background-image: linear-gradient(#00000060, #00000060),url(/images/Exercise/strong-man-training-gym.png)">
-
-        <div class="h-100">
-            <div class="container-fluid h-100 p-0 position-absolute start-0 top-0 ">
-                <div class="container-xl h-100  d-flex flex-column justify-content-center align-items-center " style="padding-top:120px !important">
-                    <div class="w-100">
-                        <h1 class="text-white text-center py-3 fw-bold">
-                            التمارين الرياضية
-                        </h1>
-                        <form id="formSearch" class="p-0 g-0 row col-lg-10 mx-auto form-search justify-content-center">
-                            <div class="col-12 my-2 my-lg-0 col-lg-6">
-                                <input type="text" id="searchTearm" class="form-control search rounded-0" placeholder="ابحث" style="height: 3rem" />
-                            </div>
-                            <div class="col-12 my-lg-0 col-lg-2">
-                                <input placeholder="بحث" type="submit" value="بحث" class="form-control text-center rounded-0" style="background-color: #cebfe9; height: 3rem;" />
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <partial name="_CatalogHero" model='new CatalogHeroVM {
+        Eyebrow = "مكتبة التمارين المصوّرة",
+        Title = "التمارين الرياضية",
+        Subtitle = "تمارين موثّقة بالفيديو لكل العضلات والمستويات مع توضيح المدة وحرق السعرات.",
+        BackgroundImage = "/images/Exercise/strong-man-training-gym.png",
+        SearchPlaceholder = "ابحث عن تمرين..."
+    }' />
     <div class="container-fluid p-0">
 
         <form id="form1" class="p-0">
-            <div class="container-fluid bg-white p-0 m-0 ">
-                <p class="fs-6 p-3">
-                    الرئيسية
-                    <img src="/images/Exercise/ic_expand_more_24px.png" />
-                    خدماتنا
-                    <img src="/images/Exercise/ic_expand_more_24px.png" />
-                    تمارين رياضية
-                </p>
-                <div class="container-fluid p-0 border">
-                    <div class="container-xl p-0 d-flex justify-content-between">
-                        <button title="toggle" type="button" class="btn bg-white main-color border rounded-0 p-3 px-3 d-flex justify-content-center align-items-center" id="btnToggleFilter">
-                            <i class="bx bx-filter h5 m-0 me-2"></i>
+            <div class="container-fluid bg-white p-0 m-0 pt-2">
+                <div class="container-xl px-3">
+                    <p class="fs-6 py-2 mb-1 text-secondary">
+                        الرئيسية
+                        <img src="/images/Exercise/ic_expand_more_24px.png" />
+                        خدماتنا
+                        <img src="/images/Exercise/ic_expand_more_24px.png" />
+                        <span class="fw-bold" style="color: var(--brand-700, #7E2FA5);">تمارين رياضية</span>
+                    </p>
+                </div>
+                <div class="filter-toolbar py-2">
+                    <div class="container-xl px-3 d-flex justify-content-between align-items-center">
+                        <button title="تصفية النتائج" type="button" class="btn-filter-toggle" id="btnToggleFilter">
+                            <i class="bx bx-filter h5 m-0"></i>
                             تصفية
                         </button>
 
@@ -98,7 +52,7 @@
                     <div class="filter d-none">
                         <div class="filter-mobile-head d-lg-none d-flex p-3 justify-content-between align-items-center border-bottom">
                             <h5 class="">تصفية</h5>
-                            <button class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
+                            <button type="button" onclick="ShowAll()" class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
                             <span class="filter-close p-2">
                                 <i class="bi bi-x-lg h5"></i>
                             </span>
@@ -233,9 +187,9 @@
                                         <div class="filter-level d-none d-lg-block">
                                             <span class="text-secondary mb-1 small">دقائق</span>
                                             <div class="d-flex gap-2 justify-content-center align-items-center">
-                                                <input class="col form-control me-1" id="Minduration" type="number" onkeyup="mindurFun()" placeholder="Min">
+                                                <input class="col form-control me-1" id="Minduration" type="number" onkeyup="MinDurationChange()" placeholder="Min">
                                                 <span>-</span>
-                                                <input class="col form-control" id="Maxduration" type="number" onkeyup="maxdurFun()" placeholder="Max">
+                                                <input class="col form-control" id="Maxduration" type="number" onkeyup="MaxDurationChange()" placeholder="Max">
                                             </div>
                                         </div>
                                     </div>
@@ -253,9 +207,9 @@
                                                 السعرات الحرارية
                                             </span>
                                             <div class="d-flex gap-2 justify-content-center align-items-center">
-                                                <input class="col form-control me-1" id="MinCalorieBurn" type="number" placeholder="Min">
+                                                <input class="col form-control me-1" id="MinCalorieBurn" type="number" onkeyup="MinCalorieBurnChange()" placeholder="Min">
                                                 <span>-</span>
-                                                <input class="col form-control" id="MaxCalorieBurn" type="number" placeholder="Max">
+                                                <input class="col form-control" id="MaxCalorieBurn" type="number" onkeyup="MaxCalorieBurnChange()" placeholder="Max">
                                             </div>
                                         </div>
                                     </div>

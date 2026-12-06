@@ -1,16 +1,16 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this File to you under the MIT license.
-#nullable disable
+﻿#nullable disable
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
-using System.Text.Encodings.Web;
 
 namespace liaqatiV10.Areas.Identity.Pages.Account
 {
     [AllowAnonymous]
+    // 6 طلبات في كل 5 دقائق لكل IP — يمنع إغراق البريد
+    [EnableRateLimiting("auth-sensitive")]
     public class ResendEmailConfirmationModel : PageModel
     {
         private readonly UserManager<User> _userManager;
@@ -30,8 +30,9 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "البريد الإلكتروني مطلوب")]
+            [EmailAddress(ErrorMessage = "أدخل بريداً إلكترونياً صحيحاً")]
+            [Display(Name = "البريد الإلكتروني")]
             public string Email { get; set; }
         }
 
@@ -47,9 +48,11 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
             }
 
             var user = await _userManager.FindByEmailAsync(Input.Email);
+
             // رسالة موحّدة سواء وُجد المستخدم أم لا (منع حصر الحسابات)
-            StatusMessage = "تم إرسال رسالة التحقق، يرجى مراجعة بريدك الإلكتروني.";
-            if (user == null)
+            StatusMessage = "إن كان البريد مسجّلاً وغير مؤكد فستصلك رسالة التأكيد خلال دقائق.";
+
+            if (user == null || await _userManager.IsEmailConfirmedAsync(user))
             {
                 return Page();
             }
@@ -57,15 +60,13 @@ namespace liaqatiV10.Areas.Identity.Pages.Account
             var userId = await _userManager.GetUserIdAsync(user);
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var callbackUrl = Url.Page(
-                "/Account/ConfirmEmail",
-                pageHandler: null,
-                values: new { area = "Identity", userId = userId, code = code },
-                protocol: Request.Scheme);
-            await _emailSender.SendEmailAsync(
-                Input.Email,
-                "Confirm your email",
-                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+            var callbackUrl = Url.Page("/Account/ConfirmEmail", pageHandler: null,
+                values: new { area = "Identity", userId, code }, protocol: Request.Scheme);
+
+            await _emailSender.SendEmailAsync(Input.Email, "تأكيد بريدك الإلكتروني — لياقتي",
+                EmailContent.Build("تأكيد البريد الإلكتروني",
+                    "اضغط على الزر أدناه لتأكيد بريدك الإلكتروني وتفعيل حسابك في لياقتي.",
+                    "تأكيد البريد الإلكتروني", callbackUrl!));
 
             return Page();
         }

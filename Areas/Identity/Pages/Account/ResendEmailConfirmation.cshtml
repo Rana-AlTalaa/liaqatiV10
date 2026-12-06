@@ -1,30 +1,40 @@
 @page
 @model ResendEmailConfirmationModel
 @{
-    ViewData["Title"] = "إعادة إرسال تأكيد البريد الإلكتروني";
+    Layout = "_LayoutAccounts";
+    ViewData["LinkName"] = "تأكيد البريد الإلكتروني";
 }
 
-<h1>@ViewData["Title"]</h1>
-<h2>أدخل بريدك الإلكتروني.</h2>
-<hr />
-@if (!string.IsNullOrEmpty(Model.StatusMessage))
-{
-    <div class="alert alert-info" role="alert">@Model.StatusMessage</div>
-}
-<div class="row">
-    <div class="col-md-4">
-        <form method="post">
-            <div asp-validation-summary="All" class="text-danger"></div>
-            <div class="form-floating">
-                <input asp-for="Input.Email" class="form-control" aria-required="true" />
-                <label asp-for="Input.Email" class="form-label">البريد الإلكتروني</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">إعادة الإرسال</button>
-        </form>
-    </div>
+<div class="auth-head">
+    <div class="auth-icon-badge"><i class="bi bi-envelope-arrow-up"></i></div>
+    <h1 class="auth-title">تأكيد البريد الإلكتروني</h1>
+    <p class="auth-subtitle">أدخل بريدك الإلكتروني وسنرسل لك رابط تأكيد جديداً.</p>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="auth-note auth-note--success">
+        <i class="bi bi-check2-circle"></i>
+        <span>@Model.StatusMessage</span>
+    </div>
 }
+
+<form method="post" class="auth-form">
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="Input.Email">البريد الإلكتروني</label>
+        <div class="auth-control">
+            <span class="auth-control__icon"><i class="bi bi-envelope"></i></span>
+            <input class="form-control" asp-for="Input.Email" type="email" dir="ltr"
+                   placeholder="name@example.com" autocomplete="email" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="Input.Email"></span>
+    </div>
+
+    <button type="submit" class="auth-submit">إعادة إرسال الرابط</button>
+</form>
+
+<p class="auth-footer">
+    <a class="auth-link" asp-page="/Account/Login">العودة لتسجيل الدخول</a>
+</p>

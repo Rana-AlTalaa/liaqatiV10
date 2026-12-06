@@ -1,8 +1,8 @@
 ﻿@page
 @model liaqatiV10.Pages.MealPlan.CreateModel
 @{
-    ViewData["Title"] = "إضافة إنجاز";
-    ViewData["LinkName"] = "Categories";
+    ViewData["Title"] = "إضافة نظام غذائي";
+    ViewData["LinkName"] = "MealPlan";
 }
 <div class="container-fluid">
     <div class="row">
@@ -100,14 +100,14 @@
 
                                 </div>
                             </div>
-                            <div class="col-12 col-md-6">
+                            <div class="col-sm-4">
                                 <div class="mb-3">
                                     <label class="d-block" asp-for="MealPlan.Length"></label>
-                                    <select style="height:35px;" class="col-12 border border-light rounded-3" id="selectLength" asp-for="MealPlan.Length">
-                                        <option value="-1">ادخل عدد اسابيع النظام الرياضي</option>
+                                    <select class="form-select" id="selectLength" asp-for="MealPlan.Length">
+                                        <option value="-1">اختر عدد أسابيع النظام الغذائي</option>
                                         <option value="1">اسبوع</option>
                                         <option value="2">اسبوعين</option>
-                                        <option value="4">  اربعة اسابيع</option>
+                                        <option value="4">أربعة اسابيع</option>
                                     </select>
                                     <span class="text-danger" asp-validation-for="MealPlan.Length"></span>
 
@@ -116,8 +116,8 @@
                             <div class="col-sm-4">
                                 <div class="mb-3">
                                     <label asp-for="MealPlan.Services!.Category!.Name"></label>
-                                    <select style="height:35px;" class="col-12 border border-light rounded-3" asp-for="MealPlan.Services!.CategoryId" asp-items="Model.CatogeryName">
-                                        <option value="-1"> ادخل اسم الصنف الخاص بالنظام الرياضي</option>
+                                    <select class="form-select" asp-for="MealPlan.Services!.CategoryId" asp-items="Model.CatogeryName">
+                                        <option value="-1">اختر الصنف الخاص بالنظام الغذائي</option>
 
                                     </select>
 
@@ -125,12 +125,10 @@
                             </div>
                         </div>
 
-                        <div class="row justify-content-end ">
-                            <div class="col-sm-4 justify-content-end d-flex">
-                                <div class="mb-3">
-                                    <button class="btn-primary btn  mx-auto col-auto" type="submit"> حقظ التعديلات <i class="bi bi-plus-square-dotted"></i> </button>
-                                    <a class="btn-danger btn  mx-auto col-auto" asp-page="./Index"> الغاء <i class="bi bi-arrow-90deg-down"></i></a>
-                                </div>
+                        <div class="row justify-content-end">
+                            <div class="col-12 d-flex justify-content-end gap-2 mb-3">
+                                <button class="btn-primary btn" type="submit">حفظ النظام الغذائي <i class="bi bi-plus-square-dotted"></i></button>
+                                <a class="btn-danger btn" asp-page="./Index">إلغاء <i class="bi bi-arrow-90deg-down"></i></a>
                             </div>
                         </div>
 
@@ -189,10 +187,6 @@
                             </tr>
 
                         }
-                        }
-
-
-
 
                     </tbody>
                 </table>
@@ -267,7 +261,7 @@
 
                         <div class="col-auto py-4">
                             <form id="formHealthySystem" method="post" asp-page="Create" asp-page-handler="AddSystem">
-                                <input name="Id" value="@Model.MealPlan.Id" id="MealIdSystem" name="id" asp-for="MealPlan.Id" hidden />
+                                <input value="@Model.MealPlan.Id" id="MealIdSystem" name="id" hidden />
 
                                 <a id="BtnAddHealthyRecipe"
                                    class="text-nowrap bg-white fw-medium btn btn-outline-primary">
@@ -338,10 +332,8 @@
 
 
 
-    <script src="~/jsapi/healthyapi.js"></script>
-    <script src="~/javascript/healthycrud.js"></script>
-    <script src="~/jsapi/mealhealthy.js"></script>
+    <script src="~/jsapi/healthyapi.js" asp-append-version="true"></script>
+    <script src="~/jsapi/mealhealthy.js" asp-append-version="true"></script>
 
     <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-    <script src="~/javascript/richtexteditor.js" asp-append-version="true"></script>
 }

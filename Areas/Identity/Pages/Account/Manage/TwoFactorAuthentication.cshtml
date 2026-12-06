@@ -1,0 +1,152 @@
+@page
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "التحقق بخطوتين";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<h2>التحقق بخطوتين</h2>
+<p class="manage-hint">طبقة حماية إضافية: بعد كلمة المرور يطلب النظام رمزاً من تطبيق المصادقة على هاتفك.</p>
+
+<div class="manage-readonly">
+    <span>حالة التحقق بخطوتين</span>
+    @if (Model.Is2faEnabled)
+    {
+        <strong class="manage-badge manage-badge--ok"><i class="bi bi-shield-check"></i> مفعّل</strong>
+    }
+    else
+    {
+        <strong class="manage-badge manage-badge--warn"><i class="bi bi-shield-exclamation"></i> غير مفعّل</strong>
+    }
+</div>
+
+<div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+@if (Model.RecoveryCodes != null && Model.RecoveryCodes.Length > 0)
+{
+    <div class="manage-danger manage-danger--info">
+        <h3 class="manage-subtitle manage-subtitle--plain">رموز الاسترداد</h3>
+        <p class="manage-hint">
+            احفظ هذه الرموز في مكان آمن. كل رمز يُستخدم مرة واحدة إذا فقدت هاتفك، ولن تظهر مرة أخرى.
+        </p>
+        <div class="manage-codes">
+            @foreach (var code in Model.RecoveryCodes)
+            {
+                <code class="manage-code" dir="ltr">@code</code>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Is2faEnabled)
+{
+    <p class="manage-hint mt-3">
+        رموز الاسترداد المتبقية:
+        <strong>@Model.RecoveryCodesLeft</strong>
+    </p>
+
+    <div class="manage-actions">
+        <form method="post" asp-page-handler="GenerateRecoveryCodes">
+            <button type="submit" class="btn-brand-outline">
+                <i class="bi bi-arrow-repeat"></i>
+                توليد رموز استرداد جديدة
+            </button>
+        </form>
+    </div>
+
+    <h3 class="manage-subtitle">تعطيل التحقق بخطوتين</h3>
+    <form method="post" asp-page-handler="Disable2fa" class="manage-confirm"
+          onsubmit="return confirm('تعطيل التحقق بخطوتين يقلل حماية حسابك. هل تريد المتابعة؟');">
+        <div class="auth-field">
+            <label class="auth-label" for="DisablePassword">كلمة المرور الحالية</label>
+            <div class="auth-control">
+                <span class="auth-control__icon"><i class="bi bi-lock"></i></span>
+                <input class="form-control" id="DisablePassword" name="Input.Password" type="password"
+                       autocomplete="current-password" placeholder="مطلوبة لتأكيد التعطيل" />
+            </div>
+        </div>
+        <button type="submit" class="btn-brand-outline">
+            <i class="bi bi-shield-slash"></i>
+            تعطيل التحقق بخطوتين
+        </button>
+    </form>
+
+    <h3 class="manage-subtitle">فقدت هاتفك؟</h3>
+    <p class="manage-hint">
+        إذا لم يعد لديك وصول لتطبيق المصادقة استخدم أحد رموز الاسترداد في صفحة الدخول،
+        أو أعد تعيين المفتاح لتسجيل التطبيق من جديد.
+    </p>
+    <form method="post" asp-page-handler="ResetAuthenticator" class="manage-confirm"
+          onsubmit="return confirm('سيُوقف التحقق بخطوتين ويلزمك تسجيل التطبيق من جديد. هل تريد المتابعة؟');">
+        <div class="auth-field">
+            <label class="auth-label" for="ResetPassword">كلمة المرور الحالية</label>
+            <div class="auth-control">
+                <span class="auth-control__icon"><i class="bi bi-lock"></i></span>
+                <input class="form-control" id="ResetPassword" name="Input.Password" type="password"
+                       autocomplete="current-password" placeholder="مطلوبة لتأكيد إعادة التعيين" />
+            </div>
+        </div>
+        <button type="submit" class="btn-brand-outline">
+            <i class="bi bi-qr-code"></i>
+            إعادة تعيين مفتاح المصادقة
+        </button>
+    </form>
+}
+else
+{
+    <h3 class="manage-subtitle">1. امسح رمز QR بتطبيق المصادقة</h3>
+    <p class="manage-hint">
+        استخدم Google Authenticator أو Microsoft Authenticator أو أي تطبيق TOTP.
+    </p>
+
+    <div class="manage-qr">
+        <div id="qrCode"></div>
+        <p class="manage-qr__fallback" id="qrFallback" hidden>
+            تعذّر عرض رمز QR، استخدم المفتاح أدناه.
+        </p>
+    </div>
+
+    <p class="manage-hint mt-3 mb-1">أو أدخل هذا المفتاح يدوياً في التطبيق:</p>
+    <div class="manage-key" dir="ltr">@Model.SharedKey</div>
+
+    <h3 class="manage-subtitle">2. أدخل الرمز المكوّن من 6 أرقام</h3>
+    <form method="post" asp-page-handler="EnableAuthenticator" class="auth-form">
+        <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+        <div class="auth-field">
+            <label class="auth-label" asp-for="Input.Code">رمز التحقق</label>
+            <div class="auth-control">
+                <span class="auth-control__icon"><i class="bi bi-shield-lock"></i></span>
+                <input class="form-control" asp-for="Input.Code" type="text" dir="ltr"
+                       inputmode="numeric" autocomplete="one-time-code" maxlength="9"
+                       placeholder="123456" aria-required="true" />
+            </div>
+            <span class="auth-error" asp-validation-for="Input.Code"></span>
+        </div>
+
+        <div class="manage-actions">
+            <button type="submit" class="btn-brand">
+                <i class="bi bi-check2-circle"></i>
+                تحقق وتفعيل
+            </button>
+        </div>
+    </form>
+}
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+    (function () {
+        var host = document.getElementById('qrCode');
+        if (!host || !window.QRCode) {
+            var fallback = document.getElementById('qrFallback');
+            if (fallback) { fallback.hidden = false; }
+            return;
+        }
+        new QRCode(host, {
+            text: @Html.Raw(Json.Serialize(Model.AuthenticatorUri)),
+            width: 180,
+            height: 180,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    })();
+</script>

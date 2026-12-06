@@ -3,30 +3,74 @@ using AspNetCoreHero.ToastNotification.Extensions;
 using Microsoft.AspNetCore.ResponseCompression;
 using System.IO.Compression;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Services to the container.
-//builder.Services.AddSingleton<Service>();
-
-
 var connectionString = builder.Configuration.GetConnectionString("DefaultConntection");
 builder.Services.AddDbContext<LiaqatiDBContext>(options =>
     options.UseSqlServer(connectionString));
-EmailSettings emailSetting = builder.Configuration.GetSection(nameof(EmailSettings)).Get<EmailSettings>();
+EmailSettings emailSetting = builder.Configuration.GetSection(nameof(EmailSettings)).Get<EmailSettings>() ?? new EmailSettings();
 builder.Services.AddSingleton(emailSetting);
 builder.Services.AddScoped<MyEmailService>();
+
+// كاش الذاكرة: يُستخدم لمنع إعادة استخدام رمز 2FA نفسه (منع replay)
+builder.Services.AddMemoryCache();
+
+// سجل التدقيق الأمني لأحداث المصادقة (يحتاج HttpContext لمعرفة IP والمتصفح)
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<SecurityAuditService>();
 
 builder.Services.AddControllers().AddJsonOptions(op =>
 {
     op.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
-builder.Services.AddRazorPages();
+var razorPagesBuilder = builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeAreaFolder("Admin", "/", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Users", Database.AdminPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Categories", Database.AdminPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Orders", Database.AdminPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Contacts", Database.AdminPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Achievements", Database.AdminPolicy);
+
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Dashboard", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Sales", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/SportPrograms", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/MealPlan", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/HealthyReicpe", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Articles", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Products", Database.ManagerPolicy);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Consultations", Database.ManagerPolicy);
+
+    options.Conventions.AllowAnonymousToFolder("/Articles");
+    options.Conventions.AllowAnonymousToFolder("/orders");
+    options.Conventions.AllowAnonymousToFolder("/ContactUs");
+    options.Conventions.AllowAnonymousToFolder("/Consultations");
+    options.Conventions.AllowAnonymousToFolder("/Exercises");
+    options.Conventions.AllowAnonymousToFolder("/Experts");
+    options.Conventions.AllowAnonymousToFolder("/HealthyRecipes");
+    options.Conventions.AllowAnonymousToFolder("/Home");
+    options.Conventions.AllowAnonymousToFolder("/Errors");
+    options.Conventions.AllowAnonymousToFolder("/MealPlan");
+    options.Conventions.AllowAnonymousToFolder("/Products");
+    options.Conventions.AllowAnonymousToFolder("/SportProgram");
+    options.Conventions.AllowAnonymousToFolder("/AboutUs");
+    // الصفحة الرئيسية الموحدة: /Home/Index يخدَم أيضاً على المسار /
+    options.Conventions.AddPageRoute("/Home/Index", "/");
+    // إدارة الحساب تتطلب تسجيل الدخول. لا نضع AllowAnonymous على مجلد /Account كله
+    // لأن AllowAnonymous يلغي Authorize على المجلد الفرعي فتُفتح صفحات Manage للزائر.
+    // صفحات الدخول/التسجيل/الاستعادة عامة أصلاً (لا يوجد FallbackPolicy) ولها [AllowAnonymous].
+    options.Conventions.AuthorizeAreaFolder("Identity", "/Account/Manage");
+    options.Conventions.AddAreaPageRoute("Identity", "/Account/Manage/Index", "/Identity/Account/Manage");
+});
 
 // ترجمة Razor وقت التشغيل في التطوير فقط — تُبطئ الاستجابة في الإنتاج
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddRazorPages().AddRazorRuntimeCompilation();
+    razorPagesBuilder.AddRazorRuntimeCompilation();
 }
 
 // ضغط الاستجابات (Brotli ثم Gzip) — يصغّر HTML/CSS/JS/JSON بشكل كبير
@@ -40,9 +84,15 @@ builder.Services.AddResponseCompression(options =>
 builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 
-//builder.Services.AddDbContext<LiaqatiDBContext>(options => options.UseLazyLoadingProxies().UseInMemoryDatabase("LiaqatiDB"));
-
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+// HSTS: يُلزم المتصفح باستخدام HTTPS لمدة سنة، ويُطبَّق فعلياً خارج بيئة التطوير فقط
+builder.Services.AddHsts(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+    options.Preload = true;
+});
 
 builder.Services.AddIdentity<User, IdentityRole>().AddEntityFrameworkStores<LiaqatiDBContext>().AddDefaultTokenProviders();
 builder.Services.Configure<IdentityOptions>((options =>
@@ -53,11 +103,13 @@ builder.Services.Configure<IdentityOptions>((options =>
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
     //Password options
-    options.Password.RequireDigit = false;
-    options.Password.RequireLowercase = false;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequiredLength = 6;
+    // سياسة كلمة مرور أقوى: 10 أحرف على الأقل مع حروف كبيرة وصغيرة ورقم ورمز خاص
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequiredLength = 10;
+    options.Password.RequiredUniqueChars = 4;
     //singIn options
     options.SignIn.RequireConfirmedAccount = false;
     options.SignIn.RequireConfirmedEmail = false;
@@ -78,69 +130,43 @@ builder.Services.ConfigureApplicationCookie(options =>
     // توجيه غير المُصادقين لصفحة تسجيل الدخول لا صفحة خطأ
     options.LoginPath = "/Identity/Account/Login";
     options.SlidingExpiration = true;
+    // استجابات الـ API تعيد 401/403 مباشرة بدل التحويل لصفحة HTML
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    // في الإنتاج: كوكي المصادقة على HTTPS حصراً (لا نفعّله في التطوير حتى لا تتعطل المعاينة على HTTP)
+    if (!builder.Environment.IsDevelopment())
+    {
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+    }
 });
 
-
-
-
-/*Task.Factory.StartNew(() =>
+// أمان: إعادة التحقق من SecurityStamp كل 5 دقائق، فتُلغى جلسات الأجهزة الأخرى بعد تعطيل الحساب أو تغيير كلمة المرور
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
-    System.Threading.Thread.Sleep(Interval);
-    TheMethod();
-})*/
-
-//            context.User.HasClaim(ClaimTypes.Name, "Omar@gtc.edu.ps") ||
-
-
-builder.Services.AddRazorPages(options =>
-{
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Users", "AdminPolicy");
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Categories", Database.AdminPolicy);
-
-
-
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Dashboard", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Sales", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/SportPrograms", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/MealPlan", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/HealthyReicpe", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Articles", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Products", Database.ManagerPolicy);
-    options.Conventions.AuthorizeAreaFolder("Admin", "/Consultations", Database.ManagerPolicy);
-    //options.Conventions.AuthorizeAreaFolder("Admin", "/SportPrograms", Database.AdminPolicy);
-    //options.Conventions.AuthorizeFolder("/Products", "EditorPolicy");
-    //options.Conventions.AuthorizeFolder("/Products", "PerventDisabled");
-    //options.Conventions.AuthorizeFolder("/Categories", "EditorPolicy");
-    //options.Conventions.AuthorizeFolder("/Categories", "PerventDisabled");
-    //options.Conventions.AllowAnonymousToPage("/Products/Index");
-    options.Conventions.AllowAnonymousToFolder("/Articles");
-    options.Conventions.AllowAnonymousToFolder("/orders");
-    options.Conventions.AllowAnonymousToFolder("/ContactUs");
-    options.Conventions.AllowAnonymousToFolder("/Consultations");
-    options.Conventions.AllowAnonymousToFolder("/Exercises");
-    options.Conventions.AllowAnonymousToFolder("/Experts");
-    options.Conventions.AllowAnonymousToFolder("/HealthyRecipes");
-    options.Conventions.AllowAnonymousToFolder("/Home");
-    options.Conventions.AllowAnonymousToFolder("/Errors");
-    options.Conventions.AllowAnonymousToFolder("/MealPlan");
-    options.Conventions.AllowAnonymousToFolder("/Products");
-    options.Conventions.AllowAnonymousToFolder("/SportProgram");
-    options.Conventions.AllowAnonymousToFolder("/AboutUs");
-    // الصفحة الرئيسية الموحدة: /Home/Index يخدَم أيضاً على المسار /
-    options.Conventions.AddPageRoute("/Home/Index", "/");
-    // المسار يجب أن يكون مجلدًا لا صفحة
-    options.Conventions.AuthorizeAreaFolder("Identity", "/Account/Manage");
-    options.Conventions.AllowAnonymousToAreaFolder("Identity", "/Account");
-
-}
-);
+    options.ValidationInterval = TimeSpan.FromMinutes(5);
+});
 builder.Services.AddAuthorization(options =>
 {
 
-    options.AddPolicy("AdminPolicy",
-        policy => policy.RequireAssertion(
-            context => context.User.HasClaim(Database.Admin, "true") || context.User.HasClaim(Database.Expert, "true")));
-    // كانت مسجّلة بالمصاري الفنية (Admin area) لكنها ما كانت معرّفة → 500 عالم فاضية
     options.AddPolicy(Database.ManagerPolicy,
         policy => policy.RequireAssertion(
             context => context.User.HasClaim(Database.Admin, "true") || context.User.HasClaim(Database.Expert, "true")));
@@ -151,12 +177,15 @@ builder.Services.AddAuthorization(options =>
             policy => policy.RequireAssertion(
                 context =>
                 context.User.HasClaim(Database.Expert, "true") ||
-                context.User.HasClaim(c => (c.Type == "admin" && c.Value == "true") || (c.Type == "manager" && c.Value == "true")) ||
-                context.User.HasClaim(Database.Expert, "true")));
+                context.User.HasClaim(Database.Admin, "true") ||
+                context.User.HasClaim(c =>
+                    (string.Equals(c.Type, "admin", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(c.Type, "manager", StringComparison.OrdinalIgnoreCase)) && c.Value == "true")));
     options.AddPolicy(Database.PerventDisabledPolicy,
            policy => policy.RequireAssertion(
                context =>
-               !context.User.HasClaim("isdisabled", "true")));
+               !context.User.HasClaim("isdisabled", "true") &&
+               !context.User.HasClaim(Database.Disabled, "true")));
     options.AddPolicy(Database.LoggedInPolicy,
        policy => policy.RequireAuthenticatedUser());
 }
@@ -195,13 +224,44 @@ builder.Services.AddScoped<IRepoTraking>();
 builder.Services.AddScoped<IRepoNotification>();
 builder.Services.AddScoped<NotificationService>();
 
+// حدّ معدل الطلبات (Rate Limiting) للصفحات الحساسة — لكل عنوان IP
+// auth-login: محاولات دخول محدودة في الدقيقة | auth-sensitive: نسيت كلمة المرور وإعادة إرسال التأكيد
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await context.HttpContext.Response.WriteAsync(
+            "عدد المحاولات كبير جداً. انتظر دقيقة ثم حاول مرة أخرى.", cancellationToken);
+    };
+    options.AddPolicy("auth-login", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+    options.AddPolicy("auth-sensitive", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 6,
+            Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0
+        }));
+});
+
 builder.Services.AddSwaggerGen();
 
 // كاش المخرجات (Output Caching): الصفحات العامة تُخدَم من الذاكرة بدل إعادة تنفيذ الاستعلامات في كل طلب
-builder.Services.AddOutputCache(options =>
-{
-    options.AddBasePolicy(b => b.Expire(TimeSpan.FromMinutes(5)));
-});
+// كاش المخرجات: لا نطبّق سياسة على كل الصفحات عنوةً. الصفحات التي تحتوي نماذج تحمل رمز
+// antiforgery كانت تُخزَّن مؤقتاً، فتُخدَم نسخة فيها رمز قديم وبلا كوكي الحماية، فيفشل كل POST
+// بالرمز 400 (الدخول والتحقق بخطوتين والتسجيل وغيرها)، كما قد تُخدَم صفحة مستخدم لمستخدم آخر.
+// الصفحة التي تريد تخزينها تعلن ذلك صراحةً في الكود عبر .CacheOutput()
+builder.Services.AddOutputCache();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddNotyf(config =>
@@ -213,6 +273,31 @@ builder.Services.AddNotyf(config =>
 
 });
 
+builder.Services.AddSignalR();
+
+// تقييد سياسة CORS بنطاقات محددة في الإعدادات بدل AllowAnyOrigin المفتوح
+var allowedCorsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ConfiguredOrigins", corsBuilder =>
+    {
+        if (allowedCorsOrigins.Length > 0)
+        {
+            corsBuilder.WithOrigins(allowedCorsOrigins)
+                       .AllowAnyMethod()
+                       .AllowAnyHeader()
+                       .AllowCredentials();
+        }
+        else if (builder.Environment.IsDevelopment())
+        {
+            corsBuilder.WithOrigins("http://localhost:5214", "https://localhost:7189")
+                       .AllowAnyMethod()
+                       .AllowAnyHeader()
+                       .AllowCredentials();
+        }
+    });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -220,7 +305,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
     app.UseHsts();
-
+    app.UseHttpsRedirection();
 }
 else
 {
@@ -232,33 +317,51 @@ else
 app.Use(async (context, next) =>
 {
     await next();
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        return;
+    }
+
     if (context.Response.StatusCode == 404)
     {
         context.Request.Path = "/Errors/404";
         await next();
     }
     else if (context.Response.StatusCode == 401)
-
     {
         context.Request.Path = "/Errors/401";
         await next();
     }
     else if (context.Response.StatusCode == 403)
-
     {
         context.Request.Path = "/Errors/403";
         await next();
-
     }
 });
-app.UseHttpsRedirection();
 
-// ترويسات أمان أساسية: منع التخمين في النوع، ومنع إطار الموقع داخل iframes (تخفيف Clickjacking)
+// سياسة أمان المحتوى (CSP): تسمح فقط بالمصادر المستخدمة فعلياً في الموقع
+// (شبكات CDN للأصول + Google Fonts)، وتمنع تحميل سكربتات أو إطارات أو نماذج من مصادر أخرى.
+const string contentSecurityPolicy =
+    "default-src 'self'; " +
+    "base-uri 'self'; " +
+    "object-src 'none'; " +
+    "frame-ancestors 'self'; " +
+    "form-action 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud https://ajax.googleapis.com https://cpwebassets.codepen.io; " +
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://stackpath.bootstrapcdn.com; " +
+    "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://unpkg.com https://stackpath.bootstrapcdn.com; " +
+    "img-src 'self' data: blob: https:; " +
+    "connect-src 'self' ws: wss: https://cdn.tiny.cloud; " +
+    "media-src 'self' https:; " +
+    "frame-src 'self' https://www.youtube.com https://player.vimeo.com";
+
+// ترويسات أمان أساسية: منع التخمين في النوع، منع الإطار (Clickjacking)، وCSP
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Content-Security-Policy"] = contentSecurityPolicy;
     await next();
 });
 
@@ -275,15 +378,12 @@ app.UseStaticFiles(new StaticFileOptions
 
 app.UseRouting();
 
+// تفعيل حدّ معدل الطلبات قبل تنفيذ النهايات
+app.UseRateLimiter();
+
 app.UseOutputCache();
 
-app.UseCors(
-    builder =>
-    builder
-    .AllowAnyOrigin()
-    .AllowAnyMethod()
-    .AllowAnyHeader()
-);
+app.UseCors("ConfiguredOrigins");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -296,6 +396,7 @@ app.MapRazorPages().RequireAuthorization(new string[]
 });
 
 app.MapControllers();
+app.MapHub<liaqatiV10.Hubs.NotificationHub>("/notificationHub");
 
 await SeedData.SeedAsync(app);
 app.Run();

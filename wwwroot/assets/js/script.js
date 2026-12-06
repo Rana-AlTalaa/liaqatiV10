@@ -28,7 +28,7 @@
 })(jQuery);
 
 
-$(".loader-wrapper").fadeOut("slow", function () {
+$(".loader-wrapper").fadeOut(80, function () {
     $(this).remove();
 });
 
@@ -304,8 +304,6 @@ $(".job-sidebar .job-toggle ").on("click", function (e) {
 
 $(".mode").on("click", function () {
     $(".mode i").toggleClass("bi-moon").toggleClass("bi-brightness-high");
-    // $('.mode-sun').toggleClass("show")
     $("body").toggleClass("dark-only");
-    var color = $(this).attr("data-attr");
-    localStorage.setItem("body", "dark-only");
+    localStorage.setItem("body", $("body").hasClass("dark-only") ? "dark-only" : "");
 });

@@ -19,6 +19,7 @@
 
         public string? BodyFocus { get; set; }
         public string? Equipment { get; set; }
+        public double? RatePercentage { get; set; }
 
         public int? IsPay { get; set; }
     }

@@ -90,11 +90,11 @@
             IQueryable<Category> categories = (await GetAllAsync()).AsQueryable();
             if (Parameters.catName != null)
             {
-                categories = categories.Where(x => x.Name.Contains(Parameters.catName));
+                categories = categories.Where(x => x.Name != null && x.Name.Contains(Parameters.catName));
             }
             if (Parameters.catDescription != null)
             {
-                categories = categories.Where(x => x.Description.ToLower().Contains(Parameters.catDescription.ToLower()));
+                categories = categories.Where(x => x.Description != null && x.Description.ToLower().Contains(Parameters.catDescription.ToLower()));
             }
             if (Parameters.catTarget != null && Parameters.catTarget != "-1")
             {

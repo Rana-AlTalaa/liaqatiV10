@@ -1,34 +1,19 @@
 ﻿@page
 @model liaqatiV10.Pages.Experts.IndexModel
 @{
-
-
+    ViewData["Title"] = "المدربين والخبراء";
 }
-@section Styles{
+@section Styles {
     <style>
-
-        * {
-            
-        }
-
-        .btn-main {
-            background-color: var(--primary-footer) !important;
-        }
-
         .image-box img {
-            transition: .3s;
+            transition: transform 0.3s ease;
         }
 
         .image-box:hover img {
-            transform: scale(1.05) rotate(2deg);
+            transform: scale(1.05);
         }
 
-        .title-box {
-            border-bottom: 1px solid #cfcfcf;
-        }
-
-        @@media screen and (min-width:1200px) {
-
+        @@media screen and (min-width: 1200px) {
             .container-90 {
                 width: 90%;
                 margin: 0 auto;
@@ -39,95 +24,60 @@
     <link href="~/lib/select2-bootstrap-5-theme/select2-bootstrap-5-theme.rtl.min.css" rel="stylesheet" />
 }
 
-<div class="position-relative w-100  overflow-hidden" style="background-size:cover; height: 70vh;background-image: linear-gradient(#00000060, #00000060),url('/images/experts/header.jpeg')">
-    <div class="h-100">
-        <div class="container-fluid h-100 p-0 position-absolute start-0 top-0 ">
-            <div class="container-xl h-100  d-flex flex-column justify-content-center align-items-center " style="padding-top:120px !important">
-                <div class="w-100">
-                    <h1 class="text-white text-center py-3 fw-bold">
-                        المدربين
-                    </h1>
-                    <div class="p-0 g-0 row mx-auto col-lg-10 form-search">
-                        <div class="col-12 my-2 my-lg-0 col-lg-5">
-                            <input type="text" id="name" name="name" class="form-control rounded-0" placeholder="الاسم" />
-                        </div>
-                        <div class="col-12 my-2 my-lg-0 col-lg-4">
-
-                            <select style="height:50px !important;" id="selectSpecExpert" class="form-control wide rounded-0">
-                                <option value=""> اختر التخصص </option>
-                                <option value="اخصائي تغذية"> اخصائي تغذية  </option>
-                                <option value="مدرب لياقة"> مدرب لياقة  </option>
-                                <option value="مدرب كارديو"> مدرب كارديو  </option>
-                                <option value="مدرب قوة"> مدرب قوة   </option>
-                            </select>
-
-                        </div>
-                        <div class="col-12 my-2 my-lg-0 col-lg-3">
-                            <input placeholder="بحث" onclick="SearchExpertFun()" type="submit" value="بحث" class="form-control rounded-0 text-center" style="background-color: var(--primary-light)" />
-                        </div>
-
-                    </div>
-
-                </div>
-            </div>
-        </div>
+<section class="catalog-hero" style="background-image: url('/images/experts/header.jpeg');">
+    <div class="container-xl catalog-hero__inner px-3">
+        <span class="catalog-hero__eyebrow">نخبة أخصائيي لياقتي</span>
+        <h1 class="catalog-hero__title">المدربين والخبراء</h1>
+        <p class="catalog-hero__subtitle">تعرّف على خبراء التغذية ومدربي اللياقة البدنية المعتمدين لدينا</p>
+        <form id="formExpertsSearch" class="catalog-search flex-wrap flex-md-nowrap">
+            <input type="text" id="name" name="name" class="form-control flex-grow-1" placeholder="ابحث باسم المدرب..." />
+            <select id="selectSpecExpert" class="form-select border-0 bg-transparent px-3" style="max-width: 220px;">
+                <option value="">جميع التخصصات</option>
+                <option value="اخصائي تغذية">أخصائي تغذية</option>
+                <option value="مدرب لياقة">مدرب لياقة</option>
+                <option value="مدرب كارديو">مدرب كارديو</option>
+                <option value="مدرب قوة">مدرب قوة</option>
+            </select>
+            <button type="submit" class="btn-brand catalog-search__btn">
+                <i class="bi bi-search"></i>
+                بحث
+            </button>
+        </form>
     </div>
-</div>
+</section>
 
-
-
-
-
-
-<div class=" container-90 mt-5 ">
-
-
-
-
-    <div class="row mt-5  p-0 g-0">
-
-        <div class=" col-12  ">
-            <div class="d-flex justify-content-between align-items-center px-3">
+<div class="container-90 mt-5">
+    <div class="row mt-4 p-0 g-0">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center px-3 mb-3">
                 <div class="d-flex align-items-center">
-                    <div style="width:5px;background-color:var(--primary-footer);height:40px;"></div>
-                    <h4 class="fw-bold m-0 m-2 ">جميع المدربين</h4>
+                    <div class="rounded-pill" style="width:5px;background-color:var(--brand-600);height:36px;"></div>
+                    <h4 class="fw-bold m-0 ms-2">جميع المدربين</h4>
                 </div>
                 <div>
-                    <i class="bi bi-arrow-left h4"></i>
+                    <i class="bi bi-arrow-left h4 text-muted mb-0"></i>
                 </div>
             </div>
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 p-0 g-0" id="ExpertsContainer">
-                @for (int i = 0; i < 12; i++)
+                @for (int i = 0; i < 8; i++)
                 {
                     <partial name="_ExpertsSkeletonCard.cshtml" />
                 }
             </div>
-
         </div>
     </div>
 </div>
 
-
-
-
-
-
-
-
-
-
-<div class="container-lg mt-3">
+<div class="container-lg mt-3 mb-5">
     <div class="row p-0 g-0" id="Paging">
         <div class="col p-3 d-flex justify-content-center align-items-center"></div>
     </div>
 </div>
 
-
-
-@section Scripts{
+@section Scripts {
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
     <script src="~/lib/select2/js/select2.full.min.js"></script>
     <script src="~/jsapi/Pagination.js" asp-append-version="true"></script>
-    <script src="~/jsapi/userapi/usermodel.js"></script>
-    <script src="~/jsapi/userapi/usermodelapp.js"></script>
-  }
+    <script src="~/jsapi/userapi/usermodel.js" asp-append-version="true"></script>
+    <script src="~/jsapi/userapi/usermodelapp.js" asp-append-version="true"></script>
+}

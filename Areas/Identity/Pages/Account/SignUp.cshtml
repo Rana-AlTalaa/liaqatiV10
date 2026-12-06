@@ -1,339 +1,98 @@
-﻿@page
+@page
 @model liaqatiV10.Pages.Accounts.SignUpModel
 @{
     Layout = "_LayoutAccounts";
     ViewData["LinkName"] = "إنشاء حساب";
 }
-@section Styles{
-    <style>
-        @@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
 
-        * {
-            font-family: "Almarai", sans-serif;
-        }
-
-        body {
-            background-color: #f2eefb;
-        }
-
-        /* إخفاء أيقونة إظهار كلمة المرور الأصلية في Edge/IE حتى لا تتكرر مع زر العين */
-        input[type="password"]::-ms-reveal,
-        input[type="password"]::-ms-clear {
-            display: none;
-        }
-
-        input[type="password"]::-webkit-credentials-auto-fill-button {
-            visibility: hidden;
-            display: none !important;
-            pointer-events: none;
-        }
-
-        .bgs {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 16px;
-            background-color: #f2eefb;
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: cover;
-        }
-
-        /* على الشاشات الكبيرة: الرسم في يسار الصورة والبطاقة في اللوحة الفارغة يمينها */
-        @@media screen and (min-width: 992px) {
-            .bgs {
-                padding: 40px clamp(24px, 5vw, 96px);
-                justify-content: flex-start;
-                background-image: url("/Images/104.png");
-                background-position: center;
-            }
-        }
-
-        .auth-card {
-            width: 100%;
-            max-width: 580px;
-            background-color: rgba(255, 255, 255, 0.88);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-            border-radius: 26px;
-            padding: 26px 20px;
-            box-shadow: 0 16px 40px rgba(92, 60, 140, 0.13);
-        }
-
-        @@media screen and (min-width: 576px) {
-            .auth-card {
-                padding: 34px 30px;
-            }
-        }
-
-        @@media screen and (min-width: 992px) {
-            .auth-card {
-                padding: 40px;
-                /* حتى لا تغطي البطاقة رسم الخلفية على الشاشات المتوسطة */
-                max-width: min(580px, 46vw);
-            }
-        }
-
-        .auth-title {
-            color: #7b4fa6;
-            font-weight: 800;
-            font-size: 1.35rem;
-            margin-bottom: 4px;
-        }
-
-        .auth-subtitle {
-            color: #8a8298;
-            font-size: 0.85rem;
-            margin-bottom: 22px;
-        }
-
-        .field {
-            margin-bottom: 14px;
-        }
-
-        .login-group {
-            position: relative;
-            height: 52px;
-        }
-
-        .login-group .form-control {
-            height: 100%;
-            border: 1px solid #e0d9ef;
-            border-radius: 999px;
-            background-color: #fff;
-            /* الأيقونة على يسار الحقل (inline-end في الاتجاه العربي) */
-            padding-block: 0;
-            padding-inline-start: 18px;
-            padding-inline-end: 48px;
-            font-size: 0.95rem;
-            color: #45404f;
-            box-shadow: 0 2px 6px rgba(92, 60, 140, 0.05);
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .login-group .form-control::placeholder {
-            color: #a9a2b8;
-        }
-
-        .login-group .form-control:focus {
-            border-color: #be8adc;
-            box-shadow: 0 0 0 3px rgba(190, 138, 220, 0.18);
-            background-color: #fff;
-        }
-
-        .field-icon {
-            position: absolute;
-            inset-inline-end: 0;
-            top: 0;
-            height: 100%;
-            width: 46px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #b09bc5;
-            font-size: 1.05rem;
-            pointer-events: none;
-        }
-
-        /* زر العين الوحيد لإظهار/إخفاء كلمة المرور */
-        .eye-btn {
-            position: absolute;
-            inset-inline-end: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 34px;
-            height: 34px;
-            border: 0;
-            background: transparent;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #b09bc5;
-            font-size: 1.05rem;
-            cursor: pointer;
-            padding: 0;
-        }
-
-        .eye-btn:hover,
-        .eye-btn:focus-visible {
-            color: #7b4fa6;
-            background-color: rgba(190, 138, 220, 0.12);
-            outline: none;
-        }
-
-        .login-group .is-invalid,
-        .login-group .form-control.is-invalid {
-            border-color: #dc6a5f !important;
-            background-image: none;
-        }
-
-        .text-danger {
-            display: block;
-            font-size: 0.78rem;
-            padding: 4px 10px 0;
-            min-height: 0;
-        }
-
-        .text-danger:empty {
-            display: none;
-        }
-
-        .validation-summary-errors ul {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 16px;
-        }
-
-        .validation-summary-errors ul li {
-            background-color: #fdecea;
-            border: 1px solid #f5cfca;
-            color: #b3261e;
-            border-radius: 14px;
-            padding: 9px 14px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .validation-summary-valid {
-            display: none;
-        }
-
-        .btn-submit {
-            width: 100%;
-            height: 52px;
-            border: 0;
-            border-radius: 999px;
-            background-color: #be8adc;
-            color: #fff;
-            font-weight: 700;
-            font-size: 1.02rem;
-            box-shadow: 0 8px 18px rgba(190, 138, 220, 0.35);
-            transition: background-color 0.15s ease, transform 0.15s ease;
-        }
-
-        .btn-submit:hover,
-        .btn-submit:focus-visible {
-            background-color: #a973cc;
-            color: #fff;
-            outline: none;
-        }
-
-        .btn-submit:active {
-            transform: translateY(1px);
-        }
-
-        .auth-footer {
-            font-size: 0.83rem;
-            color: #8a8298;
-            font-weight: 700;
-            margin: 14px 0 0;
-            text-align: center;
-        }
-
-        .auth-footer a {
-            color: #7b4fa6;
-            text-decoration: none;
-            font-weight: 800;
-        }
-
-        .auth-footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
-}
-<div class="bgs">
-    <form class="auth-card" method="post">
-        <h2 class="auth-title">إنشاء حساب جديد</h2>
-        <p class="auth-subtitle">انضم إلى لياقتي وابدأ رحلتك نحو جسم صحي وسليم.</p>
-
-        @* ModelOnly: أخطاء السيرفر (بريد مكرر، كلمة مرور ضعيفة…) تظهر هنا فقط دون تكرارها تحت الحقول *@
-        <div asp-validation-summary="ModelOnly" class="validation-summary-errors text-danger"></div>
-
-        <div class="field">
-            <div class="login-group">
-                <span class="field-icon"><i class="bi bi-envelope"></i></span>
-                <input type="email" class="form-control" asp-for="InputModel.Email" placeholder="البريد الإلكتروني" dir="ltr" style="text-align: right;">
-            </div>
-            <span class="text-danger" asp-validation-for="InputModel.Email"></span>
-        </div>
-
-        <div class="field">
-            <div class="login-group">
-                <span class="field-icon"><i class="bi bi-telephone"></i></span>
-                <input type="tel" class="form-control" asp-for="InputModel.PhoneNumber" placeholder="رقم الهاتف (10 أرقام)" dir="ltr" style="text-align: right;">
-            </div>
-            <span class="text-danger" asp-validation-for="InputModel.PhoneNumber"></span>
-        </div>
-
-        <div class="row g-3 field">
-            <div class="col-12 col-sm-6">
-                <div class="login-group">
-                    <span class="field-icon"><i class="bi bi-person-fill"></i></span>
-                    <input type="text" class="form-control" asp-for="InputModel.FirstName" placeholder="الاسم الأول">
-                </div>
-                <span class="text-danger" asp-validation-for="InputModel.FirstName"></span>
-            </div>
-            <div class="col-12 col-sm-6">
-                <div class="login-group">
-                    <span class="field-icon"><i class="bi bi-people-fill"></i></span>
-                    <input type="text" class="form-control" asp-for="InputModel.LastName" placeholder="اسم العائلة">
-                </div>
-                <span class="text-danger" asp-validation-for="InputModel.LastName"></span>
-            </div>
-        </div>
-
-        <div class="row g-3 field">
-            <div class="col-12 col-sm-6">
-                <div class="login-group">
-                    <button type="button" class="eye-btn" data-toggle-password="InputModel_Password"
-                            aria-label="إظهار كلمة المرور" aria-pressed="false" tabindex="0">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                    <input type="password" class="form-control" asp-for="InputModel.Password" placeholder="كلمة المرور" autocomplete="new-password">
-                </div>
-                <span class="text-danger" asp-validation-for="InputModel.Password"></span>
-            </div>
-            <div class="col-12 col-sm-6">
-                <div class="login-group">
-                    <button type="button" class="eye-btn" data-toggle-password="InputModel_ConfirmPassword"
-                            aria-label="إظهار تأكيد كلمة المرور" aria-pressed="false" tabindex="0">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                    <input type="password" class="form-control" asp-for="InputModel.ConfirmPassword" placeholder="تأكيد كلمة المرور" autocomplete="new-password">
-                </div>
-                <span class="text-danger" asp-validation-for="InputModel.ConfirmPassword"></span>
-            </div>
-        </div>
-
-        <button type="submit" class="btn-submit mt-2" title="إنشاء حساب">إنشاء حساب</button>
-
-        <p class="auth-footer">
-            لديك حساب بالفعل؟
-            <a asp-area="Identity" asp-page="/Account/Login">سجّل الدخول</a>
-        </p>
-    </form>
+<div class="auth-head">
+    <h1 class="auth-title">إنشاء حساب جديد</h1>
+    <p class="auth-subtitle">انضم إلى لياقتي وابدأ رحلتك نحو جسم صحي وسليم.</p>
 </div>
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-    <script>
-        document.querySelectorAll('.eye-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var input = document.getElementById(btn.dataset.togglePassword);
-                if (!input) return;
-                var show = input.type === 'password';
-                input.type = show ? 'text' : 'password';
-                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-                var icon = btn.querySelector('i');
-                if (icon) {
-                    icon.classList.toggle('bi-eye', !show);
-                    icon.classList.toggle('bi-eye-slash', show);
-                }
-            });
-        });
-    </script>
-}
+
+<form method="post" class="auth-form" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="InputModel.Email"></label>
+        <div class="auth-control">
+            <span class="auth-control__icon"><i class="bi bi-envelope"></i></span>
+            <input class="form-control" asp-for="InputModel.Email" type="email" dir="ltr"
+                   placeholder="name@example.com" autocomplete="username" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="InputModel.Email"></span>
+    </div>
+
+    <div class="auth-field">
+        <label class="auth-label" asp-for="InputModel.PhoneNumber"></label>
+        <div class="auth-control">
+            <span class="auth-control__icon"><i class="bi bi-telephone"></i></span>
+            <input class="form-control" asp-for="InputModel.PhoneNumber" type="tel" dir="ltr"
+                   inputmode="numeric" maxlength="10" placeholder="05XXXXXXXX" autocomplete="tel" aria-required="true" />
+        </div>
+        <span class="auth-error" asp-validation-for="InputModel.PhoneNumber"></span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-sm-6">
+            <div class="auth-field">
+                <label class="auth-label" asp-for="InputModel.FirstName"></label>
+                <div class="auth-control">
+                    <span class="auth-control__icon"><i class="bi bi-person"></i></span>
+                    <input class="form-control" asp-for="InputModel.FirstName" placeholder="الاسم الأول"
+                           autocomplete="given-name" aria-required="true" />
+                </div>
+                <span class="auth-error" asp-validation-for="InputModel.FirstName"></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6">
+            <div class="auth-field">
+                <label class="auth-label" asp-for="InputModel.LastName"></label>
+                <div class="auth-control">
+                    <span class="auth-control__icon"><i class="bi bi-person"></i></span>
+                    <input class="form-control" asp-for="InputModel.LastName" placeholder="اسم العائلة"
+                           autocomplete="family-name" aria-required="true" />
+                </div>
+                <span class="auth-error" asp-validation-for="InputModel.LastName"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-sm-6">
+            <div class="auth-field">
+                <label class="auth-label" asp-for="InputModel.Password"></label>
+                <div class="auth-control">
+                    <button type="button" class="auth-eye" data-toggle-password="InputModel_Password"
+                            aria-label="إظهار كلمة المرور" aria-pressed="false">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <input class="form-control" asp-for="InputModel.Password" type="password"
+                           placeholder="10 أحرف على الأقل مع رقم ورمز" autocomplete="new-password" aria-required="true" />
+                </div>
+                <span class="auth-error" asp-validation-for="InputModel.Password"></span>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6">
+            <div class="auth-field">
+                <label class="auth-label" asp-for="InputModel.ConfirmPassword"></label>
+                <div class="auth-control">
+                    <button type="button" class="auth-eye" data-toggle-password="InputModel_ConfirmPassword"
+                            aria-label="إظهار تأكيد كلمة المرور" aria-pressed="false">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <input class="form-control" asp-for="InputModel.ConfirmPassword" type="password"
+                           placeholder="أعد إدخال كلمة المرور" autocomplete="new-password" aria-required="true" />
+                </div>
+                <span class="auth-error" asp-validation-for="InputModel.ConfirmPassword"></span>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="auth-submit mt-2">إنشاء الحساب</button>
+</form>
+
+<p class="auth-footer">
+    لديك حساب بالفعل؟
+    <a class="auth-link" asp-page="/Account/Login" asp-route-retUrl="@Model.ReturnUrl">سجّل الدخول</a>
+</p>

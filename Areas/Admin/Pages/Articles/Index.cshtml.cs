@@ -3,17 +3,14 @@
     public class IndexModel : PageModel
     {
         private readonly IRepoArticles _repoArticles;
-        private readonly SignInManager<User> _signInManager;
 
-        public IndexModel(IRepoArticles repoArticles, SignInManager<User> signInManager)
+        public IndexModel(IRepoArticles repoArticles)
         {
             _repoArticles = repoArticles;
-            _signInManager = signInManager;
 
         }
         public List<(string, string)>? ListOfSelectedFilters { get; set; }
 
-        public IList<Article> Articles { get; set; } = default!;
         [BindProperty(SupportsGet = true)]
         public ArticlesQueryParamters ArticlesQueryParamters { get; set; }
         public QueryPageResult<VmArticles> QueryPageResult { get; set; }
@@ -37,35 +34,29 @@
             Titles = new SelectList(await _repoArticles.GetAllAsync(), nameof(Article.Title), nameof(Article.Title));
             if (_repoArticles != null)
             {
-                if (_signInManager.IsSignedIn(User))
-                {
-                    if (User.FindFirstValue(Database.Expert) != null)
-                    {
-                        var userid = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                        ArticlesQueryParamters.UserId = userid;
-                    }
-
-
-                }
+                ArticlesQueryParamters.UserId = AdminAccess.ExpertScopeUserId(User);
                 QueryPageResult = (await _repoArticles.SearchArticles(ArticlesQueryParamters));
             }
         }
         public async Task<IActionResult> OnPostAsync(string? id)
-
         {
             Titles = new SelectList(await _repoArticles.GetAllAsync(), nameof(Article.Title), nameof(Article.Title));
-            //Titles = (await _repoArticles.GetAllAsync()).Select(x =>new SelectListItem() { Text= x.Title,Value= x.Title }).ToList()
 
             if (id == null || _repoArticles == null)
             {
                 return NotFound();
             }
             Article? articles = await _repoArticles.GetByIDAsync(id);
-
-            if (articles != null)
+            if (articles == null)
             {
-                await _repoArticles.DeleteEntityAsync(articles);
+                return NotFound();
             }
+            if (!AdminAccess.CanManage(User, articles.UserId))
+            {
+                return Forbid();
+            }
+
+            await _repoArticles.DeleteEntityAsync(articles);
 
             return RedirectToPage("./Index");
         }

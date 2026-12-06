@@ -13,17 +13,17 @@ else
         <li class="nav-item  d-flex justify-content-center align-items-center hoverabllink position-relative">
             <a class="nav-link" href="#" role="button">
                 <div class="d-flex justify-content-center align-items-center">
-                    <div class="position-relative rounded-circle overflow-hidden me-2" style="width: 50px; height:50px">
-                        <img src="@User.FindFirstValue("Image")" class="position-absolute w-100 h-100 " alt="">
+                    <div class="position-relative rounded-circle overflow-hidden me-2" style="width: 44px; height:44px; flex-shrink:0;">
+                        <img src="@CommonMethods.SafeImage(User.FindFirstValue("Image"), "/Images/user.jpg")" class="position-absolute w-100 h-100 object-fit-cover" alt="">
                     </div>
-                    <div>
-                        <p class="m-0">
+                    <div style="min-width:0;">
+                        <p class="m-0 text-truncate" style="max-width:155px;">
                             مرحبا
                             <span>@User.FindFirstValue("FirstName")</span>
                         </p>
-                        <p class="m-0 text-truncate">
+                        <p class="m-0 text-truncate" style="max-width:155px;">
                             <span>@User.FindFirstValue(ClaimTypes.Email)</span>
-                            <i class="bi bi-chevron-down ms-2"></i>
+                            <i class="bi bi-chevron-down ms-1"></i>
                         </p>
                     </div>
                 </div>
@@ -39,6 +39,12 @@ else
                     <a class="text-decoration-none text-black  px-4 w-100 h-100 d-flex justify-content-center align-items-center  p-3" asp-page="/Favorites/Index">
                         <i class="bx bxs-heart h3 m-0 m-2"></i>
                         المفضلة
+                    </a>
+                </li>
+                <li class="d-flex justify-content-center align-items-center w-100 h-100">
+                    <a class="text-decoration-none text-black  px-4 w-100 h-100 d-flex justify-content-center align-items-center  p-3" asp-page="/Account/Manage/Index" asp-area="Identity">
+                        <i class="bx bxs-user-circle h3 m-0 m-2"></i>
+                        بروفايلي
                     </a>
                 </li>
                 <li class="d-flex justify-content-center align-items-center p-3 w-100 h-100" style="border-top:1px solid #e5e5e5;text-align: center;">

@@ -7,20 +7,14 @@ namespace liaqatiV10.Pages.SportProgram
     {
 
         readonly IRepoProgram _repoProgram;
-        readonly IRepoProgramExercies _repocontext;
-        readonly IRepoArticles _repoArticles;
-        readonly IRepoExercise _repocontextExer;
         readonly LiaqatiDBContext _context;
         readonly IRepoComment_Servies _repoComments;
         readonly UserManager<User> _userManager;
 
-        public ProgramDetailsModel(LiaqatiDBContext context, IRepoArticles repoArticel, IRepoProgram repoProgram, IRepoProgramExercies repocontext, IRepoExercise repocontextExer, IRepoComment_Servies repoComments, UserManager<User> userManager)
+        public ProgramDetailsModel(LiaqatiDBContext context, IRepoProgram repoProgram, IRepoComment_Servies repoComments, UserManager<User> userManager)
         {
             _repoProgram = repoProgram;
-            _repocontext = repocontext;
-            _repocontextExer = repocontextExer;
             _context = context;
-            _repoArticles = repoArticel;
             _repoComments = repoComments;
             _userManager = userManager;
         }
@@ -28,8 +22,6 @@ namespace liaqatiV10.Pages.SportProgram
         public SportsProgram? sports { set; get; }
 
         public int days { get; set; }
-
-        public List<Exercies_program> exercies_Programs { get; set; }
 
         public List<Article> Articles { get; set; }
         public List<HealthyRecipe> reicpes { get; set; }
@@ -90,9 +82,9 @@ namespace liaqatiV10.Pages.SportProgram
             }
 
 
-            reicpes = _context.TblHealthyRecipe.Take(4).OrderBy(x => x).ToList();
-            Articles = _context.TblArticles.Take(4).OrderBy(x => x).ToList();
-            exercises = _context.TblExercises.Take(3).OrderBy(x => x).ToList();
+            reicpes = _context.TblHealthyRecipe.OrderBy(x => x.Id).Take(4).ToList();
+            Articles = _context.TblArticles.OrderBy(x => x.Id).Take(4).ToList();
+            exercises = _context.TblExercises.OrderBy(x => x.Id).Take(3).ToList();
             // كمنتات وتقييمات هذه الخدمة فقط (بدل البذور العامة)
             comments = (await _repoComments.GetByServiceAsync(id)).ToList();
             CanComment = User.Identity?.IsAuthenticated == true;
@@ -106,37 +98,16 @@ namespace liaqatiV10.Pages.SportProgram
 
         public async Task<IActionResult> OnPostAddCommentAsync(string id)
         {
-            if (User.Identity?.IsAuthenticated != true)
+            var result = await _repoComments.AddUserCommentAsync(User, _userManager, id, NewComment, NewCommentStars, "برنامج رياضي");
+            if (result.Unauthenticated)
             {
                 return Challenge();
             }
-
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null || string.IsNullOrEmpty(id))
+            if (!result.Succeeded)
             {
-                return Challenge();
-            }
-
-            if (string.IsNullOrWhiteSpace(NewComment) || NewCommentStars < 1 || NewCommentStars > 5)
-            {
-                TempData["CommentError"] = "اكتب تعليقك واختر تقييمًا من نجمة إلى خمس نجوم.";
+                TempData["CommentError"] = result.ErrorMessage;
                 return RedirectToPage(new { id });
             }
-
-            var comment = new Comment_Servies
-            {
-                Id = Guid.NewGuid().ToString(),
-                Date = DateTime.Now,
-                Comment = NewComment.Trim(),
-                commentFor = "برنامج رياضي",
-                repliedFor = "",
-                Image = user.Photo ?? "",
-                Name = string.Join(" ", new[] { user.Fname, user.Lname }.Where(s => !string.IsNullOrEmpty(s))),
-                RatePercentage = NewCommentStars * 20,
-                ServicesId = id
-            };
-
-            await _repoComments.AddCommentAndRecalcRateAsync(comment);
 
             TempData["CommentSuccess"] = true;
             return RedirectToPage(new { id });

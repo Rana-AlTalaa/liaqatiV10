@@ -1,522 +1,540 @@
 ﻿@page
 @model liaqatiV10.Pages.Home.IndexModel
 @{
+    ViewData["Title"] = "الرئيسية";
 }
-@section Styles{
-    <link rel="stylesheet" href="~/User/css/PieChart.css" asp-append-version="true" />
+@section Styles {
     <link href="~/css/landing.css" rel="stylesheet" asp-append-version="true" />
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/aos.css" />
-
 }
 
-<div class="min-vh-100 overflow-hidden main-header w-100">
-    <div class="min-vh-100 w-100 d-flex h-100 justify-content-center align-items-center">
-        <div class="row row-cols-1 row-cols-lg-2 w-100 h-100 g-0 p-0 m-0 flex-column-reverse flex-lg-row">
-            <div class="col position-relative h-100 px-5" data-aos="fade-left">
-                <div class="d-flex h-100 sec min-vh-100 justify-content-center raduisbg align-items-center position-relative p-5">
-                    <div class="">
-                        <h1 class="text-white text-center header-font fw-bold lh-lg">
-                            لياقتي
-                            <br />
-                            لحياة أفضل <br />
-                            وجسم صحي سليم
-                        </h1>
-                    </div>
-                </div>
-            </div>
-            <div class="col position-relative h-100"
-                 data-aos="fade-right"
-                 data-aos-anchor-placement="top-center">
-                <div class="d-flex sec h-100 min-vh-100 justify-content-center align-items-center position-relative p-4">
-                    <div class="d-flex flex-column justify-content-center align-items-center">
-                        <h1 class="text-white header-font text-decoration-underline">
-                            هيا لنبدأ من جديد
-                        </h1>
-                        <a asp-page="/account/signup" asp-area="identity" class="btn my-2 btn-startnow text-white fs-3 fw-bold px-5">
-                            ابدأ الآن
-                        </a>
-                      @*  <a   asp-page="/account/login" asp-area="identity"  class="btn my-2 bg-white btn-tas fs-3 fw-bold px-5">
-                            تسجيل
-                        </a>*@
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="container pt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 d-flex flex-column align-items-center justify-content-center m-auto">
-            <div class="d-flex flex-column align-items-center justify-content-center px-lg-5">
-                <div class="hrcolor"></div>
-                <h1 class="fw-bold text-center"
-                    data-aos="fade-up"
-                    data-aos-delay="50">
-                    من نحــن
+<!-- 1. قسم البداية (Hero) -->
+<section class="hero-landing">
+    <div class="container-xl position-relative" style="z-index: 1;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8" data-aos="fade-up">
+                <span class="hero-eyebrow">
+                    <i class="bi bi-stars"></i>
+                    منصتك المتكاملة للياقة البدنية والتغذية الصحية
+                </span>
+                <h1 class="hero-title">
+                    لياقتي لحياة أفضل<br />
+                    <span>وجسم صحي متوازن</span>
                 </h1>
-                <img class="my-3"
-                     src="~/images/landing/Mask Group 33.png"
-                     data-aos="fade-up"
-                     data-aos-delay="100"
-                     alt="" />
-                <p class="fs-4 text-center" data-aos="fade-up" data-aos-delay="140">
-                    نقدم لك المزيد من المعرفة حول الحياة والروتين الصحي لياقتي تهتم
-                    بالتغذية السليمة لأصحاب الأمراض المزمنة وكذلك الأطفار الذين يعانون
-                    من السمنة
+                <p class="hero-lead">
+                    ابدأ رحلتك نحو نمط حياة صحي ببرامج تدريبية مدروسة، خطط وجبات متكاملة، ووصفات صحية بإشراف نخبة من المدربين وأخصائيي التغذية.
                 </p>
-            </div>
-        </div>
-    </div>
-    <!--section2-->
-    <div class="row d-flex justify-content-between align-items-center">
-        <div class="col-md-6 my-5 px-xl-5">
-            <div class="d-flex my-3">
-                <div style="height: 40px; width: 4px; background-color: var(--accent-orange)"></div>
-                <h2 class="mx-2 fw-bold" data-aos="fade-up">ماذا نقدم</h2>
-            </div>
-            <ul>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    فريق متميز من مدربين اللياقة البدنية وخبراء التغذية
-                </li>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    برامج رياضية يمكنك الاشتراك بها بكل سهولة
-                </li>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    أنظمة غذائية عالمية
-                </li>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    وصفات صحية مدروسة على أيدي اخصائي التغذية
-                </li>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    معدات واجهزة خاصة باللياقة البدنية بأسعار مميزة
-                </li>
-                <li class="fs-4 my-2" data-aos="fade-left" data-aos-delay="40">
-                    مكملات غذائية لتقوية الجسم والحفاظ عليه من التغيرات
-                </li>
-            </ul>
-            <a href="" class="text-dark text-decoration-none">
-                <div class="d-flex justify-content-end align-items-end">
-                    <span class="d-block fw-bold"> إقرأ المزيد </span>
-                    <a asp-page="/aboutus/index"> <i class="bx bx-arrow-back m-0 d-block fw-bold ms-3"></i> </a>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 px-xl-5">
-            <img class="w-100 p-xl-5"
-                 data-aos="zoom-in"
-                 src="~/images/landing/Online Personal Trainer-pana.png"
-                 alt="" />
-        </div>
-    </div>
-</div>
 
+                <div class="hero-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-page="/SportProgram/Index" class="btn-brand-accent">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            استكشف البرامج الرياضية
+                        </a>
+                        <a asp-page="/MealPlan/Index" class="btn-hero-ghost">
+                            <i class="bi bi-journal-medical"></i>
+                            تصفّح الأنظمة الغذائية
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-page="/Account/SignUp" asp-area="Identity" class="btn-brand-accent">
+                            <i class="bi bi-rocket-takeoff-fill"></i>
+                            ابدأ الآن مجاناً
+                        </a>
+                        <a href="#services" class="btn-hero-ghost">
+                            <i class="bi bi-grid-fill"></i>
+                            استكشف خدماتنا
+                        </a>
+                    }
+                </div>
 
-
-<div class="container-xl Service">
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center align-items-center">
-        <div class="col p-3 p-lg-5">
-            <div class="d-flex flex-column flex-lg-column-reverse justify-content-center align-items-center">
-                <div class="position-relative my-2 divhover" data-aos="zoom-in">
-                    <img src="~/images/landing/xpvlzfimzgo18_article.png"
-                         alt=""
-                         class="w-100 img-fluid" />
-
-                    <div class="d-flex w-100 h-100 position-absolute poss">
-                        <h1 class="text-white h-100 w-100 d-flex justify-content-center align-items-center m-auto">
-                            أنظمة غذائية
-                        </h1>
-                    </div>
-                </div>
-                <div data-aos="fade-down">
-                    <p class="fs-5 m-auto text-center" data-aos="fade-down">
-                        اتبع النظام الغذائي المناسب لجسمك تحت اشراف أخصائي التغذية أنظمة
-                        خاصة بأصحاب الأمراض المزمنة
-                    </p>
-                    <div class="d-flex justify-content-center m-3">
-                        <a asp-page="/MealPlan/index">  <img width="20" src="~/images/landing/Group 937.png" alt="" /></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col order-first order-md-0 p-3 p-lg-5">
-            <div class="d-flex flex-column justify-content-center align-items-center">
-                <div>
-                    <div class="hrcolor mb-3"></div>
-                    <h2 class="d-flex justify-content-center fw-bold mb-3">
-                        خدمات لياقتي
-                    </h2>
-                </div>
-                <div class="position-relative my-2 divhover" data-aos="zoom-in">
-                    <img s
-                         src="~/images/landing/Group 940.png"
-                         class="w-100 imgsize img-fluid"
-                         alt="" />
-                    <div class="d-flex w-100 h-100 position-absolute poss">
-                        <h1 class="text-white h-100 w-100 d-flex justify-content-center align-items-center m-auto">
-                            وصفات صحية
-                        </h1>
-                    </div>
-                </div>
-                <div data-aos="fade-up">
-                    <p class="fs-5 m-auto text-center">
-                        حضر وجبتك الآن من الوصفات الصحية لتمتع بجسم سليم وصفات سهلة
-                        وسريعة التحضير
-                    </p>
-                    <div class="d-flex justify-content-center m-3">
-                        <a asp-page="/HealthyRecipes/index"> <img width="20" src="~/images/landing/Group 937.png" alt="" /></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col p-3 p-lg-5">
-            <div class="d-flex flex-column justify-content-center align-items-center">
-                <div class="position-relative my-2 divhover" data-aos="zoom-in">
-                    <img src="~/images/landing/Group 941.png"
-                         alt=""
-                         class="w-100 imgsize img-fluid" />
-
-                    <div class="d-flex w-100 h-100 position-absolute poss">
-                        <h1 class="text-white h-100 w-100 d-flex justify-content-center align-items-center m-auto">
-                            برامج رياضية
-                        </h1>
-                    </div>
-                </div>
-                <div data-aos="fade-up">
-                    <p class="fs-5 m-auto text-center">
-                        اتبع النظام الرياضي المناسب لجسمك تحت اشراف أخصائي التغذية أنظمة
-                        خاصة بأصحاب الأمراض المزمنة
-                    </p>
-                    <div class="d-flex justify-content-center m-3">
-                        <a asp-page="/SportProgram/index">    <img width="20" src="~/images/landing/Group 937.png" alt="" /> </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="container-fluid Product mb-5 pt-0 p-5 my-5">
-    <div class="container-lg w-100 Pro align-items-center justify-content-center p-lg-5 py-lg-0 my-5">
-        <div class="row justify-content-center">
-            <h1 class="mb-5"
-                style="border-top: 7px solid var(--primary-soft); width: auto"
-                data-aos="fade-up">
-                منتجات لياقتي
-            </h1>
-        </div>
-        <div class="position-relative min-vh-100">
-            <div class="rectangle d-none d-md-block h-100 min-vh-100 row g-0 m-0 p-0">
-                <img class="d-none d-md-block position-absolute p-0 m-0 imgpo"
-                     height="200"
-                     alt=""
-                     src="~/images/landing/BackR.png" />
-            </div>
-            <div class="Products-index w-100 g-0 m-0 h-100 top-0 d-flex flex-column start-0">
-                <div class="d-flex flex-column flex-md-row col-lg-8 justify-content-center align-items-center gap-5">
-                    <div class="m-0 p-0">
-                        <div class="position-relative m-0 w-100" data-aos="fade-up">
-                            <img class="m-0 p-0"
-                                 height="280"
-                                 width="210"
-                                 alt=""
-                                 src="~/images/landing/pexels-jellybee-8940754.png" />
-
-                            <div class="imgpos m-0 d-none d-md-block position-absolute">
-                                <img class="m-0 p-0"
-                                     height="280"
-                                     width="210"
-                                     alt=""
-                                     src="~/images/landing/pexels-correxiko-collagen-6475111.png" />
-                            </div>
+                <div class="hero-highlights">
+                    <div class="hero-highlight-card">
+                        <i class="bi bi-patch-check-fill"></i>
+                        <div>
+                            <strong>خبراء معتمدون</strong>
+                            <span>تدريب وتغذية متخصصة</span>
                         </div>
                     </div>
-                    <div class=" ">
-                        <h4 class="text-dark my-3 text-center" data-aos="fade-up">
-                            نقدم لك المكملات الغذائية اللازمة التي تعمل على تقوية جسمك
-                            وتساعدك على الوصول الي جسم رشيق وصحي
-                        </h4>
+                    <div class="hero-highlight-card">
+                        <i class="bi bi-calendar2-check-fill"></i>
+                        <div>
+                            <strong>متابعة يومية</strong>
+                            <span>تقويم وتمارين منظّمة</span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="d-flex flex-column-reverse flex-md-row col-lg-8 align-self-end justify-content-center align-items-center gap-5">
-                    <div class="">
-                        <h4 class="text-dark my-3 text-center" data-aos="fade-up">
-                            تم توفير جميع أجهزة وأدوات اللياقة البدنية والرياضية حتى
-                            تستطيع ممارسة جميع أنواع الرياضة
-                        </h4>
-                    </div>
-                    <div class="d-flex p-0 m-0">
-                        <div class="position-relative p-0 m-0" data-aos="fade-up">
-                            <img alt=""
-                                 height="280"
-                                 width="210"
-                                 src="~/images/landing/pexels-pixabay-39671.png" />
-
-                            <div class="imgpos2 d-none d-md-block position-absolute">
-                                <img alt=""
-                                     height="280"
-                                     width="210"
-                                     src="~/images/landing/pexels-kseniia-lopyreva-4959811.png" />
-                            </div>
+                    <div class="hero-highlight-card">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <div>
+                            <strong>استشارات مباشرة</strong>
+                            <span>إجابات مخصّصة لحالتك</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="container-fluid Modawana">
-    <div class="container-xl pb-5 text-center">
-        <div class="row justify-content-center g-0 p-0">
-            <h1 style="border-top: 7px solid var(--primary-soft); width: auto">المدونة</h1>
-        </div>
+</section>
 
-        <h5 class="lh-sm fs-4 col-12 col-lg-4 m-auto mt-2" data-aos="fade-up">
-            مقالات مدعومة بالبحوث لمساعدتك على رعاية جسمك وعقلك
-        </h5>
-        <div class="row pb-5 d-flex align-items-center text-dark justify-content-center">
+<!-- 2. من نحن وماذا نقدّم -->
+<section class="landing-section">
+    <div class="container-xl">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6" data-aos="fade-up">
+                <span class="section-eyebrow">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                    عن منصة لياقتي
+                </span>
+                <h2 class="section-heading">رعاية شاملة للياقة والتغذية السليمة</h2>
+                <p class="section-subtitle mb-3">
+                    نقدّم محتوى وبرامج مبنية على أسس علمية لدعم صحتك اليومية، بما يناسب المبتدئين والرياضيين وأصحاب الأمراض المزمنة والأطفال.
+                </p>
 
+                <ul class="about-feature-list">
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>فريق متميز من مدربي اللياقة البدنية وأخصائيي التغذية المعتمدين</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>برامج رياضية وأنظمة غذائية متدرّجة يمكنك الاشتراك بها ومتابعتها بسهولة</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>وصفات صحية محسوبة السعرات وسريعة التحضير دون حرمان</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>معدات رياضية ومكملات غذائية منتقاة لدعم روتينك الرياضي</span>
+                    </li>
+                </ul>
 
-            @foreach (var item in Model.articles)
-            {
-                <div class="col-12 col-md-6 col-lg-4 p-4 "
-                     data-aos="fade-up"
-                     data-aos-delay="50">
-                    <div class="shadow article-card-index overflow-hidden position-relative p-0 m-0 ">
-                        <div class="position-relative" style="height:350px">
-                            <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id">
-                                <img alt=""
-                                 src="@item.Image"
-                                 class="img-fluid h-100 w-100 position-absolute top-0 start-0 object-fit-cover" />
-                            </a>
-                        </div>
-                        <div class="py-3 position-absolute overlay-art w-100 bottom-0 border-radius-40px">
-                            <div class="d-flex px-3 justify-content-between">
-                                <p class="text-end text-secondary fw-bold"
-                                   style="font-size: 20px">
-                                    رشاقة وتغذية
-                                </p>
-                                <div class="text-start ps-4 Divhidden">
-                                    <img alt="" width="30" src="~/images/landing/Path 1698.png" />
-                                    <img alt=""
-                                         width="20"
-                                         src="~/images/landing/heart-svgrepo-com (1).png" />
-                                </div>
-                            </div>
-
-                            <p> @item.Title</p>
-                        </div>
-                    </div>
-                </div>
-
-            }
-
-
-
-
-        </div>
-    </div>
-</div>
-
-<div class="container-fluid text-center my-5 pb-5 justify-content-center"
-     style="background-color: #e8e7ec">
-    <h1 style="border-top: 5px solid var(--primary-soft); width: 15%"
-        class="mx-auto"></h1>
-    <h2 class="py-3">مدربين لياقتي</h2>
-    <div class="container-xl p-0">
-        <div class="row">
-            <div class="row justify-content-center align-items-center col-xl-11 m-auto">
-                @foreach (var item in Model.Users)
-                {
-                    <div class="col-12 col-md-6 col-xl-4 pb-5" data-aos="fade-up">
-                        <div class="d-flex justify-content-center align-items-center">
-                            <div class="ih-item circle">
-                                <div class="div1">
-                                    <div class="img p-0 d-flex justify-content-center align-items-center rounded-circle overflow-hidden m-auto"
-                                         style="background-color: var(--primary-soft)">
-                                        <img src="@item.Photo"
-                                             class="position-absolute w-100 h-100 top-0 start-0"
-                                             style="object-fit: cover"
-                                             alt="img" />
-                                    </div>
-
-                                    <div class="info m-auto d-flex justify-content-center align-items-center">
-                                        <div>
-                                            <div class="d-block pt-0 align-content-center">
-                                                <button class="bg-transparent border-0" title="a">
-                                                    <img src="~/images/landing/whatts.png" height="20" alt="" />
-                                                </button>
-                                                <button class="bg-transparent border-0" title="a">
-                                                    <img src="~/images/landing/insta.png" height="20" alt="" />
-                                                </button>
-                                                <button class="bg-transparent border-0" title="a">
-                                                    <img src="~/images/landing/twiter.png" height="20" alt="" />
-                                                </button>
-                                            </div>
-
-                                            <p class="fs-5 mt-2">@item.Fname @item.Lname  </p>
-                                            <p class="fs-5 my-2"> @item.Specialization    </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                }
-
-
-
-            </div>
-            <div class="col-12 col-xl-1 my-3 mb-5 d-flex justify-content-center align-items-center">
-                <a asp-page="/experts/index" class="text-dark">
-                    <i class="bi bi-arrow-left h1"></i>
+                <a asp-page="/AboutUs/Index" class="btn-brand-outline">
+                    اقرأ المزيد عنا
+                    <i class="bi bi-arrow-left"></i>
                 </a>
             </div>
+
+            <div class="col-lg-6" data-aos="zoom-in">
+                <div class="about-illustration-wrap">
+                    <img src="~/images/landing/Online Personal Trainer-pana.png"
+                         alt="التدريب الشخصي والاستشارات عبر لياقتي" />
+                </div>
+            </div>
         </div>
     </div>
+</section>
 
-    <h4 data-aos="fade-up">
-        نحن هنا لمساعدتك في الوصول للوزن المثالي وجسم صحي سليم خالي من الأمراض
-    </h4>
-    <h4 data-aos="fade-up">
-        يمكنك التواصل معنا مباشرة والتحدث بكل ثقة وسرية تامة
-    </h4>
-</div>
-
-<div class="container-fluid text-center">
-    <h1 style="border-top: 5px solid var(--primary-soft); width: 15%"
-        class="mx-auto"></h1>
-    <h1 class="pb-3 pt-1 fw-bold" data-aos="fade-up">آراء المشتركين</h1>
-    <img src="~/images/landing/M.png" class="img-fluid" alt="" data-aos="fade-up" />
+<!-- 3. خدمات لياقتي -->
+<section id="services" class="landing-section landing-section--soft">
     <div class="container-xl">
-        <div class="row align-content-center justify-content-center align-items-center">
-            <div class="col-12 col-md-6 col-lg-4 p-4 px-lg-5" data-aos="fade-up">
-                <div>
-                    <img src="~/images/landing/b.png" class="w-25 d-block mx-auto" alt="" />
-                    <div class="d-flex me-4">
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="section-eyebrow">
+                <i class="bi bi-stars"></i>
+                خدماتنا الأساسية
+            </span>
+            <h2 class="section-heading">خدمات لياقتي</h2>
+            <p class="section-subtitle mx-auto">
+                كل ما تحتاجه لبناء روتينك الصحي في مسار واحد متكامل بين التمرين والتغذية.
+            </p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div class="col" data-aos="fade-up">
+                <article class="service-showcase-card">
+                    <div class="service-showcase-media">
+                        <img src="~/images/landing/xpvlzfimzgo18_article.png" alt="الأنظمة الغذائية" />
+                        <div class="service-showcase-overlay">
+                            <h3>أنظمة غذائية</h3>
+                        </div>
                     </div>
-                    <div class="text-start mt-2">
-                        <p class="me-4 mb-0 fw-bold">
-                            موقع رائع لقد ساعدني على نزول 18 كيلو في شهرين وتحسن روتيني
-                            اليومي
+                    <div class="service-showcase-body">
+                        <p>
+                            اتّبع النظام الغذائي المناسب لجسمك تحت إشراف أخصائيي التغذية، مع خطط تراعي الحالات الصحية والأمراض المزمنة.
                         </p>
-                        <p style="color: var(--primary-soft)" class="me-4 mt-2 fw-bold">
-                            محمد_عبدو
+                        <a asp-page="/MealPlan/Index" class="btn-brand-soft service-showcase-link">
+                            تصفّح الأنظمة الغذائية
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col" data-aos="fade-up" data-aos-delay="80">
+                <article class="service-showcase-card">
+                    <div class="service-showcase-media">
+                        <img src="~/images/landing/Group 940.png" alt="الوصفات الصحية" />
+                        <div class="service-showcase-overlay">
+                            <h3>وصفات صحية</h3>
+                        </div>
+                    </div>
+                    <div class="service-showcase-body">
+                        <p>
+                            حضّر وجباتك من مجموعة وصفات صحية متوازنة وسريعة التحضير بمعلومات غذائية واضحة لكل وجبة.
+                        </p>
+                        <a asp-page="/HealthyRecipes/Index" class="btn-brand-soft service-showcase-link">
+                            استكشف الوصفات
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col" data-aos="fade-up" data-aos-delay="160">
+                <article class="service-showcase-card">
+                    <div class="service-showcase-media">
+                        <img src="~/images/landing/Group 941.png" alt="البرامج الرياضية" />
+                        <div class="service-showcase-overlay">
+                            <h3>برامج رياضية</h3>
+                        </div>
+                    </div>
+                    <div class="service-showcase-body">
+                        <p>
+                            برامج تدريبية منظّمة بالأسابيع والأيام مع تمارين مصوّرة ومتابعة مستمرة لتقدّمك خطوة بخطوة.
+                        </p>
+                        <a asp-page="/SportProgram/Index" class="btn-brand-soft service-showcase-link">
+                            ابدأ برنامجك الرياضي
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. منتجات لياقتي -->
+<section class="landing-section">
+    <div class="container-xl">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-aos="fade-up">
+            <div>
+                <span class="section-eyebrow">
+                    <i class="bi bi-bag-check-fill"></i>
+                    متجر لياقتي
+                </span>
+                <h2 class="section-heading mb-1">منتجات لياقتي</h2>
+                <p class="section-subtitle mb-0">
+                    مكمّلات غذائية وأجهزة تمرين موثوقة لدعم أهدافك في المنزل أو النادي.
+                </p>
+            </div>
+            <a asp-page="/Products/Index" class="btn-brand">
+                تصفّح المتجر كاملاً
+                <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="product-category-card">
+                    <div class="product-mosaic">
+                        <div class="product-mosaic__item">
+                            <img src="~/images/landing/pexels-jellybee-8940754.png" alt="مكمّلات غذائية" />
+                        </div>
+                        <div class="product-mosaic__item">
+                            <img src="~/images/landing/pexels-correxiko-collagen-6475111.png" alt="فيتامينات وبروتين" />
+                        </div>
+                    </div>
+                    <div>
+                        <h3>المكمّلات الغذائية والفيتامينات</h3>
+                        <p class="mt-2">
+                            نقدّم لك مكمّلات غذائية مختارة تساعدك على تحسين الأداء البدني والاستشفاء العضلي والوصول لجسم صحي ومتوازن.
                         </p>
                     </div>
                 </div>
             </div>
-            <div class="col-12 col-md-6 col-lg-4 p-4 px-lg-5" data-aos="fade-up">
-                <div>
-                    <img src="~/images/landing/b.png" class="w-25 d-block mx-auto" alt="" />
-                    <div class="d-flex me-4">
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
+
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="product-category-card">
+                    <div class="product-mosaic">
+                        <div class="product-mosaic__item">
+                            <img src="~/images/landing/pexels-pixabay-39671.png" alt="أجهزة رياضية" />
+                        </div>
+                        <div class="product-mosaic__item">
+                            <img src="~/images/landing/pexels-kseniia-lopyreva-4959811.png" alt="أدوات اللياقة البدنية" />
+                        </div>
                     </div>
-                    <div class="text-start mt-2">
-                        <p class="me-4 mb-0 fw-bold">
-                            موقع رائع لقد ساعدني على نزول 18 كيلو في شهرين وتحسن روتيني
-                            اليومي
-                        </p>
-                        <p style="color: var(--primary-soft)" class="me-4 mt-2 fw-bold">
-                            محمد_عبدو
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4 p-4 px-lg-5" data-aos="fade-up">
-                <div>
-                    <img src="~/images/landing/b.png" class="w-25 d-block mx-auto" alt="" />
-                    <div class="d-flex me-4">
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                        <i class="bx bxs-star fs-5 text-warning"></i>
-                    </div>
-                    <div class="text-start mt-2">
-                        <p class="me-4 mb-0 fw-bold">
-                            موقع رائع لقد ساعدني على نزول 18 كيلو في شهرين وتحسن روتيني
-                            اليومي
-                        </p>
-                        <p style="color: var(--primary-soft)" class="me-4 mt-2 fw-bold">
-                            محمد_عبدو
+                    <div>
+                        <h3>أجهزة وأدوات اللياقة البدنية</h3>
+                        <p class="mt-2">
+                            تشكيلة متكاملة من الأوزان وأدوات التمرين والأجهزة الرياضية لتتمكّن من ممارسة مختلف التمارين في أي مكان.
                         </p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="app-download-section position-relative py-5">
-    <div class="container">
-        <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-12 col-xl-6 order-2 order-xl-1 text-center text-xl-end">
-                <h2 class="app-download-title" data-aos="fade-up">لياقتك أينما كنت</h2>
-                <h3 class="app-download-subtitle" data-aos="fade-up">حمّل تطبيق لياقتي</h3>
-                <p class="app-download-desc" data-aos="fade-up">واحتفظ بتمارينك ونظامك الغذائي</p>
-                <p class="app-download-desc" data-aos="fade-up">تحدّث مع مدربك في أي وقت</p>
+</section>
 
-                <div class="app-store-badges" data-aos="fade-up">
-                    <a href="#" class="store-badge" aria-label="Google Play">
-                        <img src="~/images/landing/pl.png" alt="" />
+<!-- 5. المدونة -->
+<section class="landing-section landing-section--tint">
+    <div class="container-xl">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-aos="fade-up">
+            <div>
+                <span class="section-eyebrow">
+                    <i class="bi bi-journal-richtext"></i>
+                    المعرفة الصحية
+                </span>
+                <h2 class="section-heading mb-1">أحدث مقالات المدونة</h2>
+                <p class="section-subtitle mb-0">
+                    مقالات مدعومة بالبحوث لمساعدتك على رعاية جسمك وعقلك بأسلوب عملي.
+                </p>
+            </div>
+            <a asp-page="/Articles/Index" class="btn-brand-outline">
+                جميع المقالات
+                <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.articles)
+            {
+                <div class="col" data-aos="fade-up">
+                    <article class="blog-card">
+                        <div class="blog-card__media">
+                            <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id">
+                                <img src="@(string.IsNullOrEmpty(item.Image) ? "/Images/default.png" : item.Image)"
+                                     alt="@item.Title" />
+                            </a>
+                        </div>
+                        <div class="blog-card__body">
+                            <div class="blog-card__meta">
+                                <span class="badge-brand">@(item.Category?.Name ?? "رشاقة وتغذية")</span>
+                                @if (item.avgReading > 0)
+                                {
+                                    <span class="small text-muted tnums">
+                                        <i class="bi bi-clock me-1"></i>@item.avgReading د قراءة
+                                    </span>
+                                }
+                            </div>
+                            <h3 class="blog-card__title">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id">@item.Title</a>
+                            </h3>
+                            <div class="blog-card__footer">
+                                <a asp-page="/Articles/ArticleDetail" asp-route-id="@item.Id" class="blog-read-link">
+                                    اقرأ المقال
+                                    <i class="bi bi-arrow-left"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 6. مدربو لياقتي -->
+<section class="landing-section">
+    <div class="container-xl">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-aos="fade-up">
+            <div>
+                <span class="section-eyebrow">
+                    <i class="bi bi-award-fill"></i>
+                    فريق الخبراء
+                </span>
+                <h2 class="section-heading mb-1">مدربو لياقتي</h2>
+                <p class="section-subtitle mb-0">
+                    نحن هنا لمساعدتك في الوصول إلى الوزن الصحي ونمط حياة متوازن بكل ثقة وخصوصية.
+                </p>
+            </div>
+            <a asp-page="/Experts/Index" class="btn-brand-outline">
+                جميع الخبراء
+                <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Users)
+            {
+                var whatsappUrl = liaqatiV10.Pages.Home.IndexModel.SafeSocialUrl(item.WhatsApp);
+                var instaUrl = liaqatiV10.Pages.Home.IndexModel.SafeSocialUrl(item.Instagram);
+                var twitterUrl = liaqatiV10.Pages.Home.IndexModel.SafeSocialUrl(item.Twitter);
+
+                <div class="col" data-aos="fade-up">
+                    <article class="expert-card">
+                        <div class="expert-card__avatar">
+                            <img src="@(string.IsNullOrEmpty(item.Photo) ? "/Images/user.jpg" : item.Photo)"
+                                 alt="@item.Fname @item.Lname" />
+                        </div>
+                        <h3 class="expert-card__name">@item.Fname @item.Lname</h3>
+                        <span class="badge-brand">@(string.IsNullOrWhiteSpace(item.Specialization) ? "مدرب لياقة" : item.Specialization)</span>
+
+                        @if (whatsappUrl != null || instaUrl != null || twitterUrl != null)
+                        {
+                            <div class="expert-card__socials">
+                                @if (whatsappUrl != null)
+                                {
+                                    <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="expert-social-btn" aria-label="واتساب">
+                                        <i class="bi bi-whatsapp"></i>
+                                    </a>
+                                }
+                                @if (instaUrl != null)
+                                {
+                                    <a href="@instaUrl" target="_blank" rel="noopener noreferrer" class="expert-social-btn" aria-label="إنستغرام">
+                                        <i class="bi bi-instagram"></i>
+                                    </a>
+                                }
+                                @if (twitterUrl != null)
+                                {
+                                    <a href="@twitterUrl" target="_blank" rel="noopener noreferrer" class="expert-social-btn" aria-label="تويتر">
+                                        <i class="bi bi-twitter"></i>
+                                    </a>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3"></div>
+                        }
+
+                        <a asp-page="/Experts/ExpertProfile" asp-route-id="@item.Id" class="btn-brand-soft mt-auto">
+                            عرض الملف الشخصي
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 7. آراء المشتركين -->
+<section class="landing-section landing-section--soft">
+    <div class="container-xl">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="section-eyebrow">
+                <i class="bi bi-chat-quote-fill"></i>
+                تجارب حقيقية
+            </span>
+            <h2 class="section-heading">آراء المشتركين</h2>
+            <p class="section-subtitle mx-auto">
+                انطباعات أعضائنا بعد الالتزام بالبرامج الرياضية والأنظمة الغذائية على المنصة.
+            </p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="col" data-aos="fade-up">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars" aria-label="تقييم 5 من 5">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                        «ساعدني النظام الغذائي المتدرج ومتابعة التمارين اليومية على تحسين لياقتي ونشاطي خلال شهرين دون حرمان.»
+                    </p>
+                    <div class="testimonial-author">
+                        <span class="testimonial-avatar">أ</span>
+                        <div>
+                            <strong class="d-block text-dark">أحمد منصور</strong>
+                            <small class="text-muted">مشترك برنامج اللياقة</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col" data-aos="fade-up" data-aos-delay="80">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars" aria-label="تقييم 5 من 5">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                        «الوصفات الصحية واضحة وسريعة التحضير، وتقسيم الوجبات بالسعرات والبروتين سهّل عليّ الالتزام يومياً.»
+                    </p>
+                    <div class="testimonial-author">
+                        <span class="testimonial-avatar">س</span>
+                        <div>
+                            <strong class="d-block text-dark">سارة خالد</strong>
+                            <small class="text-muted">مشتركة الأنظمة الغذائية</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col" data-aos="fade-up" data-aos-delay="160">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars" aria-label="تقييم 5 من 5">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="testimonial-quote">
+                        «تواصلت عبر الاستشارات مع أخصائي التغذية وحصلت على رد دقيق وسريع ساعدني في ضبط روتيني الرياضي.»
+                    </p>
+                    <div class="testimonial-author">
+                        <span class="testimonial-avatar">ع</span>
+                        <div>
+                            <strong class="d-block text-dark">عمر حمد</strong>
+                            <small class="text-muted">مستفيد من الاستشارات</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. تحميل التطبيق -->
+<section class="app-download-section py-5">
+    <div class="container-xl position-relative" style="z-index: 1;">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-12 col-xl-6 order-2 order-xl-1 text-center text-xl-start" data-aos="fade-up">
+                <span class="section-eyebrow">
+                    <i class="bi bi-phone-fill"></i>
+                    تطبيق الجوال
+                </span>
+                <h2 class="app-download-title">لياقتك أينما كنت</h2>
+                <h3 class="app-download-subtitle">تطبيق لياقتي بين يديك قريباً</h3>
+                <p class="app-download-desc">احتفظ بتمارينك ونظامك الغذائي في جيبك وتابع جدولك اليومي بسهولة.</p>
+                <p class="app-download-desc">تواصل مع مدربك واستعرض أحدث الوصفات الصحية في أي وقت.</p>
+
+                <div class="app-store-badges">
+                    <a asp-page="/ContactUs/Index" class="store-badge" aria-label="Google Play">
+                        <img src="~/images/landing/pl.png" alt="Google Play" />
                         <span class="store-badge-text">
-                            <small>GET IT ON</small>
+                            <small>قريباً على</small>
                             <strong>Google Play</strong>
                         </span>
                     </a>
-                    <a href="#" class="store-badge" aria-label="App Store">
-                        <img src="~/images/landing/ap.png" alt="" />
+                    <a asp-page="/ContactUs/Index" class="store-badge" aria-label="App Store">
+                        <img src="~/images/landing/ap.png" alt="App Store" />
                         <span class="store-badge-text">
-                            <small>Download on the</small>
+                            <small>قريباً على</small>
                             <strong>App Store</strong>
                         </span>
                     </a>
                 </div>
             </div>
 
-            <div class="col-12 col-xl-6 order-1 order-xl-2 d-flex justify-content-center"
-                 data-aos="fade-up">
+            <div class="col-12 col-xl-6 order-1 order-xl-2 d-flex justify-content-center" data-aos="zoom-in">
                 <div class="app-phone-wrap">
                     <img src="~/images/landing/img.png"
                          class="app-phone-img"
-                         alt="تطبيق لياقتي" />
-                    <img src="~/images/landing/now.png"
-                         class="app-now-bubble"
-                         alt="" />
+                         alt="معاينة تطبيق لياقتي" />
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-
-
-@section Scripts{
+@section Scripts {
     <script src="~/JavaScript/aos.js"></script>
     <script>
         AOS.init({
-            disable: false, // accepts following values: 'phone', 'tablet', 'mobile', boolean, expression or function
-            debounceDelay: 50, // the delay on debounce used while resizing window (advanced)
-            throttleDelay: 99, // the delay on throttle used while scrolling the page (advanced)
-            offset: 200, // offset (in px) from the original trigger point
-            delay: 0, // values from 0 to 3000, with step 50ms
-            duration: 1000, // values from 0 to 3000, with step 50ms
-            easing: "ease", // default easing for AOS animations
-            once: false, // whether animation should happen only once - while scrolling down
-            mirror: false, // whether elements should animate out while scrolling past them
-            anchorPlacement: "top-bottom", // defines which position of the element regarding to window should trigger the animation
+            once: true,
+            duration: 600,
+            offset: 60,
+            easing: "ease-out"
         });
     </script>
-            }
+}

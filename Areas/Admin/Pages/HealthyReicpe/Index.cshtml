@@ -21,10 +21,6 @@
     {
         parms.Add(nameof(Model.DietaryTypeParams), string.Join(',', Model.HealthyRecipeQueryParamters.DietaryType).ToString());
     }
-    if (Model.HealthyRecipeQueryParamters.SortOrder == "asc")
-        parms["SortOrder"] = "desc";
-    else
-        parms["SortOrder"] = "asc";
 }
 @section Styles{
     <link rel="stylesheet" type="text/css" href="~/assets/css/Tables.css" asp-append-version="true">
@@ -38,7 +34,7 @@
         }
     </style>
 }
-<form method="get">
+<form method="get" id="filterForm"></form>
     <div class="offcanvas offcanvas-end" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title" id="staticBackdropLabel">تصفية</h5>
@@ -50,29 +46,29 @@
                 <div class=" py-2">
                     <label class="form-label">بحث عام</label>
 
-                    <input class="form-control " asp-for="@Model.HealthyRecipeQueryParamters.SearchTearm" id="SearchTearm" name="SearchTearm" type="search" placeholder="بحث" aria-label="Search">
+                    <input form="filterForm" class="form-control " asp-for="@Model.HealthyRecipeQueryParamters.SearchTearm" id="SearchTearm" name="SearchTearm" type="search" placeholder="بحث" aria-label="Search">
                 </div>
                 <div>
                     <label class="form-label">اسم الوصفة </label>
-                    <select name="Title" class="form-select" asp-items="@Model.Titles" asp-for="@Model.HealthyRecipeQueryParamters.Title" id="single-select-field" data-placeholder="  حدد اسم الصنف" onchange="submit()">
+                    <select form="filterForm" name="Title" class="form-select" asp-items="@Model.Titles" asp-for="@Model.HealthyRecipeQueryParamters.Title" id="single-select-field" data-placeholder="  حدد اسم الصنف" onchange="this.form.submit()">
                         <option value="">  حدد اسم الوصفة</option>
                     </select>
                 </div>
 
                 <div>
                     <label class="form-label">النوع الغذائي</label>
-                    <select name="DietaryType" class="form-select w-100" asp-items="@Model.DietaryType" asp-for="@Model.HealthyRecipeQueryParamters.DietaryType" id="multiple-select-DietaryType" data-placeholder="  حدد اسم الصنف" onchange="submit()" multiple>
+                    <select form="filterForm" name="DietaryType" class="form-select w-100" asp-items="@Model.DietaryType" asp-for="@Model.HealthyRecipeQueryParamters.DietaryType" id="multiple-select-DietaryType" data-placeholder="  حدد اسم الصنف" onchange="this.form.submit()" multiple>
                         <option value="" disabled>  حدد النوع الغذائي</option>
                     </select>
                 </div>
                 <div>
                     <label class="form-label">نوع الوجبة </label>
-                    <select name="MealType" class="form-select w-100" asp-items="@Model.MealType" asp-for="@Model. HealthyRecipeQueryParamters.MealType" id="multiple-select-MealType" data-placeholder="  حدد اسم الصنف" onchange="submit()" multiple>
+                    <select form="filterForm" name="MealType" class="form-select w-100" asp-items="@Model.MealType" asp-for="@Model.HealthyRecipeQueryParamters.MealType" id="multiple-select-MealType" data-placeholder="  حدد اسم الصنف" onchange="this.form.submit()" multiple>
                         <option value="" disabled>  حدد نوع الوجبة</option>
                     </select>
                 </div>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-outline-primary me-1" type="submit">إظهار النتائج</button>
+                    <button form="filterForm" class="btn btn-outline-primary me-1" type="submit">إظهار النتائج</button>
                     <button type="button" class="btn btn-primary-gradien" id="single-select-field-clear">إلغاء جميع الفلاتر</button>
                 </div>
 
@@ -81,7 +77,7 @@
     </div>
 
 
-    <input type="hidden" name="CurPage" asp-for="@Model.HealthyRecipeQueryParamters.CurPage" />
+    <input form="filterForm" type="hidden" name="CurPage" asp-for="@Model.HealthyRecipeQueryParamters.CurPage" />
 
     <div class="container-lg ">
         <div class=" ">
@@ -113,8 +109,8 @@
                             <div class=" d-flex justify-content-end align-items-center gap-2">
                                 <p class="m-0 h5"> ترتيب حسب :</p>
                                 <div class="d-flex justify-content-center  align-items-center  gap-2">
-                                    <select name="SortBy" onchange="submit();" class="form-select " style="min-width:200px" asp-items="@Model.SortList" asp-for="@Model. HealthyRecipeQueryParamters.SortBy"></select>
-                                    <select name="SortOrder" onchange="submit();" class="form-select" asp-for="@Model. HealthyRecipeQueryParamters.SortOrder">
+                                    <select form="filterForm" name="SortBy" onchange="this.form.submit();" class="form-select " style="min-width:200px" asp-items="@Model.SortList" asp-for="@Model.HealthyRecipeQueryParamters.SortBy"></select>
+                                    <select form="filterForm" name="SortOrder" onchange="this.form.submit();" class="form-select" asp-for="@Model.HealthyRecipeQueryParamters.SortOrder">
                                         <option value="asc">أ-ي</option>
                                         <option value="desc">ي-أ</option>
                                     </select>
@@ -213,7 +209,7 @@
                                                             <div class="row w-100 g-0">
                                                                 <div class="col p-3">
                                                                     <div class="img__box position-relative rounded-3 overflow-hidden h-100 p-3">
-                                                                        <img src=@item.Image
+                                                                        <img src="@CommonMethods.SafeImage(item.Image)"
                                                                              class="position-absolute top-0 start-0 w-100 h-100"
                                                                              style="object-fit: cover"
                                                                              alt="..." />
@@ -275,7 +271,7 @@
                                             <div class="d-flex justify-content-between align-items-center flex-wrap">
                                                 <div>
                                                     <span class="d-inline-block me-3 text-sm">
-                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إالى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
+                                                        الحقول من @Model.QueryPageResult.FirstRowOnPage إلى  @Model.QueryPageResult.LastRowOnPage من @Model.QueryPageResult.TotalCount
                                                     </span>
                                                 </div>
                                                 @{
@@ -290,8 +286,8 @@
 
 
                                                     <div class="d-flex justify-content-center gap-2 align-items-center">
-                                                        <label asp-for="@Model. HealthyRecipeQueryParamters.Size" class="text-sm m-0">عدد الصفوف لكل صفحة</label>
-                                                        <select name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.HealthyRecipeQueryParamters.Size" onchange="submit()">
+                                                        <label asp-for="@Model.HealthyRecipeQueryParamters.Size" class="text-sm m-0">عدد الصفوف لكل صفحة</label>
+                                                        <select form="filterForm" name="Size" class="form-select text-sm w-auto" asp-items="@Model.lstPageSize" asp-for="@Model.HealthyRecipeQueryParamters.Size" onchange="this.form.submit()">
                                                         </select>
                                                     </div>
                                                     <nav aria-label="Page navigation example ">
@@ -342,23 +338,18 @@
     </div>
 
 
-
-</form>
-
-
 @section Scripts{
-    <script src="~/javascript/table.js" asp-append-version="true"></script>
     <script src="~/lib/sweetalert2/sweetalert2.min.js"></script>
-    <script src="~/javascript/script.js" asp-append-version="true"></script>
     <script src="~/lib/select2/js/select2.full.min.js"></script>
     <script>
-        $('#multiple-select-MealType').select2({ theme: "bootstrap-5", width: '100%', placeholder: $(this).data('placeholder'), closeOnSelect: false, });
-        $('#multiple-select-DietaryType').select2({ theme: "bootstrap-5", width: '100%', placeholder: $(this).data('placeholder'), closeOnSelect: false, });
-        $('#single-select-field').select2({ theme: "bootstrap-5", width: '100%', placeholder: $(this).data('placeholder'), });
+        $('#multiple-select-MealType, #multiple-select-DietaryType').each(function () {
+            $(this).select2({ theme: "bootstrap-5", width: '100%', placeholder: $(this).data('placeholder'), closeOnSelect: false });
+        });
+        $('#single-select-field').select2({ theme: "bootstrap-5", width: '100%', placeholder: $('#single-select-field').data('placeholder') });
         $("#single-select-field-clear").on("click", function () {
-            $('#single-select-field').val(null).trigger("change");
-            $('#multiple-select-DietaryType').val(null).trigger("change");
-            $('#multiple-select-MealType').val(null).trigger("change");
+            $('#single-select-field, #multiple-select-DietaryType, #multiple-select-MealType').val(null).trigger("change");
+            $('#SearchTearm').val("");
+            $('#filterForm').trigger("submit");
         });
     </script>
     <script>

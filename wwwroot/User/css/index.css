@@ -1,26 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap");
-
-/*@import "/assets/css/nice-select2.css";
-@import "/assets/css/bootstrap.rtl.min.css";
-@import "/assets/css/bootstrap-icons.css";*/
-
-/* درجات لون الهوية الموحّدة — عدّل من هنا فقط، وينتشر اللون بالموقع كله */
-:root {
-    --primary-color: #a864c8; /* البانفسج الأساسي: الأزرار، الروابط، الحالات النشطة */
-    --secondary-color: #a864c8; /* محفوظ للتوافق مع الاستخدام القديم */
-    --primary-soft: #b9aff5; /* بانفسج فاتح: خلفيات الأزرار الخفيفة والفلاتر */
-    --primary-light: #e4dfff; /* أفتح درجة: خلفيات الأقسام والنصوص الملونة */
-    --primary-footer: #be8adc; /* درجة الفوتر والنشرات */
-    --primary-dark: #9d3fd4; /* أغمق درجة: hover وسحب الوضع النشط */
-    --accent-orange: #ff725e; /* برتقالي التحديد: نقاط القوائم والنصوص */
-}
+/* التوكنز الموحّدة وخط Tajawal معرّفة في _Layout.cshtml و ~/css/brand.css */
 
 html,
-body,
-* {
-    margin: 0;
-    font-family: "Tajawal", sans-serif;
+body {
+    font-family: var(--font, "Tajawal", "Cairo", sans-serif);
+    color: var(--gray-900, #111827);
+}
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -396,7 +384,8 @@ body.disable-scroll {
         text-decoration: none;
         display: block;
         padding: 10px 0;
-        color: blueviolet;
+        color: var(--brand-700, #7E2FA5);
+        font-weight: 700;
     }
 
 .navbar-container .nav-item .nav-link {
@@ -412,7 +401,11 @@ body.disable-scroll {
 }
 
 .navLarge .nav-item {
-    padding: 10px;
+    padding: 8px 6px;
+}
+
+.navLarge .nav-link {
+    white-space: nowrap;
 }
 
 .dropdown-menu {
@@ -492,7 +485,7 @@ body.disable-scroll {
     height: 52px;
     border-radius: 50%;
     background: #fff;
-    color: var(--primary-soft);
+    color: var(--brand-600, #8E3AB8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -519,8 +512,8 @@ body.disable-scroll {
     height: 42px;
     border-radius: 50%;
     border: none;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--primary-soft);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--brand-600, #8E3AB8);
     font-size: 1.25rem;
     display: flex;
     align-items: center;
@@ -535,8 +528,8 @@ body.disable-scroll {
 }
 
 .ex-fav.active {
-    background: #fff0f3;
-    color: #e63950;
+    background: var(--danger-soft, #FDECEA);
+    color: var(--danger, #D64545);
 }
 
 .ex-fav.busy {
@@ -555,16 +548,16 @@ body.disable-scroll {
     align-self: flex-start;
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--primary-soft);
-    background: var(--primary-light);
+    color: var(--brand-800, #632189);
+    background: var(--brand-100, #EDE3FA);
     border-radius: 999px;
-    padding: 0.25rem 0.7rem;
+    padding: 0.25rem 0.75rem;
 }
 
 .ex-card-title {
     margin: 0.6rem 0 0.4rem;
     font-weight: 700;
-    color: #241a3e;
+    color: var(--gray-900, #111827);
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
@@ -572,13 +565,13 @@ body.disable-scroll {
 }
 
 .ex-rate {
-    color: #f5b301;
+    color: var(--rating, #F5B301);
     font-size: 0.9rem;
     letter-spacing: 2px;
 }
 
 .ex-rate .bi-star { /* النجوم الفارغة */
-    color: #e3ddf1;
+    color: var(--gray-300, #CBD5E1);
 }
 
 .ex-card-footer {
@@ -592,7 +585,8 @@ body.disable-scroll {
 
 .ex-price {
     font-weight: 800;
-    color: #e63950;
+    color: var(--brand-800, #632189);
+    font-variant-numeric: tabular-nums;
     font-size: 1.05rem;
     white-space: nowrap;
 }
@@ -603,17 +597,18 @@ body.disable-scroll {
     gap: 0.4rem;
     border: none;
     border-radius: 999px;
-    background: var(--primary-soft);
+    background: var(--brand-600, #8E3AB8);
     color: #fff;
     font-size: 0.85rem;
     font-weight: 700;
-    padding: 0.45rem 0.9rem;
+    padding: 0.48rem 0.95rem;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
     transition: background 0.25s ease, transform 0.2s ease;
 }
 
 .ex-cart:hover {
-    background: var(--primary-color);
+    background: var(--brand-700, #7E2FA5);
 }
 
 .ex-cart:active {
@@ -626,7 +621,7 @@ body.disable-scroll {
 }
 
 .ex-cart.done {
-    background: #2fbf71;
+    background: var(--success, #1F9D6B);
 }
 .img-box img {
         transition: 0.2s;
@@ -660,7 +655,7 @@ body.disable-scroll {
 }
 
     .carousel-indicators button {
-        background-color: #205e61 !important;
+        background-color: var(--brand-600, #8E3AB8) !important;
     }
 
 .carousel-control-prev {
@@ -675,12 +670,12 @@ body.disable-scroll {
 
 
 .Exercises_duration_Color {
-    color: var(--primary-light);
+    color: var(--brand-700, #7E2FA5);
 }
 
 .btn_Exercises_duration {
-    background-color: var(--primary-soft);
-    color: #fff !important; /* النص أبيض حتى مع كلاسات text-black على نفس العنصر */
+    background-color: var(--brand-600, #8E3AB8);
+    color: #fff !important;
 }
 
 .bgFooter {
@@ -717,7 +712,8 @@ a {
     }
 
         .subs-menu li a:hover {
-            background-color: #9e92e2b0;
+            background-color: var(--brand-50, #F6F1FC);
+            color: var(--brand-700, #7E2FA5) !important;
         }
 
 .hoverabllink:hover .subs-menu {
@@ -755,11 +751,11 @@ a {
     }
 
         .account .login-menu li a {
-            color: var(--primary-color) !important;
+            color: var(--brand-700, #7E2FA5) !important;
         }
 
             .account .login-menu li a:hover {
-                background: #EFF4F7;
+                background: var(--brand-50, #F6F1FC);
             }
 
 .account .hoverabllink:hover .login-menu {
@@ -776,16 +772,24 @@ a {
 
 .pagination .page-link {
     cursor: pointer;
-    font-size: 18px;
-    padding: 10px 20px;
-    border: none;
-    color: black;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    color: var(--gray-700, #374151);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+    .pagination .page-link:hover {
+        background: var(--brand-50, #F6F1FC);
+        color: var(--brand-700, #7E2FA5);
+    }
+
     .pagination .page-link.active {
-        border-radius: 4px !important;
-        color: white;
-        background: var(--primary-color);
+        border-radius: var(--radius-sm, 8px) !important;
+        color: #fff;
+        background: var(--brand-600, #8E3AB8);
         border: none;
     }
 

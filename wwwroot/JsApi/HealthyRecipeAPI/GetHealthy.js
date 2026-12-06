@@ -4,192 +4,102 @@ var formSystem = document.getElementById("formProgramSystem");
 var DivSystem = document.getElementById("DivSystem");
 var SelectHealthy = document.getElementById("SelectHealthy");
 var btnSave = document.getElementById("btnSave");
-var IdMeal = document.getElementById("IdMeal").value;
+var IdMealEl = document.getElementById("IdMeal") || document.getElementById("IdProg");
+var IdMeal = IdMealEl ? IdMealEl.value : "";
 
-getHealthy("SelectHealthy");
-
-function SaveProg(event) {
-
-
-
-    DivSystem.classList = "container-lg my-5 d-block";
-
-    btnSave.hidden = true;
-
-    forms.submit();
-
+if (typeof getdataHealty === "function" && SelectHealthy) {
+    getdataHealty("SelectHealthy");
 }
 
-//window.onload = function () {
-//    getHealthy("SelectHealthy");
-
-
-
-
+function SaveProg() {
+    if (DivSystem) DivSystem.classList = "container-lg my-5 d-block";
+    if (btnSave) btnSave.hidden = true;
+    if (forms) forms.submit();
+}
 
 var day = 1;
 var week = 1;
 var Exercies = [];
 var Calend = [];
 
-
 var selectLengthWeek = document.getElementById("selectLengthWeek");
-
-var SelectExercise = document.getElementById("SelectHealthy");
-
 var selectDays = document.getElementById("selectDays");
-
-
-
-
 var BtnAddHealtyMeal = document.getElementById("BtnAddHealtyMeal");
-BtnAddHealtyMeal.addEventListener("click", AddDaysHealtyMeal);
 
-
-//selectLength.addEventListener("change", LengthProgram);
-
-selectLengthWeek.addEventListener("change", selectLengthWeekFun);
-selectDays.addEventListener("change", selectDaysFun);
-
-SelectExercise.addEventListener("change", SelectExerciseFun);
-var rowExerciesForm = document.getElementById("rowExerciesForm");
+if (BtnAddHealtyMeal) BtnAddHealtyMeal.addEventListener("click", AddDaysHealtyMeal);
+if (selectLengthWeek) selectLengthWeek.addEventListener("change", selectLengthWeekFun);
+if (selectDays) selectDays.addEventListener("change", selectDaysFun);
+if (SelectHealthy) SelectHealthy.addEventListener("change", SelectExerciseFun);
 
 function selectLengthWeekFun(event) {
     week = event.target.value;
 }
+
 function selectDaysFun(event) {
-
     day = event.target.value;
-
-
 }
-function SelectExerciseFun(event) {
-    Exercies = [];
 
+function SelectExerciseFun() {
+    Exercies = [];
+    if (!SelectHealthy) return;
     for (var option of SelectHealthy.options) {
         if (option.selected) {
             Exercies.push(option.value);
-
         }
     }
-
-
 }
 
-
-
-
-//function LengthProgram(event) {
-//    length = event.target.value;
-//    selectLengthWeek.innerHTML = "";
-//    for (var x = 1; x <= length; x++) {
-//        let li = document.createElement("option");
-//        li.value = x;
-//        li.innerHTML = `الاسبوع  ${x} `;
-//        selectLengthWeek.appendChild(li);
-//    }
-
-
-
-//}
-
-
-function AddDaysHealtyMeal(event) {
-
+async function AddDaysHealtyMeal() {
+    SelectExerciseFun();
     Calend.push({
         Day: day,
         Week: week,
         Exercies: [Exercies]
     });
 
-    for (var x = 0; x < Exercies.length; x++) {
-
-
+    var currentMealId = IdMeal || (IdMealEl ? IdMealEl.value : "");
+    var requests = Exercies.map((recipeId, idx) => {
         var payload = {
-            Id: IdProg + Math.random(),
+            Id: currentMealId + "_" + Date.now() + "_" + idx,
             isComplete: false,
-            HealthyRecdpeId: Exercies[x],
-            MealPlansId: IdMeal,
-            Day: parseInt(day),
-            Week: parseInt(week),
-
-
-
+            HealthyRecdpeId: recipeId,
+            MealPlansId: currentMealId,
+            Day: parseInt(day, 10) || 1,
+            Week: parseInt(week, 10) || 1,
         };
-    
+        return addMealHealthyForm(JSON.stringify(payload));
+    });
 
-        var payloadstringify = JSON.stringify(payload);
-
-
-
-
-        addMealHealthyForm(payloadstringify).then((d) => {
-
-            console.table(d);
-
-            if (d !== undefined && d.status === 'ok') {
-
-
-                console.log("true");
-                return;
-
-
-            }
-            else {
-                console.log("false");
-
-            }
-
-        });
-
-
-    }
-
-
-
-    formSystem.submit();
-
-
-
+    await Promise.all(requests);
+    if (formSystem) formSystem.submit();
 }
 
-
-
-
-
-
-
 function ShowMealHealthyModelEdit(modelid, dataObj) {
-
-
-
     let modelElm = document.getElementById(modelid);
+    if (!modelElm) return;
     var myModal = new bootstrap.Modal(modelElm, {
         keyboard: false
-    })
+    });
 
-    modelElm.querySelectorAll('span.field-validation-error').forEach((obj, i, a) => a[i].innerHTML = '');
+    modelElm.querySelectorAll('span.field-validation-error').forEach((el) => { el.innerHTML = ''; });
 
+    if (dataObj) {
+        const setVal = (selector, val) => {
+            const el = modelElm.querySelector(selector);
+            if (el) el.value = val ?? "";
+        };
+        setVal('#ExerciesprogramID', dataObj.Id ?? dataObj.id);
+        setVal('#Exercies_ProgramsportsProgramId', dataObj.MealPlansId ?? dataObj.mealPlansId);
+        setVal(modelElm.querySelector('#selectDaysEdit') ? '#selectDaysEdit' : '#selectDays', dataObj.Day ?? dataObj.day);
+        setVal('#selectLength', dataObj.Week ?? dataObj.week);
+        setVal('#Exercie', dataObj.HealthyRecdpeId ?? dataObj.healthyRecdpeId);
 
-    if (dataObj !== null) {
-
-
-        modelElm.querySelector('#ExerciesprogramID').value = dataObj.Id;
-        modelElm.querySelector('#Exercies_ProgramsportsProgramId').value = dataObj.SportsProgramId;
-
-
-        modelElm.querySelector('#selectDays').value = dataObj.Day;
-
-        modelElm.querySelector('#selectLength').value = dataObj.Week;
-        modelElm.querySelector('#Exercie').value = dataObj.ExerciseId;
-
-        getHealthy("SelectHealthy");
-
-
+        if (typeof getdataHealty === "function" && SelectHealthy) {
+            getdataHealty("SelectHealthy");
+        }
     }
 
-
-    myModal.toggle()
+    myModal.toggle();
 }
 
 

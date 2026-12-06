@@ -37,15 +37,15 @@ namespace liaqatiV10.Pages.Consultations
         {
             [Required(ErrorMessage = " عنوان السؤال مطلوب"), StringLength(200)]
             [Display(Name = "عنوان السؤال")]
-            public string? Title { get; set; }
+            public string Title { get; set; }
 
             [Required(ErrorMessage = " نص السؤال مطلوب"), StringLength(2000, MinimumLength = 10, ErrorMessage = "اكتب سؤالك ويجب أن يكون على الأقل 10 أحرف")]
             [Display(Name = "نص السؤال")]
-            public string? Description { get; set; }
+            public string Description { get; set; }
 
             [Required(ErrorMessage = " اختر نوع الاستشارة")]
             [Display(Name = "نوع الاستشارة")]
-            public string? CategoryId { get; set; }
+            public string CategoryId { get; set; }
         }
 
         [BindProperty]

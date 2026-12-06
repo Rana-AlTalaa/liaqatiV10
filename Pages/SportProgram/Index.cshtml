@@ -1,90 +1,36 @@
 ﻿@page
 @model liaqatiV10.Pages.SportProgram.IndexModel
-<link href="~/css/programdetails.css" rel="stylesheet" />
-
 @section Styles{
     <link href="~/lib/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
-
-    <style>
-
-        * {
-            
-        }
-
-        .bg-white-with-transparent {
-            background-color: rgba(255, 255, 255, 0.7) !important;
-        }
-
-        .overlay {
-            transition: 0.3s;
-            background-color: rgba(255, 255, 255, 0.4);
-        }
-
-        .hoverable-image:hover .overlay {
-            opacity: 0;
-        }
-
-        .more-details-btn {
-            opacity: 0;
-            transition: 0.3s;
-        }
-
-        .hoverable-image:hover .more-details-btn {
-            opacity: 1;
-        }
-
-        .meal-plan {
-            transition: 0.3s;
-        }
-
-            .meal-plan:hover {
-                border: 1px dashed #cb8cef;
-            }
-    </style>
+    <link href="~/user/css/Products.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/user/css/filter.css" rel="stylesheet" asp-append-version="true" />
 }
 
-<link href="~/user/css/filter.css" rel="stylesheet" asp-append-version="true" />
+<partial name="_CatalogHero" model='new CatalogHeroVM {
+    Eyebrow = "خطط تدريبية احترافية",
+    Title = "الأنظمة الرياضية",
+    Subtitle = "برامج تمارين منظّمة بالأسابيع تناسب مستواك وهدفك البدني بإشراف خبرائنا.",
+    BackgroundImage = "/images/pexels-marta-wave-6454071.png",
+    SearchPlaceholder = "ابحث عن برنامج رياضي..."
+}' />
 
-<div class="position-relative w-100  overflow-hidden" style="background-size:cover; height: 70vh;background-image: linear-gradient(#00000060, #00000060),url('/images/pexels-marta-wave-6454071.png')">
-    <div class="h-100">
-        <div class="container-fluid h-100 p-0 position-absolute start-0 top-0 ">
-            <div class="container-xl h-100  d-flex flex-column justify-content-center align-items-center " style="padding-top:120px !important">
-                <div class="w-100 mx-auto">
-                    <h1 class="text-white text-center py-3 fw-bold">
-                        الانظمة الرياضية
-                    </h1>
-                    <form id="formSearch" class="p-0 g-0 row col-lg-10 mx-auto form-search justify-content-center">
-                        <div class="col-12 my-2 my-lg-0 col-lg-6">
-                            <input type="text" id="searchTearm" class="form-control search rounded-0" placeholder="ابحث" style="height: 3rem" />
-                        </div>
-                        <div class="col-12 my-lg-0 col-lg-2">
-                            <input placeholder="بحث" type="submit" value="بحث" class="form-control text-center rounded-0" style="background-color: #cebfe9; height: 3rem;" />
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<div class="container-fluid p-0 ">
+<div class="container-fluid p-0">
 
     <form id="form1" class="p-0">
-        <div class="container-fluid bg-white p-0 m-0 pt-1">
-            <p class="fs-6 p-3">
-                الرئيسية
-                <img src="/images/Exercise/ic_expand_more_24px.png" />
-                خدماتنا
-                <img src="/images/Exercise/ic_expand_more_24px.png" />
-                الأنظمة رياضية
-            </p>
-            <div class="row p-0 g-0 d-flex justify-content-between">
+        <div class="container-fluid bg-white p-0 m-0 pt-2">
+            <div class="container-xl px-3">
+                <p class="fs-6 py-2 mb-1 text-secondary">
+                    الرئيسية
+                    <img src="/images/Exercise/ic_expand_more_24px.png" />
+                    خدماتنا
+                    <img src="/images/Exercise/ic_expand_more_24px.png" />
+                    <span class="fw-bold" style="color: var(--brand-700, #7E2FA5);">الأنظمة الرياضية</span>
+                </p>
             </div>
-            <div class="container-fluid p-0 border">
-                <div class="container-xl  p-0 d-flex justify-content-between">
-                    <button title="toggle" type="button" class="btn bg-white main-color border rounded-0 p-3 px-3 d-flex justify-content-center align-items-center" id="btnToggleFilter">
-                        <i class="bx bx-filter h5 m-0 me-2"></i>
+            <div class="filter-toolbar py-2">
+                <div class="container-xl px-3 d-flex justify-content-between align-items-center">
+                    <button title="تصفية النتائج" type="button" class="btn-filter-toggle" id="btnToggleFilter">
+                        <i class="bx bx-filter h5 m-0"></i>
                         تصفية
                     </button>
 
@@ -93,7 +39,6 @@
                             <option value="" selected>ترتيب حسب</option>
                         </select>
                     </div>
-
                 </div>
             </div>
             <div class="container-fluid position-relative d-none content-filter m-0 p-0">
@@ -101,7 +46,7 @@
                 <div class="filter d-none">
                     <div class="filter-mobile-head d-lg-none d-flex p-3 justify-content-between align-items-center border-bottom">
                         <h5 class="">تصفية</h5>
-                        <button class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
+                        <button type="button" onclick="getAll()" class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
                         <span class="filter-close p-2">
                             <i class="bi bi-x-lg h5"></i>
                         </span>
@@ -275,26 +220,17 @@
         </div>
     </form>
 
-
-
-    <div class="container-fluid ">
-        <div id="rowExercisesIndex" class="row justify-content-center m-5">
-        </div>
-    </div>
-
 </div>
 
-<div class="row mt-0  p-2 g-0 ">
+<div class="row mt-3 p-2 g-0">
 
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center px-5">
-            <div class="d-flex align-items-center">
-                <div style="width:5px;background-color:var(--primary-footer);height:40px;"></div>
-                <h4 class="fw-bold m-0 m-2 mt-0 ">جميع الانظمة الرياضية</h4>
+        <div class="container-lg d-flex justify-content-between align-items-center px-3 mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="rounded-pill" style="width:5px;background-color:var(--brand-600);height:32px;display:inline-block;"></span>
+                <h4 class="fw-bold m-0" style="color: var(--brand-800);">جميع الأنظمة الرياضية</h4>
             </div>
-            <div>
-                <i class="bi bi-arrow-left h4"></i>
-            </div>
+            <i class="bi bi-arrow-left h4 mb-0" style="color: var(--brand-600);"></i>
         </div>
         <div class="container-lg mt-2">
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 p-0 g-0" id="ProgramContainer">

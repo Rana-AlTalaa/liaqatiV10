@@ -3,13 +3,10 @@
 @{
 }
 
+@section Styles{
 <style>
-    * {
-        
-    }
-
     .hrcolor {
-        color: #b1abcf;
+        color: var(--brand-200, #DAC6F5);
         height: 3px !important;
         width: 55% !important;
     }
@@ -20,7 +17,7 @@
         right: 15%;
         background-color: transparent;
         opacity: 0;
-        transition: opacity 1.5s;
+        transition: opacity 0.35s ease;
     }
 
     .divhover .detailsbox:hover {
@@ -28,15 +25,15 @@
         }
 
     .pcolor {
-        color: var(--primary-soft);
+        color: var(--brand-700, #7E2FA5);
     }
 
     .bgcolor {
-        background-color: #DEDBF6;
+        background-color: var(--brand-50, #F6F1FC);
     }
 
     .colordiv {
-        background-color: #ffffffa9;
+        background-color: rgba(255, 255, 255, 0.88);
     }
 
     .poss {
@@ -44,6 +41,7 @@
         border-radius: 0 0 8px 8px;
     }
 </style>
+}
 
 <div class="container " style="margin-top:100px">
     <div class="row">
@@ -70,7 +68,7 @@
         }
         else
         {
-          <video controls="controls" poster=" images/poster.png">
+          <video controls="controls" poster="@(string.IsNullOrWhiteSpace(Model.exercise.Image) ? "/images/default.png" : Model.exercise.Image)">
                 <source src="@Model.exercise.Video" type="video/mp4" />
             </video>
         }
@@ -78,14 +76,19 @@
         <div class="row my-3 justify-content-between">
             <div class="col-8 col-md-6">
                 <h4>@Model.exercise.Title</h4>
-                <p class="my-4">تمرين كامل لمدة <span>@Model.exercise.Duration</span>دقيقة </p>
+                <p class="my-4">تمرين كامل لمدة <span>@Model.exercise.Duration</span> دقيقة </p>
             
             </div>
             <div class="col-4 col-md-2 p-0">
-                @for (int i = 0; i <= Model.exercise.RatePercentage / 20; i++)
-                {
-                    <img height="15" width="15" src="~/user/images/exercises/star-svgrepo-com.png" />
+                @{
+                    int exStars = Math.Clamp((int)Math.Round((Model.exercise.RatePercentage ?? 0) / 20.0), 0, 5);
                 }
+                <span class="rate-row">
+                    @for (int s = 1; s <= 5; s++)
+                    {
+                        <i class="bi bi-star-fill @(s <= exStars ? "rate-full" : "rate-empty")"></i>
+                    }
+                </span>
             </div>
         </div>
 
@@ -265,7 +268,7 @@
                     }
                 </div>
                 <div class="text-danger small my-1">@TempData["RateError"]</div>
-                <button type="submit" class="btn text-white fw-bold rounded-3 px-4" style="background-color:#C272F1">
+                <button type="submit" class="btn-brand">
                     إرسال التقييم
                 </button>
             </form>
@@ -296,8 +299,7 @@
     else if (Model.Message != "NotFound")
     {
         <div class="text-center mt-4">
-            <a class="btn text-white rounded-3 fw-bold px-4" style="background-color:#C272F1"
-               asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
+            <a class="btn-brand" asp-area="Identity" asp-page="/Account/Login">سجّل الدخول لإضافة تقييمك</a>
         </div>
     }
 </div>

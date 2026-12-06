@@ -3,16 +3,9 @@
 @{
 }
 @section Styles{
+    <link href="~/user/css/Products.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/user/css/filter.css" rel="stylesheet" asp-append-version="true" />
     <style>
-
-        * {
-            
-        }
-
-        .btn-main {
-            background-color: var(--primary-footer) !important;
-        }
-
         .image-box img {
             transition: .3s;
         }
@@ -22,11 +15,10 @@
         }
 
         .title-box {
-            border-bottom: 1px solid #cfcfcf;
+            border-bottom: 1px solid var(--gray-200, #E5E7EB);
         }
 
         @@media screen and (min-width:1200px) {
-
             .container-90 {
                 width: 90%;
                 margin: 0 auto;
@@ -35,29 +27,13 @@
     </style>
 }
 
-<link href="~/user/css/filter.css" rel="stylesheet" asp-append-version="true" />
-
-<div class="position-relative w-100  overflow-hidden" style="background-size:cover; height: 70vh;background-image: linear-gradient(#00000060, #00000060),url('/images/pexels-ella-olsson-1640773 (2).jpg')">
-    <div class="h-100">
-        <div class="container-fluid h-100 p-0 position-absolute start-0 top-0 ">
-            <div class="container-xl h-100  d-flex flex-column justify-content-center align-items-center " style="padding-top:120px !important">
-                <div class="w-100">
-                    <h1 class="text-white text-center py-3 fw-bold">
-                        الوصفات الغذائية
-                    </h1>
-                    <form id="formSearch" class="p-0 g-0 row col-lg-10 mx-auto form-search justify-content-center">
-                        <div class="col-12 my-2 my-lg-0 col-lg-6">
-                            <input type="text" id="searchTearm" class="form-control search rounded-0" placeholder="ابحث" style="height: 3rem" />
-                        </div>
-                        <div class="col-12 my-lg-0 col-lg-2">
-                            <input placeholder="بحث" type="submit" value="بحث" class="form-control text-center rounded-0" style="background-color: #cebfe9; height: 3rem;" />
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<partial name="_CatalogHero" model='new CatalogHeroVM {
+    Eyebrow = "مطبخ لياقتي الصحي",
+    Title = "الوصفات الغذائية",
+    Subtitle = "وصفات شهية محسوبة السعرات والقيم الغذائية لتناسب روتينك اليومي.",
+    BackgroundImage = "/images/pexels-ella-olsson-1640773 (2).jpg",
+    SearchPlaceholder = "ابحث عن وصفة صحية..."
+}' />
 
 
 
@@ -77,15 +53,15 @@
 
         <div class=" col-12 col-xl-9 ">
 
-            <div class="container-fluid p-0 border mt-3 mb-3">
-                <div class="container-xl p-0 d-flex justify-content-between">
-                    <button title="toggle" type="button" class="btn bg-white main-color border rounded-0 p-3 px-3 d-flex justify-content-center align-items-center" id="btnToggleFilter">
-                        <i class="bx bx-filter h5 m-0 me-2"></i>
+            <div class="filter-toolbar py-2 mt-3 mb-3">
+                <div class="container-xl px-3 d-flex justify-content-between align-items-center">
+                    <button title="تصفية النتائج" type="button" class="btn-filter-toggle" id="btnToggleFilter">
+                        <i class="bx bx-filter h5 m-0"></i>
                         تصفية
                     </button>
 
-                    <div class="col-6 col-md-2 d-flex">
-                        <select class="form-select" asp-items="Model.SortList" name="SortBy" id="lstSort" onchange="sortFun()" asp-for="@Model.queryParameters.SortBy">
+                    <div class="col-6 col-md-3 d-flex">
+                        <select class="form-select" asp-items="Model.SortList" name="SortBy" id="lstSort" asp-for="@Model.queryParameters.SortBy">
                             <option value="" selected>ترتيب حسب</option>
                         </select>
                     </div>
@@ -97,7 +73,7 @@
                 <div class="filter d-none">
                     <div class="filter-mobile-head d-lg-none d-flex p-3 justify-content-between align-items-center border-bottom">
                         <h5 class="">تصفية</h5>
-                        <button class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
+                        <button type="button" onclick="getAll()" class="btn btn-sm btn-primary">إلغاء جميع الفلاتر</button>
                         <span class="filter-close p-2">
                             <i class="bi bi-x-lg h5"></i>
                         </span>

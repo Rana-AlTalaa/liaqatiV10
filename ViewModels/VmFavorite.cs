@@ -18,13 +18,8 @@ namespace liaqatiV10.ViewModels
         [Display(Name = "صورة المنتج")]
         public string? imgUrl { get; set; } = "";
 
-        
-
-
-
-
-
-
-
+        public string? Type { get; set; }
+        public string? DetailsUrl { get; set; }
+        public bool IsService { get; set; }
     }
 }

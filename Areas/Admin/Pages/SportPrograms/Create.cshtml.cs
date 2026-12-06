@@ -65,9 +65,6 @@ namespace liaqatiV10.Pages.Programs
 
         public int btnSave { get; set; }
 
-        public List<string> BodyFocus { get; set; } = Database.GetListOfBodyFocus().Select(b => b.Value).ToList();
-        public List<string> TrainingType { get; set; } = Database.GetListOfTrainingType().Select(b => b.Value).ToList();
-
 
 
 
@@ -83,13 +80,11 @@ namespace liaqatiV10.Pages.Programs
             btnSave = 0;
 
 
-            SportsProgram sports = await _repoProgram.GetProgram(Id);
+            SportsProgram? sports = await _repoProgram.GetProgram(Id);
             if (sports != null)
             {
                 SportsProgram = sports;
                 SportsProgram.Exercies_Programs = SportsProgram.Exercies_Programs!.OrderBy(x => x.Week).ThenBy(y => y.Day).ToList();
-
-                SportsProgram = sports;
                 if (sports.TrainingType != null)
                     foreach (var item in TraningTypeStatusList)
                     {

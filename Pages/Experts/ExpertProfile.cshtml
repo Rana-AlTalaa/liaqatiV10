@@ -1,0 +1,301 @@
+﻿@page "{id}"
+@model liaqatiV10.Pages.Experts.ExpertProfileModel
+@{
+    ViewData["Title"] = $"بروفايل الخبير — {Model.Expert?.Fname} {Model.Expert?.Lname}";
+}
+
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/assets/css/Tables.css" asp-append-version="true">
+    <style>
+        .bglight {
+            background-color: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+        }
+
+        .bg {
+            color: var(--brand-600);
+        }
+
+        .colr {
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500)) !important;
+        }
+    </style>
+}
+
+<section class="catalog-hero" style="background-image: url('/user/images/consultation/Mask Group 52.png'); min-height: 220px;">
+    <div class="container-xl catalog-hero__inner px-3 py-4">
+        <span class="catalog-hero__eyebrow">فريق خبراء لياقتي</span>
+        <h1 class="catalog-hero__title">بروفايل الخبير</h1>
+    </div>
+</section>
+
+<div class="container-xl my-5 ">
+    <div class="row my-5 d-flex p-3 align-content-center  bglight justify-content-evenly">
+        <div class="col-auto bg-white rounded-pill shadow p-3">
+            <img height="300" width="300" class=" rounded-pill object-fit-cover"
+                 src="@(string.IsNullOrWhiteSpace(Model.Expert?.Photo) ? "/Images/user.jpg" : Model.Expert.Photo)"
+                 alt="صورة @Model.Expert?.Fname @Model.Expert?.Lname" />
+        </div>
+        <div class="col-6 my-auto">
+            <h2>أ. @Model.Expert?.Fname  @Model.Expert?.Lname</h2>
+            <h4>@Model.Expert?.Specialization</h4>
+            @if (Model.Expert?.Exp_Years is > 0)
+            {
+                <p class="mb-1 text-muted">خبرة @Model.Expert.Exp_Years سنة</p>
+            }
+            @{
+                var whatsAppUrl = liaqatiV10.Pages.Experts.ExpertProfileModel.SafeUrl(Model.Expert?.WhatsApp);
+                var instagramUrl = liaqatiV10.Pages.Experts.ExpertProfileModel.SafeUrl(Model.Expert?.Instagram);
+                var twitterUrl = liaqatiV10.Pages.Experts.ExpertProfileModel.SafeUrl(Model.Expert?.Twitter);
+            }
+            @if (whatsAppUrl is not null || instagramUrl is not null || twitterUrl is not null)
+            {
+                <div class="d-flex">
+                    @if (whatsAppUrl is not null)
+                    {
+                        <a href="@whatsAppUrl" target="_blank" rel="noopener noreferrer" class="m-1" title="واتساب"><img height="37" src="~/user/images/achevment/Mask Group 31.png" alt="واتساب" /></a>
+                    }
+                    @if (instagramUrl is not null)
+                    {
+                        <a href="@instagramUrl" target="_blank" rel="noopener noreferrer" class="m-1" title="إنستغرام"><img height="35" src="~/user/images/achevment/Mask Group 29.png" alt="إنستغرام" /></a>
+                    }
+                    @if (twitterUrl is not null)
+                    {
+                        <a href="@twitterUrl" target="_blank" rel="noopener noreferrer" class="m-1" title="تويتر"><img height="35" src="~/user/images/achevment/Mask Group 30.png" alt="تويتر" /></a>
+                    }
+                </div>
+            }
+
+
+        </div>
+    </div>
+
+
+    
+    <div class="row  d-flex justify-content-evenly">
+
+        <div class="col-5 col-md-3 ">
+            <div class="col-11 my-2 text-white text-center colr shadow rounded p-3">
+               <h3>التمارين</h3>
+               <p class="h2 m-0 fw-bold">@Model.exercises.Count</p>
+            </div>
+        </div>
+        <div class="col-5 col-md-3 ">
+            <div class=" col-11  my-2  text-white text-center colr shadow rounded p-3">
+               <h3>الانظمة  الرياضية</h3>
+               <p class="h2 m-0 fw-bold">@Model.sport.Count</p>
+            </div>
+            </div>
+        <div class="col-5 col-md-3 ">
+            <div class=" col-11  text-white  my-2  text-center colr shadow rounded p-3">
+                <h3>الانظمة  الغذائية</h3>
+                <p class="h2 m-0 fw-bold">@Model.meal.Count</p>
+            </div>
+        </div>
+
+      <div class="col-5 col-md-3 ">
+            <div class=" col-11   text-white  my-2  text-center colr shadow rounded p-3">
+                <h3>الوصفات</h3>
+                <p class="h2 m-0 fw-bold">@Model.healthyRecipes.Count</p>
+            </div>
+        </div>
+
+        </div>
+
+</div>
+
+
+@if (Model.meal.Count > 0)
+{
+    <div class="container-xl my-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+            <h3 class="bg fw-bold mb-0 ms-2">الأنظمة الغذائية التي أضافها الخبير</h3>
+        </div>
+        <div class="row g-3">
+            @foreach (var item in Model.meal)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 meal-plan overflow-hidden h-100">
+                        <div class="card-header bg-transparent border-0 pt-3 pb-1 text-center">
+                            <span class="badge-brand">#@(item.Services?.Category?.Name ?? "نظام غذائي")</span>
+                        </div>
+                        <div class="position-relative hoverable-image mx-3 rounded-3 overflow-hidden" style="height: 190px">
+                            <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@item.Id" tabindex="-1">
+                                <img src="@item.Image" class="w-100 h-100 object-fit-cover" alt="@(item.Services?.Title ?? "نظام غذائي")" />
+                            </a>
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="card-title fw-bold text-dark">
+                                    <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@item.Id" class="text-decoration-none text-dark">@(item.Services?.Title)</a>
+                                </h6>
+                                <p class="card-subtitle text-muted small mb-2">@(item.Services?.ShortDescription)</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="text-muted small"><i class="bi bi-calendar-week me-1"></i>@item.Length أسبوع</span>
+                                <span class="fw-bold fs-5 tnums" style="color: var(--brand-700);">$@(item.Services?.Price ?? 0)</span>
+                            </div>
+                            <a asp-page="/MealPlan/MealPlanDetails" asp-route-id="@item.Id"
+                               class="btn-brand w-100 text-center text-decoration-none fw-bold rounded-3 py-2 mt-2">
+                                اشترك الآن
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.exercises.Count > 0)
+{
+    <hr class="opacity-25 container-xl" />
+    <div class="container-xl my-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+            <h3 class="bg fw-bold mb-0 ms-2">التمارين الرياضية</h3>
+        </div>
+        <div class="row g-3">
+            @foreach (var item in Model.exercises)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                        <div class="position-relative" style="height: 210px;">
+                            <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@item.Id" tabindex="-1">
+                                <img src="@item.Image" class="w-100 h-100 object-fit-cover" alt="@item.Title" />
+                            </a>
+                            <img width="48" class="position-absolute" style="bottom: 14px; right: 14px; pointer-events: none;"
+                                 src="~/User/images/ic_play_circle_outline_24px.png" alt="تشغيل الفيديو" />
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title text-dark fw-bold mb-2">
+                                    <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                                </h5>
+                                <div class="d-flex my-2 justify-content-between align-items-center">
+                                    <span class="fw-bold small" style="color: var(--brand-600);">@item.Duration دقيقة/اليوم</span>
+                                    <div class="rating-section">
+                                        @for (var s = 1; s <= 5; s++)
+                                        {
+                                            <i class="bi bi-star-fill @(s <= Math.Round((item.RatePercentage ?? 0) / 20.0) ? "text-warning" : "text-secondary")"></i>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            <a asp-page="/Exercises/ExercisesDetiles" asp-route-id="@item.Id"
+                               class="btn-brand text-center text-decoration-none fw-bold rounded-3 px-4 py-2 mt-2">
+                                ابدأ الآن
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.healthyRecipes.Count > 0)
+{
+    <hr class="opacity-25 container-xl" />
+    <div class="container-xl my-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+            <h3 class="bg fw-bold mb-0 ms-2">الوصفات الصحية</h3>
+        </div>
+        <div class="row g-3">
+            @foreach (var item in Model.healthyRecipes)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+                        <div class="position-relative overflow-hidden" style="height:220px">
+                            <a asp-page="/HealthyRecipes/HealthyRecipesDetiles" asp-route-id="@item.Id" tabindex="-1">
+                                <img src="@item.Image" class="w-100 h-100 object-fit-cover" alt="@item.Title" />
+                            </a>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column justify-content-between">
+                            <div class="d-flex justify-content-between align-items-center pb-2 border-bottom mb-2">
+                                <h6 class="card-title text-dark fw-bold mb-0">
+                                    <a asp-page="/HealthyRecipes/HealthyRecipesDetiles" asp-route-id="@item.Id" class="text-decoration-none text-dark">@item.Title</a>
+                                </h6>
+                                <a title="عرض الوصفة" class="text-muted" asp-page="/HealthyRecipes/HealthyRecipesDetiles" asp-route-id="@item.Id">
+                                    <i class="bi bi-box-arrow-up-left fs-5"></i>
+                                </a>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center small text-muted flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-1">
+                                    <div class="rate-row">
+                                        <span class="rate-stars">★★★★★</span>
+                                        <span class="rate-stars rate-stars--fill" style="width:@(item.RatePercentage ?? 0)%">★★★★★</span>
+                                    </div>
+                                    <span class="tnums">@(item.RatePercentage ?? 0)%</span>
+                                </div>
+                                <span><i class="bi bi-alarm me-1"></i>@item.PrepTime دقيقة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.sport.Count > 0)
+{
+    <hr class="opacity-25 container-xl" />
+    <div class="container-xl my-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="rounded-pill" style="width:5px;height:32px;background-color:var(--brand-600);"></div>
+            <h3 class="bg fw-bold mb-0 ms-2">الأنظمة الرياضية</h3>
+        </div>
+        <div class="row g-3">
+            @foreach (var item in Model.sport)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 meal-plan overflow-hidden h-100">
+                        <div class="card-header bg-transparent border-0 pt-3 pb-1 text-center">
+                            <span class="badge-brand">#@(item.Services?.Category?.Name ?? "نظام رياضي")</span>
+                        </div>
+                        <div class="position-relative hoverable-image mx-3 rounded-3 overflow-hidden" style="height: 200px">
+                            <a asp-page="/SportProgram/ProgramDetails" asp-route-id="@item.Id" tabindex="-1">
+                                <img src="@item.Image" class="w-100 h-100 object-fit-cover" alt="@(item.Services?.Title ?? "نظام رياضي")" />
+                            </a>
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title fw-bold text-dark">
+                                    <a asp-page="/SportProgram/ProgramDetails" asp-route-id="@item.Id" class="text-decoration-none text-dark">@(item.Services?.Title)</a>
+                                </h5>
+                                <p class="card-subtitle text-muted small mb-2">@(item.Services?.ShortDescription)</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="text-muted small"><i class="bi bi-calendar-week me-1"></i>@item.Length أسبوع</span>
+                                <span class="fw-bold fs-5 tnums" style="color: var(--brand-700);">$@(item.Services?.Price ?? 0)</span>
+                            </div>
+                            <a asp-page="/SportProgram/ProgramDetails" asp-route-id="@item.Id"
+                               class="btn-brand w-100 text-center text-decoration-none fw-bold rounded-3 py-2 mt-2">
+                                اشترك الآن
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="container-xl py-5">
+    <div class="rounded-4 p-4 p-md-5 text-center shadow-sm"
+         style="background-image: linear-gradient(135deg, rgba(45, 17, 74, 0.80), rgba(142, 58, 184, 0.65)), url('/user/images/achevment/Group 1689.png'); background-size:cover; background-position:center;">
+        <div class="col-lg-7 mx-auto text-white">
+            <h3 class="fw-bold mb-2">لديك استفسار للخبراء؟</h3>
+            <p class="opacity-90 mb-4">اطرح سؤالك الآن وسيتولى مدرب أو أخصائي تغذية الرد عليك خلال 24 ساعة.</p>
+            <a asp-page="/Consultations/Index" class="btn-brand-accent rounded-3 fw-bold px-4 py-2 text-decoration-none d-inline-block">
+                اطرح سؤالك الآن
+            </a>
+        </div>
+    </div>
+</div>
+
+

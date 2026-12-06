@@ -1,127 +1,54 @@
 ﻿async function getProducts(data = {}) {
-    let url = '';
-    let result;
-    try {
-        const response = await fetch('/api/ProductApi/SearchForProduct', {
-            method: "POST",
-            mode: "cors",
-            cache: "no-cache",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            redirect: "follow",
-            referrerPolicy: "no-referrer",
-            body: JSON.stringify(data)
-
-        });
-        if (response.status === 200) {
-            result = await response.json();
-            console.log(result);
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
-    } catch (error) {
-        console.error(error);
-    }
-    return result;
+    return await LiaqatiCatalog.fetchJson('/api/ProductApi/SearchForProduct', {
+        method: "POST",
+        mode: "cors",
+        cache: "no-cache",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        redirect: "follow",
+        referrerPolicy: "no-referrer",
+        body: JSON.stringify(data)
+    });
 }
-
-
 
 async function AddFavoritesToProduct(id) {
-
-    let result;
-    try {
-        const response = await fetch(`/api/FavoritesApi/AddFavorites/${id}`, {
-            method: "GET",
-        });
-        if (response.status === 200) {
-            result = await response.json();
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
-    } catch (err) {
-        console.error(err);
-    }
-
-    return result;
+    return await LiaqatiCatalog.fetchJson(`/api/FavoritesApi/AddFavorites/${encodeURIComponent(id)}`, {
+        method: "GET"
+    });
 }
-
-
-
-async function AddFavoritesToProduct(id) {
-
-    let result;
-    try {
-        const response = await fetch(`/api/FavoritesApi/AddFavorites/${id}`, {
-            method: "GET",
-        });
-        if (response.status === 200) {
-            result = await response.json();
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
-    } catch (err) {
-        console.error(err);
-    }
-
-    return result;
-}
-
 
 async function AddCart(id) {
-
-    let result;
     try {
-        const response = await fetch(`/api/CartApi/AddToCart/${id}`, {
+        var response = await fetch(`/api/CartApi/AddToCart/${encodeURIComponent(id)}`, {
             method: "GET",
+            credentials: "same-origin"
         });
-        if (response.status === 200) {
-            result = await response.json();
+        if (response.status === 401) {
+            var returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = "/Identity/Account/Login?ReturnUrl=" + returnUrl;
+            return null;
         }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
+        if (response.ok) {
+            return await response.json();
         }
+        console.error("AddToCart failed:", response.status);
     } catch (err) {
-        console.error(err);
+        console.error("Network error:", err);
     }
-
-    return result;
+    return null;
 }
-
-
-
 
 async function CountCart() {
-
-    let result;
-    try {
-        const response = await fetch(`/api/CartApi/CountCart`, {
-            method: "GET",
-        });
-        if (response.status === 200) {
-            result = await response.json();
-        }
-        else {
-            console.error(json);
-            //`Error: ${json.title}`;
-        }
-    } catch (err) {
-        console.error(err);
-    }
-
-    return result;
+    return await LiaqatiCatalog.fetchJson('/api/CartApi/CountCart', {
+        method: "GET"
+    });
 }
 
-
 async function CountFunCart() {
-
-    var int = await CountCart();
-    countofcart.innerHTML = int;
+    var countEl = document.getElementById('countofcart');
+    if (!countEl) return;
+    var count = await CountCart();
+    if (count !== null && count !== undefined) {
+        countEl.innerHTML = count;
+    }
 }
