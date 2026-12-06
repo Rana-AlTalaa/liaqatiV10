@@ -1,9 +1,0 @@
-From: Zakaria Sil <support@hitham.co>
-Date: Sat, 14 Nov 2026 13:42:34 +0200
-Subject: Confirm your email
-Message-Id: <5CYOCG1UTUU4.QBFF60PJ3P3J1@desktop-4tbvltj>
-To: Customer <test.agent.two@example.com>
-MIME-Version: 1.0
-Content-Type: text/html; charset=utf-8
-
-Please confirm your account by <a href='https://localhost:7189/Identity/Account/ConfirmEmail?userId=448cf08e-ebb0-4b91-b7ec-ccc3c32f0bfb&amp;code=Q2ZESjhMM2VHSnJQK1lGQm1zdHMxejNZWkhpamhIczRJZ0FWTGJtTE8xWWt5SWMzOXZQUTRQbitmR21GQ2NocVZIeEw5cS9WZ1JDVEc4VUQ3dmJDRENYL2hVYUhNWE9ZbXRNLzZXM0JnT2M0MVBkVjZqbkw2VTduejc0L2FmM0hSMVBOWTRUdmJJcTIrajNPWi81S1BkVEpoMEZuTDE1eFplV1BiMVZDV0NTbDNETzZlb0dkRlMyOUg5UkZ1aDB0dndWRHgwNkZPSWl5VUx0dVNMYnR4ejZuTVQ3aXlNbXVtaGJOSzREeGQrZ1dZa1JGZHEvKzdicUJxa0k0MWFxNlkwTUJ6dz09&amp;returnUrl=%2F'>clicking here</a>.
